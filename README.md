@@ -338,8 +338,11 @@ appendix are `one_step_exact_real_general_L`, `W_lt_of_ne`, `silver3_exact_gener
 These are the three standard axioms of Lean 4 / Mathlib. The sources contain no `sorry`, no
 user-declared `axiom` and no `native_decide` (text search over all `.lean` files).
 
-A build from a fresh clone (`lake exe cache get && lake build`, which downloads the Mathlib
-cache) was **not** tested from this directory.
+The procedure above was run from a fresh clone of this repository (commit `132c987`, 2026-11-29,
+Windows 11): `python verify/run_all.py` reported 16/16 steps PASS, and `lake exe cache get && lake build`
+in `lean/` ended with `Build completed successfully (18323 jobs)`. The project's own Lean files were
+compiled from source in the clone; the Mathlib cache files were already present in the machine's
+user-level cache, so the download of the Mathlib cache itself was not exercised from scratch.
 
 ## 5. Known limitations: how the Lean statements differ from the statements in the paper
 
