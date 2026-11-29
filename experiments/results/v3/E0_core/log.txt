@@ -1,0 +1,51 @@
+E0 core checks  start 2026-11-28 22:48:25  smoke=False
+python 3.14.10, numpy 2.5.4, scipy 1.18.1, cvxpy 1.9.3, clarabel 0.11.1, scs 3.3.2, sympy 1.14.0
+  E0.1 thmA_row1_alpha1.2: gap=0.208333333333333 closed=0.208333333333333 rel_err=+0.00e+00 float_checker=ok exact_checker=ok
+  E0.1 thmA_row2_alpha1.6: gap=0.1953125 closed=0.1953125 rel_err=+2.22e-16 float_checker=ok exact_checker=ok
+  E0.1 thmA_row3_alpha1.8: gap=0.32 closed=0.32 rel_err=+0.00e+00 float_checker=ok exact_checker=ok
+  E0.1 thmB_instance_b_silver_k2: gap=0.0517766952966369 closed=0.0517766952966369 rel_err=-1.11e-16 float_checker=ok exact_checker=ok
+  E0.1 BokAltschuler_k1: gap=0.176776695296637 closed=0.176776695296637 rel_err=-1.11e-16 float_checker=ok exact_checker=ok
+  E0.1 BokAltschuler_k2: gap=0.0517766952966369 closed=0.0517766952966369 rel_err=-2.22e-16 float_checker=ok exact_checker=ok
+  E0.1 BokAltschuler_k3: gap=0.0191262109261692 closed=0.0191262109261692 rel_err=-2.22e-16 float_checker=ok exact_checker=ok
+  E0.1 BokAltschuler_k4: gap=0.00758252147247766 closed=0.00758252147247766 rel_err=+0.00e+00 float_checker=ok exact_checker=ok
+  E0.1 BokAltschuler_k5: gap=0.00308595520981633 closed=0.00308595520981633 rel_err=+8.88e-16 float_checker=ok exact_checker=ok
+  E0.1 Q(sqrt2) class vs sympy: ok
+  E0.2 prox_point(f=0)  [1.0]                              c=0.2500000000 p=0.2499999999 d=0.2499999989 PASS
+  E0.2 prox_point(f=0)  [2.5]                              c=0.1000000000 p=0.1000000027 d=0.0999999997 PASS
+  E0.2 prox_point(f=0)  [0.5, 3.0]                         c=0.0714285714 p=0.0714285701 d=0.0714285726 PASS
+  E0.2 prox_point(f=0)  [3.0, 0.5, 1.2]                    c=0.0531914894 p=0.0531914904 d=0.0531914889 PASS
+  E0.2 prox_point(f=0)  [2.2, 2.2, 2.2]                    c=0.0378787879 p=0.0378787868 d=0.0378787882 PASS
+  E0.2 prox_point(f=0)  [0.3, 0.7, 4.0, 1.1]               c=0.0409836066 p=0.0409836058 d=0.0409836055 PASS
+  E0.2 GD(h=0)          [0.5]                              c=0.2500000000 p=0.2499999979 d=0.2499999993 PASS
+  E0.2 GD(h=0)          [0.5, 0.5]                         c=0.1666666667 p=0.1666666629 d=0.1666666647 PASS
+  E0.2 GD(h=0)          [0.5, 0.5, 0.5]                    c=0.1250000000 p=0.1249999973 d=0.1249999980 PASS
+  E0.2 GD(h=0)          [1.0]                              c=0.1666666667 p=0.1666666647 d=0.1666666624 PASS
+  E0.2 GD(h=0)          [1.0, 1.0]                         c=0.1000000000 p=0.0999999947 d=0.0999999995 PASS
+  E0.2 GD(h=0)          [1.0, 1.0, 1.0]                    c=0.0714285714 p=0.0714285686 d=0.0714285709 PASS
+  E0.2 quadratic        [1.2]                              c=0.0617283951 p=0.2083333298 d=0.2083333289 PASS
+       quadratic p-q_max=+1.466e-01 (tight +1.466e-01); lines: abs1e-8 PASS, v3(1e-7) PASS, rel1e-6 PASS
+  E0.2 quadratic        [1.8]                              c=0.3200000000 p=0.3199999835 d=0.3199999885 PASS
+       quadratic p-q_max=-1.648e-08 (tight -1.991e-12); lines: abs1e-8 FAIL, v3(1e-7) PASS, rel1e-6 PASS
+  E0.2 quadratic        [1.5, 1.5]                         c=0.0312500000 p=0.0833333323 d=0.0833333327 PASS
+       quadratic p-q_max=+5.208e-02 (tight +5.208e-02); lines: abs1e-8 PASS, v3(1e-7) PASS, rel1e-6 PASS
+  E0.2 quadratic        [1.4142135623730951, 2.0, 1.4142135623730951] c=0.0175562879 p=0.0517766949 d=0.0517766934 PASS
+       quadratic p-q_max=+3.422e-02 (tight +3.422e-02); lines: abs1e-8 PASS, v3(1e-7) PASS, rel1e-6 PASS
+  E0.2 quadratic        [1.0, 1.9]                         c=0.0279189249 p=0.1050420174 d=0.1050420173 PASS
+       quadratic p-q_max=+7.712e-02 (tight +7.712e-02); lines: abs1e-8 PASS, v3(1e-7) PASS, rel1e-6 PASS
+  E0.2 quadratic        [0.5, 1.0, 1.5]                    c=0.0279463983 p=0.0833333325 d=0.0833333318 PASS
+       quadratic p-q_max=+5.539e-02 (tight +5.539e-02); lines: abs1e-8 PASS, v3(1e-7) PASS, rel1e-6 PASS
+  E0.2 indicator trajectories: 12/12 steps match hand values (max err 2.78e-17)
+  E0.3 scaling: 40 solves; max rel diff default 4.62e-07, tight 1.71e-07; verdicts: {'PASS': 40, 'PASS(tight only)': 0, 'FAIL': 0}
+  E0.4 breakpoints: 34 points; max |delta| default 1.46e-07, tight 9.30e-08; labels(default) {'holds': 14, 'undetermined:residual': 20}; labels(tight) {'holds': 30, 'undetermined:residual': 4}; labels(scs) {'holds': 34}; labels(any) {'holds': 34}; labels(v3) {'holds': 34}; v3 stage {'default': 14, 'tight': 17, 'scs': 3}
+  E0.5 independent model: 20/20 within 1e-7; max |diff| 1.54e-08
+  E0.6 order: 38 schedules; labels(default) {'holds': 18, 'undetermined:residual': 8, 'fails:V2': 9, 'undetermined:dual_high_no_witness': 3}; labels(tight) {'holds': 23, 'fails:V2': 9, 'undetermined:dual_high_no_witness': 5, 'undetermined:residual': 1}; labels(scs) {'holds': 24, 'fails': 9, 'undetermined:dual_high_no_witness': 5}; labels(any) {'holds': 24, 'fails:V2': 9, 'undetermined:dual_high_no_witness': 5}; labels(v3) {'holds': 24, 'fails:V2': 14}; v3 stage {'default': 28, 'tight': 9, 'scs': 1}; wit_method {'': 24, 'main:default': 9, 'margin': 4, 'main:scs': 1}; hard check (value >= SR(1-1e-6)): default 38/38, tight 38/38
+SUMMARY E0.1: {'passed': True}
+SUMMARY E0.2: {'passed': True, 'passed_tight': True, 'tight_only': []}
+SUMMARY E0.3: {'passed': True, 'passed_tight': True, 'tight_only': []}
+SUMMARY E0.4: {'passed': True, 'passed_tight': True, 'tight_only': []}
+SUMMARY E0.5: {'passed': True}
+SUMMARY E0.6_hard_check: {'passed': True, 'passed_tight': True}
+SUMMARY ALL_default: True
+SUMMARY ALL_with_tight_fallback: True
+SUMMARY seconds: 10.000270366668701
+E0 PASS  (10.0 s)

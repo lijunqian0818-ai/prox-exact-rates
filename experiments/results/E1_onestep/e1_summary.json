@@ -1,0 +1,173 @@
+{
+ "sdp_points": 97,
+ "count_label": {
+  "holds": 58,
+  "undetermined:residual": 39
+ },
+ "count_label_tight": {
+  "holds": 90,
+  "undetermined:residual": 7
+ },
+ "count_label_scs": {
+  "holds": 97
+ },
+ "count_label_any": {
+  "holds": 97
+ },
+ "count_label_old_rule_dual_only": {
+  "holds": 97
+ },
+ "count_wit_level": {
+  "feasible_below": 59,
+  "none": 38
+ },
+ "count_def_p_status": {
+  "optimal": 97
+ },
+ "count_def_d_status": {
+  "optimal": 97
+ },
+ "count_tight_p_status": {
+  "optimal_inaccurate": 24,
+  "optimal": 73
+ },
+ "count_tight_d_status": {
+  "optimal": 14,
+  "optimal_inaccurate": 83
+ },
+ "count_scs_p_status": {
+  "optimal": 96,
+  "optimal_inaccurate": 1
+ },
+ "count_scs_d_status": {
+  "optimal": 97
+ },
+ "def_delta_d_min_max": [
+  -2.147208450949603e-07,
+  2.476124689732018e-08
+ ],
+ "def_delta_p_min_max": [
+  -9.705230805678866e-08,
+  8.503548365457192e-09
+ ],
+ "def_max_rel_pd_gap": 1.9555577597794333e-07,
+ "def_worst_lam_min_S": -2.920682868857931e-08,
+ "def_worst_min_mult": 0.0,
+ "def_worst_eq_res": 3.1338669437275257e-09,
+ "def_worst_lam_min_G": -9.977560599288349e-09,
+ "def_worst_primal_viol": 2.889105704673156e-09,
+ "tight_delta_d_min_max": [
+  -3.6485256597362794e-08,
+  5.721126686326628e-08
+ ],
+ "tight_delta_p_min_max": [
+  -9.705230805678866e-08,
+  2.0189677707449507e-10
+ ],
+ "tight_max_rel_pd_gap": 9.63732440283875e-08,
+ "tight_worst_lam_min_S": -6.9449239508811e-08,
+ "tight_worst_min_mult": 0.0,
+ "tight_worst_eq_res": 2.370184937205977e-09,
+ "tight_worst_lam_min_G": -1.5294472380855407e-08,
+ "tight_worst_primal_viol": 5.335091812774806e-09,
+ "scs_delta_d_min_max": [
+  -1.6938555644527597e-08,
+  4.827363879247605e-09
+ ],
+ "scs_delta_p_min_max": [
+  -6.428512768489291e-09,
+  8.769363868399438e-09
+ ],
+ "scs_max_rel_pd_gap": 1.9565597079112757e-08,
+ "scs_worst_lam_min_S": -1.8409896146293725e-09,
+ "scs_worst_min_mult": 0.0,
+ "scs_worst_eq_res": 2.267110277287543e-09,
+ "scs_worst_lam_min_G": -6.687705442493336e-08,
+ "scs_worst_primal_viol": 1.1555744805491486e-08,
+ "max_abs_scs_minus_clarabel_dual": 2.0977417225509498e-07,
+ "max_witness_delta": -3.866053077672404e-09,
+ "numrank_G_by_regime": {
+  "alpha<3/2": {
+   "2": 39
+  },
+  "3/2<alpha<1+1/sqrt2": {
+   "3": 42
+  },
+  "alpha>1+1/sqrt2": {
+   "2": 14
+  }
+ },
+ "dim1_points": 68,
+ "dim1_diff_W1_min_max": [
+  -5.526645807663044e-11,
+  1.3508548168950085e-09
+ ],
+ "dim1_all_within_5e-7": true,
+ "dim1_wit_levels": {
+  "feasible_below": 13,
+  "none": 55
+ },
+ "dim1_max_at_endpoint": 0,
+ "dim1_candidate_peaks": {
+  "2": 2,
+  "3": 61,
+  "4": 5
+ },
+ "dim1_inner_rejected_total": 143,
+ "dim1_inner_max_viol_seen": 5.980515106474016e-07,
+ "dim1_inner_status_counts": {
+  "PrimalInfeasible": 96439,
+  "Solved": 106064,
+  "AlmostSolved": 5350,
+  "AlmostPrimalInfeasible": 47,
+  "MaxIterations": 14,
+  "NumericalError": 5,
+  "InsufficientProgress": 3
+ },
+ "dim1_v3_passed": [
+  8,
+  8
+ ],
+ "dim1_v3_max_gap_err": 2.517678288072034e-10,
+ "slsqp_seed20261128_diff_min_max": [
+  1.2434497875801753e-14,
+  5.5816462563029745e-14
+ ],
+ "slsqp_seed20261128_exceeds_W1_plus_5e-7": 0,
+ "slsqp_seed20261128_below_W1_minus_5e-7": 0,
+ "slsqp_seed1_diff_min_max": [
+  2.3148150063434514e-14,
+  5.237477118669176e-14
+ ],
+ "slsqp_seed1_exceeds_W1_plus_5e-7": 0,
+ "slsqp_seed1_below_W1_minus_5e-7": 0,
+ "slsqp_seed2_diff_min_max": [
+  7.438494264988549e-15,
+  4.973799150320701e-14
+ ],
+ "slsqp_seed2_exceeds_W1_plus_5e-7": 0,
+ "slsqp_seed2_below_W1_minus_5e-7": 0,
+ "slsqp_std_over_seeds_max": 2.0567761749898545e-14,
+ "dimgap_points": 44,
+ "dimgap_max_abs_err": 4.5801209436202583e-08,
+ "dimgap_max_abs_err_tight": 1.1702985497352714e-08,
+ "dimgap_points_with_formula_gap_ge_1e-5": 41,
+ "dimgap_numeric_positive_on_those": 41,
+ "dimgap_min_numeric_on_those": 9.80228777018588e-05,
+ "dimgap_max_formula": 0.023950323203411145,
+ "dimgap_argmax_alpha": "1.5651977173836396",
+ "mesh_table_max_abs_grid_minus_W1_by_mesh": {
+  "0.00025": 3.1276495720988784e-05,
+  "0.0005": 3.1276495720988784e-05,
+  "0.001": 3.1276495720988784e-05,
+  "0.002": 0.0003242738692815217,
+  "0.004": 0.0009107831599619032
+ },
+ "mesh_table_max_abs_refined_minus_W1_by_mesh": {
+  "0.00025": 1.6958572490732848e-08,
+  "0.0005": 6.261976215338194e-10,
+  "0.001": 1.766939888847574e-08,
+  "0.002": 2.2841417590679924e-08,
+  "0.004": 4.021678046139954e-09
+ }
+}

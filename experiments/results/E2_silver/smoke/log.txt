@@ -1,0 +1,15 @@
+E2 silver table  start 2026-11-28 22:19:32  smoke=True kmax=2 scs_limit=600.0s
+python 3.14.10, numpy 2.5.4, scipy 1.18.1, cvxpy 1.9.3, clarabel 0.11.1, scs 3.3.2, sympy 1.14.0
+k=1 n=1: c=0.176776695297  default p=0.176776689118 d=0.176776692439 (optimal/optimal, 0.0+0.0s) label=undetermined:residual [dual residuals min_mult=2.05e-08 lam_min_S=-1.41e-08 eq=8.94e-14 (delta_d=-1.62e-08)]
+      tight   p=0.176776695292 d=0.176776695237 (optimal/optimal_inaccurate, 0.0+0.0s) label=holds [delta_d=-3.35e-10, rel p-d gap=3.12e-10, dual residuals OK]
+      SCS     p=0.176776694160 d=0.176776695382 (optimal/optimal, 0.0+0.0s) label=holds  SCS-CLARABEL(d)=+2.94e-09
+      label_any=holds  witness: lp=optimal eta=1e-12 v1=True v2=True obj=0.17677668060488894 level=feasible_below rank=4  numrank(G)=2
+      GD(h=0): closed form 0.130601937482; default p=0.130601936741 d=0.130601937369; tight p=0.130601937477 d=0.130601937476; SCS p=0.130601937485 d=0.130601937439 (optimal/optimal)
+      k=1 total 0.0 s
+k=2 n=3: c=0.051776695297  default p=0.051776694885 d=0.051776693413 (optimal/optimal, 0.0+0.0s) label=holds [delta_d=-3.64e-08, rel p-d gap=2.84e-08, dual residuals OK]
+      tight   p=0.051776695221 d=0.051776694960 (optimal_inaccurate/optimal_inaccurate, 0.0+0.0s) label=holds [delta_d=-6.51e-09, rel p-d gap=5.04e-09, dual residuals OK]
+      SCS     p=0.051776695298 d=0.051776695387 (optimal/optimal, 0.0+0.0s) label=holds  SCS-CLARABEL(d)=+1.97e-09
+      label_any=holds  witness: lp=optimal eta=1e-12 v1=True v2=True obj=0.05177669088951995 level=feasible_below rank=6  numrank(G)=2
+      GD(h=0): closed form 0.046918160678; default p=0.046918159077 d=0.046918159509; tight p=0.046918160676 d=0.046918160652; SCS p=0.046918160669 d=0.046918160525 (optimal/optimal)
+      k=2 total 0.1 s
+done in 0.5 s

@@ -1,0 +1,78 @@
+[2026-11-28 22:12:25] === E3 run start; smoke=False; stages=['grid_two', 'grid_aba', 'probes', 'slices', 'asym', 'order', 'firstround', 'support', 'special']; python 3.14.10; numpy 2.5.4; scipy 1.18.1; clarabel 0.11.1; nproc=8 ===
+[2026-11-28 22:12:25] settings: default={} tight={'tol_gap_abs': 1e-10, 'tol_gap_rel': 1e-10, 'tol_feas': 1e-10, 'max_iter': 500}; TOL_HOLD=1e-06 TOL_FAIL=1e-05 TOL_RES=1e-08
+[2026-11-28 22:12:25] --- stage grid_two ---
+[2026-11-28 22:12:25] grid two: level-0 nodes 10353 (spacing 0.025)
+[2026-11-28 22:12:34]   batch two/level0              10353 points  8.8s  labels {'holds': 4290, 'fails': 6063}
+[2026-11-28 22:12:36]   batch two/refine_pass1         1613 points  1.1s  labels {'holds': 814, 'fails': 799}
+[2026-11-28 22:12:38]   batch two/refine_pass2         3213 points  2.3s  labels {'holds': 1599, 'fails': 1614}
+[2026-11-28 22:12:43]   batch two/refine_pass3         6449 points  4.5s  labels {'fails': 3232, 'holds': 3212, 'undetermined': 5}
+[2026-11-28 22:12:44] grid two done: 21628 nodes, 20288 leaves {'holds': 8650, 'fails': 10346, 'unresolved': 1292}, 3 refinement passes
+[2026-11-28 22:12:44] --- stage grid_two finished in 18.4s ---
+[2026-11-28 22:12:44] --- stage grid_aba ---
+[2026-11-28 22:12:44] grid aba: level-0 nodes 2080 (spacing 0.05)
+[2026-11-28 22:12:47]   batch aba/level0               2080 points  2.9s  labels {'holds': 1325, 'fails': 755}
+[2026-11-28 22:12:48]   batch aba/refine_pass1         1009 points  1.5s  labels {'holds': 487, 'fails': 522}
+[2026-11-28 22:12:51]   batch aba/refine_pass2         2003 points  3.0s  labels {'holds': 998, 'fails': 1005}
+[2026-11-28 22:12:57]   batch aba/refine_pass3         4000 points  5.9s  labels {'holds': 2009, 'fails': 1990, 'undetermined': 1}
+[2026-11-28 22:12:58] grid aba done: 9092 nodes, 8292 leaves {'holds': 4038, 'fails': 3451, 'unresolved': 803}, 3 refinement passes
+[2026-11-28 22:12:58] --- stage grid_aba finished in 13.8s ---
+[2026-11-28 22:12:58] --- stage probes ---
+[2026-11-28 22:12:59]   batch two/probe_seed0          1000 points  0.8s  labels {'fails': 602, 'holds': 398}
+[2026-11-28 22:12:59]   batch two/probe_seed1          1000 points  0.8s  labels {'holds': 433, 'fails': 567}
+[2026-11-28 22:13:00]   batch two/probe_seed2          1000 points  0.8s  labels {'fails': 584, 'holds': 416}
+[2026-11-28 22:13:00] probes two: 3000 points, 0 mismatches with homogeneous leaves
+[2026-11-28 22:13:02]   batch aba/probe_seed0          1000 points  1.1s  labels {'holds': 653, 'fails': 347}
+[2026-11-28 22:13:03]   batch aba/probe_seed1          1000 points  1.1s  labels {'holds': 644, 'fails': 356}
+[2026-11-28 22:13:04]   batch aba/probe_seed2          1000 points  1.1s  labels {'fails': 360, 'holds': 640}
+[2026-11-28 22:13:04] probes aba: 3000 points, 0 mismatches with homogeneous leaves
+[2026-11-28 22:13:04] --- stage probes finished in 6.6s ---
+[2026-11-28 22:13:04] --- stage slices ---
+[2026-11-28 22:13:04]   batch two/slice x=0.250000      431 points  0.3s  labels {'holds': 306, 'fails': 125}
+[2026-11-28 22:13:04]   batch two/slice x=0.250000 fine      6 points  0.0s  labels {'holds': 5, 'fails': 1}
+[2026-11-28 22:13:05]   batch two/slice x=0.750000      431 points  0.3s  labels {'holds': 334, 'fails': 97}
+[2026-11-28 22:13:05]   batch two/slice x=0.750000 fine      6 points  0.0s  labels {'holds': 4, 'fails': 2}
+[2026-11-28 22:13:05]   batch two/slice x=1.250000      431 points  0.3s  labels {'holds': 358, 'fails': 73}
+[2026-11-28 22:13:05]   batch two/slice x=1.250000 fine      7 points  0.0s  labels {'holds': 5, 'fails': 2}
+[2026-11-28 22:13:05]   batch two/slice x=1.500000      431 points  0.3s  labels {'holds': 337, 'fails': 94}
+[2026-11-28 22:13:05]   batch two/slice x=1.500000 fine      6 points  0.0s  labels {'holds': 3, 'fails': 3}
+[2026-11-28 22:13:06]   batch two/slice x=2.000000      431 points  0.4s  labels {'fails': 431}
+[2026-11-28 22:13:06]   batch two/slice x=2.500000      431 points  0.4s  labels {'fails': 431}
+[2026-11-28 22:13:07]   batch two/slice y=0.500000      591 points  0.5s  labels {'holds': 314, 'fails': 277}
+[2026-11-28 22:13:07]   batch two/slice y=0.500000 fine      6 points  0.0s  labels {'holds': 4, 'fails': 2}
+[2026-11-28 22:13:07]   batch two/slice y=1.000000      591 points  0.4s  labels {'holds': 328, 'fails': 263}
+[2026-11-28 22:13:07]   batch two/slice y=1.000000 fine      7 points  0.0s  labels {'holds': 2, 'fails': 5}
+[2026-11-28 22:13:08]   batch two/slice y=1.500000      591 points  0.4s  labels {'holds': 337, 'fails': 254}
+[2026-11-28 22:13:08]   batch two/slice y=1.500000 fine      6 points  0.0s  labels {'holds': 3, 'fails': 3}
+[2026-11-28 22:13:09]   batch aba/slice x=0.500000      511 points  0.7s  labels {'holds': 355, 'fails': 156}
+[2026-11-28 22:13:09]   batch aba/slice x=0.500000 fine      3 points  0.0s  labels {'holds': 2, 'fails': 1}
+[2026-11-28 22:13:09]   batch aba/slice x=1.000000      511 points  0.7s  labels {'holds': 418, 'fails': 93}
+[2026-11-28 22:13:09]   batch aba/slice x=1.000000 fine      3 points  0.0s  labels {'holds': 1, 'fails': 2}
+[2026-11-28 22:13:10]   batch aba/slice x=1.414214      511 points  0.6s  labels {'holds': 450, 'fails': 61}
+[2026-11-28 22:13:10]   batch aba/slice x=1.414214 fine      3 points  0.0s  labels {'holds': 1, 'fails': 2}
+[2026-11-28 22:13:11]   batch aba/slice x=1.500000      511 points  0.7s  labels {'holds': 428, 'fails': 83}
+[2026-11-28 22:13:11]   batch aba/slice x=1.500000 fine      3 points  0.0s  labels {'holds': 1, 'fails': 2}
+[2026-11-28 22:13:12]   batch aba/slice x=1.800000      511 points  0.9s  labels {'fails': 428, 'holds': 83}
+[2026-11-28 22:13:12]   batch aba/slice x=1.800000 fine      6 points  0.1s  labels {'fails': 4, 'holds': 2}
+[2026-11-28 22:13:12]   batch aba/slice y=1.000000      391 points  0.5s  labels {'holds': 349, 'fails': 42}
+[2026-11-28 22:13:12]   batch aba/slice y=1.000000 fine      3 points  0.0s  labels {'holds': 1, 'fails': 2}
+[2026-11-28 22:13:13]   batch aba/slice y=2.000000      391 points  0.7s  labels {'fails': 238, 'holds': 153}
+[2026-11-28 22:13:13]   batch aba/slice y=2.000000 fine      6 points  0.1s  labels {'holds': 4, 'fails': 2}
+[2026-11-28 22:13:14]   batch aba/slice y=2.400000      391 points  0.7s  labels {'fails': 391}
+[2026-11-28 22:13:14] --- stage slices finished in 9.7s ---
+[2026-11-28 22:13:14] --- stage asym ---
+[2026-11-28 22:13:15]   batch asym                      725 points  1.0s  labels {'holds': 490, 'fails': 235}
+[2026-11-28 22:13:15] --- stage asym finished in 1.0s ---
+[2026-11-28 22:13:15] --- stage order ---
+[2026-11-28 22:13:15]   batch order                      50 points  0.1s  labels {'holds': 36, 'fails': 14}
+[2026-11-28 22:13:15] --- stage order finished in 0.1s ---
+[2026-11-28 22:13:15] --- stage firstround ---
+[2026-11-28 22:13:16]   batch firstround                926 points  1.2s  labels {'holds': 716, 'fails': 210}
+[2026-11-28 22:13:16] firstround: 926 points, 0 with label != first-round class
+[2026-11-28 22:13:16] --- stage firstround finished in 1.2s ---
+[2026-11-28 22:13:16] --- stage support ---
+[2026-11-28 22:13:25] support grid: 32185 points 9.0s, attains at 18750
+[2026-11-28 22:13:25] --- stage support finished in 9.1s ---
+[2026-11-28 22:13:25] --- stage special ---
+[2026-11-28 22:13:25]   batch special                     5 points  0.0s  labels {'holds': 4, 'fails': 1}
+[2026-11-28 22:13:25] --- stage special finished in 0.0s ---
+[2026-11-28 22:13:25] === E3 run end; total 60.1s ===

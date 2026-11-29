@@ -1,0 +1,17 @@
+E1(b) one-dimensional search  start 2026-11-28 22:14:37  smoke=True
+python 3.14.10, numpy 2.5.4, scipy 1.18.1, cvxpy 1.9.3, clarabel 0.11.1, scs 3.3.2, sympy 1.14.0
+  alpha=1.000000 1.0        best=0.2500000000 at xi=+0.5000004 W1=0.2500000000 diff=-2.56e-13 peaks=2 wit=none lp=infeasible (0.1s)
+  alpha=1.500000 1.5        best=0.1666666667 at xi=+0.4999990 W1=0.1666666667 diff=-7.60e-13 peaks=3 wit=none lp=infeasible (0.1s)
+  alpha=1.565198 alpha_1    best=0.1597242299 at xi=-0.5651977 W1=0.1597242299 diff=-1.25e-13 peaks=3 wit=none lp=infeasible (0.1s)
+  alpha=1.600000 1.6        best=0.1800000000 at xi=-0.6000000 W1=0.1800000000 diff=-1.95e-11 peaks=3 wit=none lp=infeasible (0.1s)
+  alpha=1.707107 1+1/sqrt2  best=0.2500000000 at xi=-0.7071068 W1=0.2500000000 diff=+6.99e-14 peaks=3 wit=none lp=infeasible (0.1s)
+  alpha=1.900000 1.9        best=0.4050000000 at xi=-0.9000000 W1=0.4050000000 diff=+4.37e-11 peaks=3 wit=none lp=infeasible (0.1s)
+1-D search: 6 stepsizes, mesh 0.004; max |best - W1| = 4.365e-11; max (best - W1) = +4.365e-11; min (best - W1) = -1.946e-11; maxima at scan endpoint: 0
+witness levels on optimal 1-D data: {'none': 6}
+V3 (explicit instance re-run): 5/6 passed; max |gap err| 2.52e-10; max |x1 err| 2.31e-10
+mesh table: 12 scans; max |grid_max - W1| = 9.108e-04; max |refined - W1| = 2.284e-08
+SLSQP seed 20261128: max (best - W1) = +2.115e-14; min (best - W1) = +1.665e-15; #alphas with best < W1 - 5e-7: 0/6
+SLSQP seed 1: max (best - W1) = +3.642e-14; min (best - W1) = +1.305e-15; #alphas with best < W1 - 5e-7: 0/6
+SLSQP seed 2: max (best - W1) = +4.882e-14; min (best - W1) = +2.887e-15; #alphas with best < W1 - 5e-7: 0/6
+SLSQP wall time 2.3 s with 6 processes
+done in 6.1 s

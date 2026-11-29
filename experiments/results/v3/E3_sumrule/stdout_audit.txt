@@ -1,0 +1,8 @@
+[2026-11-28 22:58:53] === SCS audit start; cvxpy 1.9.3 scs 3.3.2; cap per category 1000000 ===
+[2026-11-28 22:58:54] audit two/violation: 11716 in audit set, SCS run on 11716
+[2026-11-28 22:58:54] audit two/near_boundary: 5942 in audit set, SCS run on 5942
+[2026-11-28 22:58:54] audit two/random5: 569 in audit set, SCS run on 569
+[2026-11-28 22:58:54] audit aba/violation: 4273 in audit set, SCS run on 4273
+[2026-11-28 22:58:54] audit aba/near_boundary: 3693 in audit set, SCS run on 3693
+[2026-11-28 22:58:54] audit aba/random5: 160 in audit set, SCS run on 160
+[2026-11-28 22:59:26] === SCS audit end: 26408 solves in 32.2s ===

@@ -1,0 +1,30 @@
+{
+ "E0.1": {
+  "passed": true
+ },
+ "E0.2": {
+  "passed": true,
+  "passed_tight": true,
+  "tight_only": []
+ },
+ "E0.3": {
+  "passed": true,
+  "passed_tight": true,
+  "tight_only": []
+ },
+ "E0.4": {
+  "passed": true,
+  "passed_tight": true,
+  "tight_only": []
+ },
+ "E0.5": {
+  "passed": true
+ },
+ "E0.6_hard_check": {
+  "passed": true,
+  "passed_tight": true
+ },
+ "ALL_default": true,
+ "ALL_with_tight_fallback": true,
+ "seconds": 10.013038158416748
+}

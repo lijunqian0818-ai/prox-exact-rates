@@ -1,0 +1,615 @@
+% =====================================================================================
+% appendix_experiments.tex -- experimental details.  \input by main.tex inside
+%   \section{Experimental details}\label{app:experiments}
+% Sources (every number below is taken from one of these files; nothing is re-run here):
+%   experiments/PLAN.md, experiments/RESULTS.md,
+%   experiments/results/v3/rerun_report.md, experiments/requirements.txt.
+% Result names follow the macros of main.tex; the seven-step result is \SilverSevenRef.
+% Labels: app:exp-pep app:exp-env app:exp-rules app:exp-witness app:exp-arbitration
+%   (alias app:exp-v3) app:exp-results app:exp-adverse app:exp-dev app:exp-repro
+%   tab:exp-silver tab:exp-e3 tab:exp-compare
+% =====================================================================================
+\providecommand{\SilverSevenRef}{the seven-step result of Section~\ref{sec:main}}
+
+This appendix documents the numerical experiments of Section~\ref{sec:numerics}: the
+semidefinite programs, the solvers and their settings, the rules by which numerical
+output is turned into statements, every unfavourable or anomalous result, and the
+commands that reproduce the results.
+
+\paragraph{Status of the numerical evidence.}
+Two kinds of statement occur in this appendix.  \emph{Floating-point statements}: every
+value of a semidefinite program, every residual, and the labels ``numerically
+consistent'' and ``undetermined''.  These are numerical evidence, not proofs; in
+particular a dual value with small residuals is not a certified upper bound.
+\emph{Exact statements}: a point labelled ``violated'' carries a finite set of data
+(vectors and function values) which was found numerically but then checked in exact
+rational arithmetic (Section~\ref{app:exp-witness}); by the interpolation
+theorems~\cite{taylor2017smooth,taylor2017exact} this refutes the closed-form bound
+\emph{at the stepsizes used in the exact check}, assuming the correctness of the
+checking code.  Those stepsizes are the nominal rationals for grid points and the binary
+(dyadic) value of the floating-point number for off-grid points; in the latter case the
+refuted schedule is the rounded one, which is recorded per point.  The upper bounds of
+Theorem~\ref{thm:onestep}, \PropDimOneName~\ref{prop:dimone},
+\ThmSilverName~\ref{thm:silver} and \SilverSevenRef{} rest on the certificates and proofs
+of Section~\ref{sec:main} and Appendix~\ref{app:proofs}, not on the experiments.
+
+\paragraph{Terminology.}
+A parameter point is called \emph{numerically consistent} with a closed-form value $c$
+(for instance, with the sum rule~\eqref{eq:sumrule}) if, within the tolerances of
+Section~\ref{app:exp-rules}, no value larger than $c$ was found; \emph{violated} if a
+verified finite counterexample was found; and \emph{undetermined} otherwise.
+``Numerically consistent'' never means ``proved'' or ``equality verified''.  In the
+result files the three classes are named \texttt{holds}, \texttt{fails} and
+\texttt{undetermined}.
+
+\subsection{The performance-estimation problem}\label{app:exp-pep}
+
+For a schedule $(\alpha_0,\dots,\alpha_{n-1})$ with $L=1$, the worst case of
+$F(x_n)-F(x_\st)$ subject to $\norm{x_0-x_\st}\le1$ is computed in the framework
+of~\cite{drori2014performance,taylor2017smooth,taylor2017exact}.
+
+\emph{Primal form.}  The variables are the Gram matrix $G\succeq0$ of the $2n+3$ vectors
+$d,g_0,\dots,g_n,g_\st,s_1,\dots,s_n$ (notation of Section~\ref{sec:setup}; the
+subgradient at the minimiser is substituted, $s_\st=-g_\st$) and the function values.
+The constraints are all smooth convex interpolation inequalities $\Qf{i}{j}\ge0$, all
+subgradient inequalities $\Qh{i}{j}\ge0$, and $\norm{d}^2\le1$; the objective
+$f_n+h_n-f_\st-h_\st$ is maximised.  For $n=3$ there are $20+12$ inequalities, for $n=7$
+there are $72+56$; for $n=31$ ($k=5$) the Gram matrix has order $65$ and there are about
+$2000$ inequalities.  A primal feasible point gives a lower bound on the worst case.
+
+\emph{Dual form.}  The variables are nonnegative multipliers, a positive semidefinite
+slack matrix $S$ and $\tau$, which is minimised; the constraints are the balance
+equations for the function values and the matrix identity of~\eqref{eq:cert}.  A dual
+feasible point gives an upper bound.  Both forms are solved at every parameter point.
+
+\emph{Normalisation.}  $L=1$ by the rescaling of Section~\ref{sec:setup}; $x_\st=0$ by
+translation; $\norm{x_0-x_\st}=1$ by homogeneity.  A separate test (E0.3 below) solves the
+problem with $L\ne1$, $R\ne1$ entered directly.
+
+\emph{Three code bases.}  The experiments E0--E2 use one implementation of the two forms
+(through CVXPY); experiment E3 uses a separate implementation that assembles the conic
+problem for the solver directly; for one and two steps a third, hand-written model that
+does not call the common constraint generator is compared with the first (E0.5).  No
+third-party PEP software was used; the baselines are our own implementations.  No
+external data set is used: all problem instances are synthetic and defined in the text.
+
+\subsection{Software, hardware and solver settings}\label{app:exp-env}
+
+Python~3.14.10 on Windows~11; packages (file \texttt{experiments/requirements.txt}):
+numpy~2.5.4, scipy~1.18.1, cvxpy~1.9.3, clarabel~0.11.1, scs~3.3.2, sympy~1.14.0,
+matplotlib~3.11.2.  Machine: one desktop computer with an Intel Core Ultra~7 270K Plus
+processor; CPU only, at most eight parallel processes; no GPU.  The amount of memory was
+not recorded when the experiments were run.
+
+Three solver stages are used, each consisting of the primal and the dual form under the
+same settings:
+\begin{center}
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.84\linewidth}@{}}
+\toprule
+Stage & Solver and settings\\
+\midrule
+S1 & CLARABEL (interior point), default settings (nominal tolerances $10^{-8}$)\\
+S2 & CLARABEL, tightened: \texttt{tol\_gap\_abs = tol\_gap\_rel = tol\_feas = 1e-10},
+     \texttt{max\_iter = 500}\\
+S3 & SCS (first-order), \texttt{eps\_abs = eps\_rel = 1e-9}, at most $2\cdot10^5$
+     iterations; in E2 a limit of $600$\,s per solve\\
+\bottomrule
+\end{tabular}
+\end{center}
+The linear programs of the witness recovery (Section~\ref{app:exp-witness}) are solved
+with HiGHS, with rows scaled by $10^4$ and feasibility tolerance $10^{-10}$ (with the
+default $10^{-7}$, which exceeds the margins used, infeasible programs appeared solved).
+The inner convex problems of the one-dimensional search call CLARABEL directly with
+tolerance $10^{-10}$.
+
+\subsection{Residuals and evidence rules}\label{app:exp-rules}
+
+\paragraph{Independent residuals.}
+For every solve the residuals are recomputed from the returned variables with numpy; the
+numbers reported by the solver and the status string are not used as evidence of
+feasibility (a status \texttt{infeasible}, \texttt{unbounded} or an error counts as a
+failed solve).  Primal side: $\lambda_{\min}(G)$, the largest violation of an
+interpolation or subgradient inequality, the residual of $\norm{d}^2\le1$, and the
+objective $p$.  Dual side: the smallest multiplier, $\lambda_{\min}(S)$, the largest
+absolute residual of the linear equalities, and the objective $d$.  The gap is reported
+as $d-p$ and $(d-p)/\max(|d|,10^{-12})$.
+
+\paragraph{Evidence levels.}
+The problem is a maximisation.  A dual value that is too high is only a loose upper
+bound and says nothing about the true value; a solver's objective value is not a
+counterexample.  The following levels, for a closed-form value $c$ with
+$\delta_d=(d-c)/c$ and $\delta_p=(p-c)/c$, were fixed before any run.
+\begin{itemize}
+\item \emph{Proved}: an exact certificate and an explicit instance.
+\item \emph{N (numerically consistent)}: $\delta_d\le10^{-6}$ with dual residuals at most
+  $10^{-8}$ in absolute value, where $c$ is attained by an explicit instance.
+\item \emph{V1 (candidate violation)}: a primal solution from which a finite set of data
+  (vectors and function values) has been recovered that passes a floating-point check of
+  all inequalities, with objective above $c(1+10^{-5})$.
+\item \emph{V2 (verified counterexample)}: the same finite data pass a check in exact
+  rational arithmetic of all interpolation and subgradient inequalities, of the
+  iteration relations and of $\norm{x_0-x_\st}^2\le1$, with objective exactly greater than
+  $c$.  By the interpolation
+  theorems~\cite{taylor2017smooth,taylor2017exact} there are functions realising the
+  data, so the bound $c$ is refuted for that schedule.
+\item \emph{V3}: for a few representative points, explicit functions are constructed
+  from the data and the method is run on them.
+\end{itemize}
+A point is \emph{numerically consistent} if $\delta_d\le10^{-6}$, the dual residuals
+pass, and $|d-p|/d\le10^{-6}$; \emph{violated} if a witness with objective at least
+$c(1+10^{-5})$ passes the floating-point check V1 (the exact check V2 is run on every
+such witness, and in the reported run all of them pass it); \emph{undetermined}
+otherwise.  Undetermined points are counted and
+plotted separately and are never merged into another class or removed.  A value
+$\delta_d<-10^{-6}$ with passing residuals is treated as a code or solver error.
+
+\paragraph{Refuting an upper bound requires a primal witness.}
+Every negative numerical statement (that a closed form is exceeded for some schedule)
+requires a V2 witness.  A dual value that is too high without a witness is
+\emph{undetermined}.  The thresholds $10^{-6}$ and $10^{-5}$ are reporting thresholds;
+near the boundary of a region $\delta$ tends to zero continuously, so a band of
+undetermined points is unavoidable.
+
+\paragraph{Precedence.}
+An exact statement takes precedence over a floating-point label: a proof
+(Proposition~\ref{prop:order}, the silver results) over any label, and an exactly
+verified counterexample over ``numerically consistent'' or ``undetermined'', whichever
+solver stage produced that label.  The classification code implements a weaker rule,
+which we report as it is: a witness changes the label to ``violated'' only if its
+objective is at least $c(1+10^{-5})$, and a witness of that size at a point whose
+arbitrated stage says ``consistent'' would be reported as a conflict (this did not
+occur).  Exactly verified witnesses with a smaller excess therefore do not appear in the
+labels, and we did not change any label afterwards.  In E3 there are seven such points.
+The six nodes labelled undetermined (five for two steps, one for three steps) each carry
+an exactly verified counterexample at the nominal rational stepsizes, with relative
+excess between $4.2\cdot10^{-6}$ and $9.7\cdot10^{-6}$: by the precedence rule the sum
+rule is violated there, and the tables and Figure~\ref{fig:sumrule} keep the label
+``undetermined'' only because they reproduce the output of the code.  One of the $192$
+offset points near the boundary, $(a,b,a)$ with $b=2$ and $a\approx1.5467896$, is
+labelled numerically consistent ($\delta_d=9.4\cdot10^{-7}$) although an exactly verified
+counterexample with relative excess $1.0\cdot10^{-6}$ exists at the dyadic rounding of
+its stepsizes; it should be read as violated.  No such case occurs in E0--E2, and no
+point labelled ``violated'' lacks an exact witness.  The numerical labels at
+$(2,\sqrt2,\sqrt2)$, $(\frac95,\frac65)$ and $(\frac65,\frac95)$ agree with the proofs.
+
+\subsection{Witness recovery}\label{app:exp-witness}
+
+\emph{Main procedure.}  From a primal solution $G$: an
+eigendecomposition with negative eigenvalues set to zero and directions below
+$10^{-10}\lambda_{\max}$ discarded gives vectors in $\R^r$; they are rescaled so that
+$\norm{x_0-x_\st}\le1$; with the vectors fixed, all inequalities are linear in the
+function values, and a linear program maximises $F_n-F_\st$ subject to the inequalities
+with a margin $\eta\in\{10^{-12},10^{-10},10^{-8}\}$; the result is checked in floating
+point (V1) and then in exact arithmetic (V2), reading each float as the dyadic rational it
+represents.  Stepsizes on a rational grid are taken as their nominal rationals, stepsizes
+involving $\sqrt2$ are treated exactly in $\Q(\sqrt2)$ in the code of E0--E2; in the code
+of E3, off-grid stepsizes are taken as the dyadic rational of the float, in which case
+the witness refers to the rounded stepsize (recorded per point).
+
+\emph{Blind spot.}  When the worst instance has vector conditions that hold with
+equality, solver noise pushes them slightly to the wrong side and the linear program has
+no positive margin: no witness is obtained although primal and dual values are clearly
+above $c$.
+
+\emph{Back-up procedure (margin SDP).}  Maximise $t$ over $(G\succeq0,F,t)$ subject to
+every interpolation and subgradient inequality holding with slack at least $t$,
+$\norm{x_0-x_\st}^2\le1-t$, and objective at least $c(1+2\cdot10^{-5})+t$; if $t>0$, feed
+the resulting $G$ to the main procedure.  The margin problem is only used to \emph{find}
+a starting point.  The witness is a finite set of data, and V1/V2 check the conditions of
+the original problem, with no margin; its validity does not depend on how it was found.
+A side effect is that points relying on this procedure need a true excess of about
+$2\cdot10^{-5}$, so the undetermined band is slightly wider than $(10^{-6},10^{-5})$.
+The back-up procedure is used only when the main procedure, applied to the primal
+solutions of the solved stages in the order S1, S2, S3, has produced no witness, and the
+method is recorded for every point.
+
+\subsection{Which solve determines a label}\label{app:exp-arbitration}\label{app:exp-v3}
+
+\paragraph{Arbitration rule.}
+A stage is \emph{admissible} if (a) both forms return a finite solution with a status
+other than infeasible, unbounded or error; (b) the recomputed dual residuals satisfy:
+smallest multiplier $\ge-10^{-8}$, $\lambda_{\min}(S)\ge-10^{-8}$, equality residual
+$\le10^{-8}$; (c) its own values satisfy $|d-p|/|d|\le10^{-6}$.  None of these conditions
+involves the closed-form value $c$.  Comparisons are made on the recomputed
+double-precision values exactly as written.  The label is determined by the \emph{first
+admissible stage} in the fixed order S1, S2, S3, using only its $(p,d)$:
+$\delta_d<-10^{-6}$ is an error; $-10^{-6}\le\delta_d\le10^{-6}$ is \emph{numerically
+consistent}; $\delta_d>10^{-6}$ triggers the witness search, giving \emph{violated} if a
+verified witness with objective at least $c(1+10^{-5})$ is found and \emph{undetermined}
+otherwise.  If no stage is admissible, a verified witness still gives \emph{violated} (a
+witness does not depend on any dual value); otherwise the point is undetermined.  A later
+stage cannot overturn an earlier admissible one.  In E3 the dual point of a stage is the
+smallest-valued admissible candidate among the dual-form solution, the conic dual
+variables of the primal form, and polished versions of both, so the test is somewhat wider
+than in E0--E2; and in E3 stage S3 is solved only if S1 and S2 are inadmissible and the
+witness search has not produced a violation.
+
+\paragraph{When this rule was fixed.}
+The thresholds, evidence levels, grids, comparison domains and seeds were fixed before the
+first run.  The arbitration rule, the tolerance $10^{-7}$ of one check (E0.2 below), the
+use of the margin SDP as back-up procedure and the second confirmation for $k=4,5$ were
+fixed only after a first run had shown that the solvers disagree at the level of the
+residual threshold; all experiments were then run again, so the reported run is
+confirmatory with respect to these rules, not blind.  The results of the first run are
+kept, and Table~\ref{tab:exp-compare} lists every difference.
+
+\paragraph{Second confirmation for $k=4,5$.}
+For the silver schedule with $k=4,5$, where only SCS is admissible, two further checks
+are made: (A) the exact lower-bound instance (verified in $\Q(\sqrt2)$, objective exactly
+$c$) combined with a CLARABEL dual point with passing residuals; (B) a diagonal rescaling
+of the Gram basis by the gradient norm of the explicit extremal instance, after which
+CLARABEL solves both forms and the residuals are recomputed in the original variables.
+Neither takes part in the arbitration.
+
+\subsection{The experiments and their results}\label{app:exp-results}
+
+\paragraph{E0: core checks.}
+Explicit extremal instances run directly and fed to the feasibility checkers
+(E0.1); models with known values, namely $f=0$, $h=0$ with a constant stepsize at most
+$1$, quadratics, and projected-gradient trajectories (E0.2); non-unit $L$ and $R$
+(E0.3); stepsizes at distance $10^{-j}$, $j=1,\dots,8$, from the breakpoints $\frac32$
+and $\abreak$ (E0.4); the independent hand-written model for $n=1,2$ (E0.5); and
+permutations of schedules (E0.6, with the hard check that every value is at least the
+sum-rule value up to $10^{-6}$).  Results: E0.1 passes $10$ of $10$ (largest relative
+error $8.9\cdot10^{-16}$); E0.2: $f=0$ and $h=0$, six cases each,
+$|\delta|\le5.3\cdot10^{-8}$, trajectories $12$ of $12$; E0.3: $40$ runs, largest relative
+difference $4.6\cdot10^{-7}$ against a line of $10^{-6}$; E0.4: $34$ points,
+$\max|\delta|=1.46\cdot10^{-7}$, all numerically consistent (arbitrated stages S1/S2/S3:
+$14/17/3$); E0.5: $20$ of $20$ with largest difference $1.5\cdot10^{-8}$, for $n=1,2$
+only; E0.6: hard check $38$ of $38$; $24$ schedules numerically consistent with the sum
+rule and $14$ violated, with V2 witnesses.  The quadratic item of E0.2 is discussed in
+Section~\ref{app:exp-adverse}.  In E0.4 the SDP cannot distinguish the two adjacent
+pieces of $W$ for offsets up to $10^{-7}$ at $\frac32$ and, because the pieces are
+tangent, up to $10^{-4}$ at $\abreak$.
+
+\paragraph{E1: one step (Figure~\ref{fig:onestep}).}
+(a) General dimension: $97$ stepsizes (a grid of step $0.05$ on $[0.05,1.95]$, a grid of
+step $0.005$ on $[1.45,1.75]$, and the special points $\sqrt2$, $\frac32$, $\alpha_1$,
+$\frac85$, $\abreak$, $1.99$), compared with $W(\alpha)$.  All $97$ points are
+numerically consistent with $W$; the arbitrated stage is S1 at $58$ points, S2 at $36$,
+S3 at $3$ ($\alpha=1.555,1.615,1.69$).  At the arbitrated stage
+$\delta_d\in[-5.9\cdot10^{-8},5.7\cdot10^{-8}]$,
+$\delta_p\in[-9.7\cdot10^{-8},8.5\cdot10^{-9}]$, and the largest relative gap is
+$5.9\cdot10^{-8}$; there is no violated point and no candidate counterexample.  The
+main witness procedure gives $59$ feasible witnesses, all below $W$, and none at $38$
+points.  Stepsizes $\alpha\ge2$ were not part of this experiment.  (b) Dimension one: the
+rank-one problem is not convex; for fixed $x_1=\xi$ it becomes a convex problem in five
+variables, which is solved on a grid of step $10^{-3}$ in $\xi\in[-1.5,1.5]$ with local
+refinement of every candidate peak, at $68$ stepsizes.  The largest value found differs
+from $\Wone$ by an amount in $[-5.5\cdot10^{-11},1.35\cdot10^{-9}]$ at all $68$ stepsizes
+(line: $5\cdot10^{-7}$).  A multi-start local search (SLSQP, $300$ starts per stepsize,
+seeds $20261128$, $1$, $2$) gives differences in $[7.4\cdot10^{-15},5.6\cdot10^{-14}]$,
+with standard deviation across seeds at most $2.1\cdot10^{-14}$.  Explicit one-dimensional
+functions were reconstructed and run at eight stepsizes ($8$ of $8$ within $10^{-8}$).
+On the $44$ grid points of $[\frac32,\abreak]$ the numerical gap between the two
+dimensions agrees with $W-\Wone$ to $4.6\cdot10^{-8}$, and it is positive at all $41$
+points where $W-\Wone\ge10^{-5}$ (smallest value $9.8\cdot10^{-5}$).  The search
+reproduces the extremal instances of \PropDimOneName~\ref{prop:dimone} and finds no
+larger value.  A grid of step $10^{-3}$ is not a global certificate and does not exclude
+a narrower, higher peak.
+
+\paragraph{E2: silver schedules (Table~\ref{tab:silvernum}).}
+$k=1,\dots,5$, i.e.\ $n=1,3,7,15,31$, compared with $c=1/(4\rho^k-4)$; all three stages
+are solved at every $k$.  Table~\ref{tab:exp-silver} lists the outcome per stage.  The
+ratios of $c$ to the bound $\rho/(\sqrt2(4\rho^k-2))$ of~\cite{bok2025accelerating} are
+$0.79289$, $0.64645$, $0.60819$, $0.59467$, $0.58940$.  For comparison the same schedules
+were solved with $h=0$; the SDP values agree with $1/(4\rho^k-2)$ to the digits supported
+by the primal--dual interval.  That closed form is the upper bound
+of~\cite[Theorem~5.2 of the arXiv version]{wang2024relaxed}; its tightness is stated
+there with the details omitted, and it is quoted as the exact rate
+in~\cite[Appendix~A.2]{bok2025accelerating}.
+The observation that the values for $k\ge3$ agree numerically with $1/(4\rho^k-4)$ is not
+ours: it is reported in~\cite[Appendix~A.2]{bok2025accelerating}.  The value is proved
+for $k=2$ (\ThmSilverName~\ref{thm:silver}) and $k=3$ (\SilverSevenRef); for $k=4,5$ it
+remains numerical evidence only.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.10\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}@{}}
+\toprule
+$k$ & S1 (CLARABEL default) & S2 (CLARABEL tight) & S3 (SCS) & arbitrated stage &
+second confirmation (A) / (B) & status of the value\\
+\midrule
+1 & inadmissible, $\lambda_{\min}(S)=-1.41\cdot10^{-8}$ &
+    admissible, $\delta_d=-3.4\cdot10^{-10}$ & admissible & S2, consistent & met / met &
+    proved (one step)\\
+2 & admissible, $\delta_d=-3.6\cdot10^{-8}$ & admissible & admissible & S1, consistent &
+    met / met & proved\\
+3 & admissible, $\delta_d=-9.3\cdot10^{-8}$ & admissible & admissible & S1, consistent &
+    met / met & proved\\
+4 & inadmissible, gap $1.57\cdot10^{-6}$ & inadmissible (same solution) &
+    admissible, $\delta_d=-3.4\cdot10^{-9}$ & S3, consistent &
+    met ($\delta=-2.7\cdot10^{-7}$) / met ($\delta_d=-3.3\cdot10^{-8}$) & numerical only\\
+5 & inadmissible, gap $6.27\cdot10^{-5}$, $\delta_p=+6.25\cdot10^{-5}$ & inadmissible &
+    admissible, $\delta_d=+1.4\cdot10^{-8}$ & S3, consistent &
+    met ($\delta=-1.5\cdot10^{-7}$) / met ($\delta_d=-6.9\cdot10^{-8}$) & numerical only\\
+\bottomrule
+\end{tabular}
+\caption{Silver schedules: admissibility of each solver stage, the arbitrated stage, the
+second confirmation, and the status of the value $1/(4\rho^k-4)$ ($k=1$:
+Theorem~\ref{thm:onestep}, known from~\cite{condat2026exact}; $k=2$:
+\ThmSilverName~\ref{thm:silver}; $k=3$: \SilverSevenRef).  ``Consistent'' means
+numerically consistent with that value.  For $k=4,5$, confirmation~(B) has relative gaps
+$8.1\cdot10^{-8}$ and $7.5\cdot10^{-8}$ and $\delta_p=-1.1\cdot10^{-7}$ and
+$-1.4\cdot10^{-7}$.}
+\label{tab:exp-silver}
+\end{table}
+
+\paragraph{E3: where the sum rule is numerically attained (Figure~\ref{fig:sumrule}).}
+Two families are mapped on domains fixed in advance: two steps $(\alpha_0,\alpha_1)$ on
+$[0.05,3.0]\times[0.05,2.2]$, and three steps $(a,b,a)$ on $[0.05,2.0]\times[0.05,2.6]$,
+on an adaptively refined grid ($21628$ and $9092$ nodes; finest cells of side
+$3.125\cdot10^{-3}$ and $6.25\cdot10^{-3}$), comparing the SDP value with the sum-rule
+value $1/(4\sum_t\alpha_t)$.  Table~\ref{tab:exp-e3} gives the counts.  All violated
+nodes carry V2 witnesses.  No node satisfies the admissibility condition
+of~\cite{condat2026exact} without being numerically consistent with the sum rule, and no
+numerically consistent node violates the necessary condition obtained from quadratics.
+Further point sets: $6000$ random probes (seeds $0,1,2$) with no disagreement with the
+label of the enclosing cell; a $5\times5\times5$ asymmetric box around the silver point,
+$125$ of $125$ numerically consistent, none admissible; $600$ asymmetric random triples
+(seeds $1000,1001,1002$), $365$ numerically consistent and $235$ violated; the silver
+point itself is numerically consistent with $\delta_d=1.0\cdot10^{-9}$ (and the sum rule
+is proved there).  The share of the numerically consistent area covered by the admissible
+region is $87.7\%$ (range $[87.2\%,89.3\%]$ from the unresolved cells) for two steps and
+$71.0\%$ ($[70.3\%,75.8\%]$) for three steps; on the sub-domains obtained by shrinking
+each side by $20\%$ the shares are $84.1\%$ and $65.4\%$.  These shares depend on the
+comparison domain and are not intrinsic quantities.  E3 is exploratory evidence: it does
+not support any theorem-level statement about a wider sufficient condition.  The nodes
+were compared with the admissibility condition only, not with the condition
+of~\cite[Theorem~2.7]{drori2014contributions} or with the feasibility of its dual point;
+according to the computations of Remark~\ref{rem:drori}, some of the numerically
+consistent nodes outside the admissible region are covered by that dual point.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.46\linewidth}ll@{}}
+\toprule
+ & Two steps & Three steps $(a,b,a)$\\
+\midrule
+nodes & $21628$ & $9092$\\
+numerically consistent with the sum rule / violated / undetermined & $9915$ / $11708$ / $5$ &
+  $4819$ / $4272$ / $1$\\
+label changes against the first run, node by node & $0$ & $0$\\
+arbitrated stage S1 / S2 / none (violated by witness) & $21404$ / $213$ / $11$ &
+  $9079$ / $8$ / $5$\\
+witness from main procedure on S1 / on S2 / margin SDP & $5867$ / $109$ / $5732$ &
+  $1308$ / $85$ / $2879$\\
+numerically consistent nodes outside the admissible region & $3746$ & $3799$\\
+area consistent / violated / unresolved & $0.4163$ / $0.5817$ / $0.0020$ &
+  $0.6465$ / $0.3472$ / $0.0063$\\
+\bottomrule
+\end{tabular}
+\caption{E3: counts of nodes by numerical label.  Areas are fractions of the comparison
+domain.  The six undetermined nodes carry exactly verified counterexamples with excess
+below the reporting threshold; see the paragraph on precedence in
+Section~\ref{app:exp-rules}.}
+\label{tab:exp-e3}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.40\linewidth}>{\raggedright\arraybackslash}p{0.35\linewidth}@{}}
+\toprule
+Item & First run & Reported run (arbitration rule)\\
+\midrule
+E0.2, quadratic item & fails the original absolute tolerance $10^{-8}$; passes a
+  relative tolerance $10^{-6}$ & passes at $10^{-7}$; still fails at $10^{-8}$\\
+E0.6, $38$ schedules & default solve: $18$ consistent, $9$ violated, $11$ undetermined;
+  any of the three solves: $24$ / $9$ / $5$ & $24$ consistent, $14$ violated (V2),
+  $0$ undetermined\\
+E1(a), $97$ stepsizes & consistent: $58$ (default CLARABEL), $90$ (tight CLARABEL), $97$
+  (SCS, or any of the three); the line ``all consistent under the default solve'' was
+  \emph{not} met & $97$ consistent (stages $58$/$36$/$3$)\\
+E1(b) & passes; no witness for the optimal data at $55$ of $68$ stepsizes & unchanged\\
+E2, $k=1$ & undetermined under the default solve, consistent under the others &
+  consistent (stage S2)\\
+E2, $k=4,5$ & only SCS meets all conditions & consistent (stage S3); second confirmation
+  (A) and (B) met\\
+E3 labels & union of the evidence of two settings, with margin-SDP witnesses &
+  arbitration rule; identical labels at every node\\
+\bottomrule
+\end{tabular}
+\caption{Differences between the first run and the reported run.  The numerical values
+are the same up to the reproducibility noted in Section~\ref{app:exp-adverse}; what
+changed is the rule by which labels are assigned.  ``Consistent'' means numerically
+consistent with the closed form.}
+\label{tab:exp-compare}
+\end{table}
+
+\subsection{Unfavourable, anomalous and unresolved results}\label{app:exp-adverse}
+
+The following items are reported as they stand.
+\begin{enumerate}
+\item \emph{The reported labels are confirmatory.}  The $97$ of $97$ in E1(a), the labels
+  of E2 and the pass of the quadratic item of E0.2 were obtained under rules fixed after
+  the values of a first run were known (Section~\ref{app:exp-arbitration}).
+\item \emph{E0.2, quadratic item: fails at the original tolerance.}  For the schedule
+  $(1.8)$ the primal value of the full problem is below the value attained by the
+  quadratic instance by $1.648\cdot10^{-8}$ ($p=0.3199999835$ against $0.32$).  Against
+  the absolute tolerance $10^{-8}$ first written into the code this is a failure.  The
+  tolerance was changed to $10^{-7}$ (ten times the nominal tolerance of the solver) with
+  knowledge of this number.  Under the tight setting the difference is
+  $-2.0\cdot10^{-12}$.  The explanation that the quadratic is itself the worst instance
+  at this stepsize and that the deficit is of the order of the solver tolerance is
+  plausible but was formulated after the fact.
+\item \emph{E1(a) under the default solve: $58$ of $97$.}  With the default CLARABEL
+  solve, $39$ of the $97$ points are undetermined because $\lambda_{\min}(S)$ lies
+  between $-1.0\cdot10^{-8}$ and $-2.9\cdot10^{-8}$, just beyond the residual line; their
+  dual values are not above $W$.  With the tight setting $7$ points remain undetermined.
+  Contrary to our expectation, SCS had the smallest residuals, and the tight CLARABEL
+  setting mostly returned an inaccurate status.  The arbitration rule gives a
+  deterministic treatment but does not remove the phenomenon: the labels of $3$ points in
+  E1(a), $3$ in E0.4 and $1$ in E0.6 rest on SCS alone.  In E0.4 the default solve is
+  inadmissible at $20$ of $34$ points.
+\item \emph{$k=4,5$.}  Unscaled CLARABEL is inadmissible at both (relative gaps
+  $1.57\cdot10^{-6}$ and $6.27\cdot10^{-5}$), so the arbitrated labels rest on SCS.  At
+  $k=5$ the CLARABEL primal objective exceeds $c$ by a relative $6.25\cdot10^{-5}$,
+  formally above the $10^{-5}$ line; that point is infeasible (largest inequality
+  violation $3.9\cdot10^{-7}$, $\lambda_{\min}(G)=-9.3\cdot10^{-8}$ in the first run), no
+  witness could be recovered, and the margin SDP returns $t=-5.1\cdot10^{-9}\le0$, which
+  means that this route found no witness, not that none exists.  The judgement that this
+  is solver inaccuracy has not been verified independently.  The second confirmation~(B)
+  is met after a rescaling that uses the gradient norm of the explicit extremal instance.
+  For $k=3,4,5$ the main procedure yields no feasible witness at all, so on the primal
+  side ``no counterexample'' means only that none was recovered.
+\item \emph{$k=5$: values differ between two runs.}  The CLARABEL default dual value has
+  $\delta_d=-1.59\cdot10^{-7}$ in the first run and $-1.48\cdot10^{-7}$ in the second; the
+  SCS dual value $-1.5\cdot10^{-9}$ and $+1.4\cdot10^{-8}$.  The values for $k\le4$ and
+  for E1 are identical in the two runs.  The cause has not been established (the number
+  of threads of the linear algebra was not fixed; this is a conjecture).  The differences
+  are of relative order $10^{-8}$ and do not affect any label; the solves for $k=5$
+  should be regarded as reproducible to relative $10^{-7}$ only.
+\item \emph{Share of witnesses from the back-up procedure.}  In E3, $5732$ of the $11708$
+  witnesses for two steps ($49\%$) and $2879$ of $4272$ for three steps ($67\%$) come
+  from the margin SDP.  Without it these nodes would be undetermined.  Each of these
+  witnesses passed the exact check.  In E0.6, four of the five schedules that were
+  undetermined in the first run obtained their witness in this way.
+\item \emph{The SCS cross-check of E3 depended on the order of the solves.}  The first
+  version of the cross-check script reused a parametrised problem with warm start, so
+  its result depended on the order of the tasks: two executions of the same code gave
+  $9$ and $10$ points differing from CLARABEL by more than $10^{-5}$, almost entirely
+  different points.  With warm start disabled the cross-check is deterministic: $26408$
+  solves; $275$ (two steps) and $44$ (three steps) points differ by more than $10^{-6}$;
+  $5$ points differ by more than $10^{-5}$, all of them points where SCS reached its
+  iteration limit.  At one of them, the node $(1.81875,1.38125,1.81875)$, labelled
+  numerically consistent, the SCS value exceeds the sum-rule value by $1.9\cdot10^{-2}$,
+  but that SCS point is infeasible (violation $1.1\cdot10^{-2}$) and is not a witness; the
+  CLARABEL evidence at the node is $\delta_d=-1.4\cdot10^{-8}$.  No feasible SCS point
+  contradicts a label, and the cross-check does not take part in the classification.
+\item \emph{Undetermined points and band in E3.}  Six nodes are undetermined, with
+  $4.2\cdot10^{-6}<\delta_d<9.8\cdot10^{-6}$.  The unresolved band has area $0.0020$ and
+  $0.0063$; after bisection its width has median $6.1\cdot10^{-6}$ and $1.1\cdot10^{-5}$
+  and reaches $2.0\cdot10^{-4}$ and $2.7\cdot10^{-4}$ on the upper arc of the region.  Of
+  the $192$ offset points near the boundary, four are undetermined.  The six undetermined
+  nodes carry exactly verified counterexamples with excess below the reporting
+  threshold, and one offset point labelled numerically consistent carries one at the
+  dyadic rounding of its stepsizes (paragraph on precedence,
+  Section~\ref{app:exp-rules}).
+\item \emph{The order of the steps matters.}  $(\sqrt2,2,\sqrt2)$ and $(\sqrt2,\sqrt2,2)$
+  are numerically consistent with the sum rule, whereas $(2,\sqrt2,\sqrt2)$ is violated
+  with a V2 witness ($\delta=0.45$); $(1.2,1.8)$ is numerically consistent and
+  $(1.8,1.2)$ violated.  Four of these five statements are proved
+  (Proposition~\ref{prop:order} and \ThmSilverName~\ref{thm:silver}); for
+  $(\sqrt2,\sqrt2,2)$ there is only the numerical label.  Among $3741$ pairs of reversed
+  two-step schedules on the coarse grid, $143$ have different labels, and in all of them
+  the schedule with the long step last is the numerically consistent one.  On two slices
+  of the three-step family the label changes twice.
+\item \emph{No closed-form description of the region.}  Closed-form curves fitted to the
+  boundary after seeing the data, and tested on the same data, mispredict $253$ nodes of
+  the two-step family (all of the type ``fit says consistent, node violated'') and
+  $1202+1$ nodes of the three-step family.  They are not used as results.
+\item \emph{Certificate support.}  Restricting the dual to the $15$ inequalities used in
+  the proof of \ThmSilverName~\ref{thm:silver} attains the sum-rule value at $1893$ of
+  the $4819$ numerically consistent nodes of the three-step family and not at the other
+  $2926$; this is a statement about solver output on that support, not a proof that the
+  support is insufficient.
+\item \emph{One-dimensional search.}  For $55$ of the $68$ stepsizes the optimal
+  one-dimensional data yield no witness; attainment of $\Wone$ rests on the explicit
+  instances and on the eight reconstructed functions.  Of about $2.08\cdot10^{5}$ inner
+  solves, $143$ were discarded for residuals or solver failure.
+\item \emph{Not done.}  A candidate sufficient condition fixed in advance and tested on
+  new points; a classification of the shape of the witnesses; an independent model for
+  $n=3$ (the code of E3 is separate from the code validated in E0, whose independent
+  check covers $n=1,2$ only); experiments with one step and $\alpha\ge2$; an application
+  example; an exploration of constant stepsizes over $N$ steps.
+\end{enumerate}
+
+\paragraph{Further deviations from the protocol.}\label{app:exp-dev}
+In the first run a slope check in the reconstruction of explicit functions was replaced
+by a recorded quantity (largest difference quotient $1.0000327$ at $\alpha=\abreak$); the
+offsets in E3 were taken along coordinate directions, not along the normal of the
+boundary; of the ten reversed two-step pairs of E0.6 only eight are effective because of
+a selection mistake; the comparison of the E3 code with the reference implementation
+($14$ schedules, differences between $10^{-10}$ and $1.2\cdot10^{-6}$) was not stored;
+exact arithmetic in $\Q(\sqrt2)$ uses a small class of our own, compared with a
+computer-algebra system on $200$ cases; and the first run of E3 used a different Python
+environment with the same package versions.  The complete lists are in the result
+reports in the repository.
+
+\subsection{Seeds, running time and reproduction}\label{app:exp-repro}
+
+\paragraph{Randomness.}
+The semidefinite programs involve no random numbers (subject to item~5 of
+Section~\ref{app:exp-adverse}).  Fixed seeds are used wherever randomness occurs, and
+results are stored per seed: SLSQP multi-start $20261128$, $1$, $2$; random probes of E3
+$0$, $1$, $2$; asymmetric triples $1000$, $1001$, $1002$; sampling of the SCS cross-check
+$0$, $1$, $2$.  No seed was selected after the fact.  Quantities of the type ``largest
+value found'' are reported per seed or with their spread across seeds
+(Section~\ref{app:exp-results}); the remaining tables report deterministic solver output,
+for which a mean and standard deviation would be meaningless.
+
+\paragraph{Running time.}
+E0: $10.0$\,s.  E1(a): $3.3$\,s.  E1(b): $97.6$\,s, of which SLSQP $49.9$\,s on six
+processes.  E2: $63.4$\,s, of which $k=5$ takes $60.2$\,s; second confirmation $62.3$\,s.
+E3: main run $66.5$\,s on eight processes, bisection and offsets $14.8$\,s, SCS
+cross-check $32.2$\,s.  The remaining steps of E3 (representative witnesses, summaries,
+plots) take less than a minute each and were not timed individually.  The total is about
+seven minutes.
+
+\paragraph{Commands.}
+From the root of the repository, in a POSIX shell (in PowerShell replace the first line
+by \texttt{\$env:PEP\_RESULTS\_VERSION = "v3"}).  With this variable the scripts write to
+\texttt{experiments/results/v3/}, the directory of the reported run; without it they
+write to the directories of the first run.  Every run script accepts \texttt{--smoke}
+for a reduced test.
+{\small
+\begin{verbatim}
+export PEP_RESULTS_VERSION=v3
+python experiments/src/E0_core/run_e0.py
+python experiments/src/E1_onestep/run_sdp.py
+python experiments/src/E1_onestep/run_dim1.py --procs 6
+python experiments/src/E1_onestep/plot.py
+python experiments/src/E2_silver/run_e2.py
+python experiments/src/E2_silver/run_confirm.py
+python experiments/src/E2_silver/make_table.py
+python experiments/src/E3_sumrule/run_e3.py
+python experiments/src/E3_sumrule/boundary.py
+python experiments/src/E3_sumrule/audit_scs.py --cap 1000000
+python experiments/src/E3_sumrule/witness_study.py
+python experiments/src/E3_sumrule/analyze.py
+python experiments/src/E3_sumrule/plot.py
+python experiments/src/E3_sumrule/explore_fit.py
+\end{verbatim}
+}
+
+\paragraph{Exact verification of the certificates.}
+Independently of the experiments, all certificates and explicit instances are verified
+in exact arithmetic by one command, which runs the scripts listed below and reports
+PASS or FAIL for each:
+{\small
+\begin{verbatim}
+python verify/run_all.py
+  thmA_verify.py            one step: three certificates and instances, alpha symbolic
+  thmA_dim1.py              one step on the real line
+  alpha_ge2_verify.py       one step, all alpha > 0
+  proj_verify.py            projected-gradient instances
+  thmB_verify.py            three-step silver schedule, exact in Q(sqrt 2)
+  thmB_rank2_check.py       three-step silver schedule, rank of the residual
+  silver7_verify.py         seven-step silver schedule (both certificates)
+  order_counterexample.py   order sensitivity; two-step rational certificate
+  thmB_to_lean.py, silver7_to_lean.py   regenerate the Lean certificate files and compare
+  gen_cert_tables.py, gen_lean_statements.py   regenerate the tables and Lean statements
+                                               of the appendix "Complete proofs"
+  drori_silver_exact.py     Drori's dual point at the two silver schedules, exact
+  comparison_point_check.py which certificates use optimality of the comparison point
+\end{verbatim}
+}
+\noindent The command runs $16$ steps in all, including a check of the checksums.  The
+script \texttt{drori\_check.py}, which supports the remaining statements of
+Remark~\ref{rem:drori}, needs CVXPY and is not run by this command.
+
+\paragraph{Software licences.}
+The experiments and checks use CVXPY~\cite{diamond2016cvxpy}, Clarabel, Lean~4 and
+Mathlib (Apache-2.0), SCS (MIT), NumPy and SciPy (BSD-3-Clause), SymPy (BSD) and
+Matplotlib (Matplotlib licence); no data set and no pretrained model is used.
+\noindent The Lean project is built by \texttt{lake exe cache get} followed by
+\texttt{lake build} in the directory \texttt{lean/} (versions in
+Section~\ref{app:leanstatements}).

@@ -1,0 +1,32 @@
+E1(a) one-step SDP  start 2026-11-28 22:46:06  smoke=True
+python 3.14.10, numpy 2.5.4, scipy 1.18.1, cvxpy 1.9.3, clarabel 0.11.1, scs 3.3.2, sympy 1.14.0
+  alpha=0.500000              W=0.5000000000 p=0.4999999970 d=0.4999999943 dd=-1.1e-08 ddT=-2.9e-11 label=holds | tight=holds | scs=holds | any=holds | v3=holds@default | wit=feasible_below rankG=2
+  alpha=1.000000              W=0.2500000000 p=0.2499999947 d=0.2499999993 dd=-2.9e-09 ddT=+2.3e-09 label=holds | tight=holds | scs=holds | any=holds | v3=holds@default | wit=feasible_below rankG=2
+  alpha=1.414214 sqrt2        W=0.1767766953 p=0.1767766891 d=0.1767766924 dd=-1.6e-08 ddT=-3.4e-10 label=undetermined:residual | tight=holds | scs=holds | any=holds | v3=holds@tight | wit=feasible_below rankG=2
+  alpha=1.500000 3/2          W=0.1666666667 p=0.1666666681 d=0.1666666687 dd=+1.2e-08 ddT=-7.3e-09 label=holds | tight=holds | scs=holds | any=holds | v3=holds@default | wit=feasible_below rankG=3
+  alpha=1.565198 alpha_1 (flo W=0.1836745531 p=0.1836745530 d=0.1836745477 dd=-2.9e-08 ddT=-8.4e-09 label=holds | tight=holds | scs=holds | any=holds | v3=holds@default | wit=feasible_below rankG=3
+  alpha=1.600000 8/5          W=0.1953125000 p=0.1953124998 d=0.1953124861 dd=-7.1e-08 ddT=-1.2e-08 label=undetermined:residual | tight=holds | scs=holds | any=holds | v3=holds@tight | wit=none rankG=3
+  alpha=1.707107 1+1/sqrt2    W=0.2500000000 p=0.2499999960 d=0.2499999875 dd=-5.0e-08 ddT=-9.3e-10 label=undetermined:residual | tight=holds | scs=holds | any=holds | v3=holds@tight | wit=none rankG=3
+  alpha=1.900000              W=0.4050000000 p=0.4049999983 d=0.4049999863 dd=-3.4e-08 ddT=-2.5e-10 label=undetermined:residual | tight=holds | scs=holds | any=holds | v3=holds@tight | wit=none rankG=2
+  alpha=1.990000 1.99         W=0.4900500000 p=0.4900499965 d=0.4900499579 dd=-8.6e-08 ddT=-7.6e-10 label=undetermined:residual | tight=holds | scs=holds | any=holds | v3=holds@tight | wit=none rankG=2
+points: 9
+count label_v3: {'holds': 9}
+count v3_stage: {'default': 4, 'tight': 5}
+count wit_method: {'': 9}
+count label: {'holds': 4, 'undetermined:residual': 5}
+count label_tight: {'holds': 9}
+count label_scs: {'holds': 9}
+count label_any: {'holds': 9}
+count label_old_rule_dual_only: {'holds': 9}
+count wit_level: {'feasible_below': 5, 'none': 4}
+count def_p_status: {'optimal': 9}
+count def_d_status: {'optimal': 9}
+count tight_p_status: {'optimal': 7, 'optimal_inaccurate': 2}
+count tight_d_status: {'optimal_inaccurate': 7, 'optimal': 2}
+count scs_p_status: {'optimal': 8, 'optimal_inaccurate': 1}
+count scs_d_status: {'optimal': 9}
+max |delta_d| def: 8.584e-08; max |delta_p| def: 3.495e-08; max delta_d: +1.249e-08; min delta_d: -8.584e-08
+max |delta_d| tight: 1.164e-08; max |delta_p| tight: 3.581e-10; max delta_d: +2.267e-09; min delta_d: -1.164e-08
+max |delta_d| scs: 1.535e-09; max |delta_p| scs: 6.429e-09; max delta_d: +1.178e-09; min delta_d: -1.535e-09
+max |SCS - CLARABEL| dual value: 4.199e-08
+done in 1.3 s

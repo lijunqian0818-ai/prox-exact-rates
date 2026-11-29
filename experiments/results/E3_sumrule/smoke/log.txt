@@ -1,0 +1,115 @@
+[2026-11-28 22:09:56] === E3 run start; smoke=True; stages=['grid_two', 'grid_aba', 'probes', 'slices', 'asym', 'order', 'firstround', 'support', 'special']; python 3.14.10; numpy 2.5.4; scipy 1.18.1; clarabel 0.11.1; nproc=8 ===
+[2026-11-28 22:09:56] settings: default={} tight={'tol_gap_abs': 1e-10, 'tol_gap_rel': 1e-10, 'tol_feas': 1e-10, 'max_iter': 500}; TOL_HOLD=1e-06 TOL_FAIL=1e-05 TOL_RES=1e-08
+[2026-11-28 22:09:56] --- stage grid_two ---
+[2026-11-28 22:09:56] grid two: level-0 nodes 165 (spacing 0.2)
+[2026-11-28 22:09:57]   batch two/level0                165 points  1.0s  labels {'holds': 72, 'fails': 92, 'undetermined': 1}
+[2026-11-28 22:09:57]   batch two/refine_pass1          200 points  0.2s  labels {'fails': 103, 'holds': 95, 'undetermined': 2}
+[2026-11-28 22:09:57]   batch two/refine_pass2           14 points  0.0s  labels {'holds': 12, 'undetermined': 2}
+[2026-11-28 22:09:57]   batch two/refine_pass3           13 points  0.0s  labels {'holds': 13}
+[2026-11-28 22:09:57] grid two done: 392 nodes, 341 leaves {'fails': 145, 'holds': 143, 'unresolved': 53}, 3 refinement passes
+[2026-11-28 22:09:57] --- stage grid_two finished in 1.3s ---
+[2026-11-28 22:09:57] --- stage grid_aba ---
+[2026-11-28 22:09:57] grid aba: level-0 nodes 35 (spacing 0.4)
+[2026-11-28 22:09:58]   batch aba/level0                 35 points  0.1s  labels {'holds': 19, 'fails': 11, 'undetermined': 5}
+[2026-11-28 22:09:58]   batch aba/refine_pass1           82 points  0.1s  labels {'fails': 17, 'undetermined': 5, 'holds': 60}
+[2026-11-28 22:09:58] grid aba done: 117 nodes, 96 leaves {'holds': 46, 'unresolved': 39, 'fails': 11}, 1 refinement passes
+[2026-11-28 22:09:58] --- stage grid_aba finished in 0.2s ---
+[2026-11-28 22:09:58] --- stage probes ---
+[2026-11-28 22:09:58]   batch two/probe_seed0            30 points  0.1s  labels {'fails': 20, 'holds': 9, 'undetermined': 1}
+[2026-11-28 22:09:58]   batch two/probe_seed1            30 points  0.0s  labels {'holds': 15, 'fails': 15}
+[2026-11-28 22:09:58]   batch two/probe_seed2            30 points  0.0s  labels {'holds': 12, 'fails': 16, 'undetermined': 2}
+[2026-11-28 22:09:58] probes two: 90 points, 2 mismatches with homogeneous leaves
+[2026-11-28 22:09:58]   batch two/probe_refine_L1        29 points  0.0s  labels {'holds': 29}
+[2026-11-28 22:09:58] probes two: refined around mismatches; nodes now 421
+[2026-11-28 22:09:58]   batch aba/probe_seed0            30 points  0.1s  labels {'holds': 22, 'fails': 6, 'undetermined': 2}
+[2026-11-28 22:09:58]   batch aba/probe_seed1            30 points  0.1s  labels {'holds': 19, 'fails': 9, 'undetermined': 2}
+[2026-11-28 22:09:58]   batch aba/probe_seed2            30 points  0.1s  labels {'holds': 24, 'fails': 6}
+[2026-11-28 22:09:58] probes aba: 90 points, 1 mismatches with homogeneous leaves
+[2026-11-28 22:09:58] probes aba: refined around mismatches; nodes now 117
+[2026-11-28 22:09:58] --- stage probes finished in 0.4s ---
+[2026-11-28 22:09:58] --- stage slices ---
+[2026-11-28 22:09:58]   batch two/slice x=0.250000       44 points  0.1s  labels {'holds': 31, 'fails': 13}
+[2026-11-28 22:09:58]   batch two/slice x=0.250000 fine     63 points  0.1s  labels {'holds': 36, 'undetermined': 1, 'fails': 26}
+[2026-11-28 22:09:58]   batch two/slice x=0.750000       44 points  0.1s  labels {'holds': 34, 'fails': 10}
+[2026-11-28 22:09:58]   batch two/slice x=0.750000 fine     63 points  0.1s  labels {'holds': 23, 'fails': 40}
+[2026-11-28 22:09:58]   batch aba/slice x=0.500000       52 points  0.1s  labels {'fails': 16, 'holds': 36}
+[2026-11-28 22:09:59]   batch aba/slice x=0.500000 fine     31 points  0.1s  labels {'holds': 12, 'undetermined': 2, 'fails': 17}
+[2026-11-28 22:09:59]   batch aba/slice x=1.000000       52 points  0.1s  labels {'fails': 10, 'holds': 40, 'undetermined': 2}
+[2026-11-28 22:09:59]   batch aba/slice x=1.000000 fine    155 points  0.2s  labels {'undetermined': 19, 'holds': 128, 'fails': 8}
+[2026-11-28 22:09:59] --- stage slices finished in 0.7s ---
+[2026-11-28 22:09:59] --- stage asym ---
+[2026-11-28 22:09:59]   batch asym                       38 points  0.1s  labels {'holds': 21, 'fails': 14, 'undetermined': 3}
+[2026-11-28 22:09:59] --- stage asym finished in 0.1s ---
+[2026-11-28 22:09:59] --- stage order ---
+[2026-11-28 22:09:59]   batch order                      50 points  0.1s  labels {'holds': 35, 'undetermined': 1, 'fails': 14}
+[2026-11-28 22:09:59] --- stage order finished in 0.1s ---
+[2026-11-28 22:09:59] --- stage firstround ---
+[2026-11-28 22:09:59]   batch firstround                 24 points  0.1s  labels {'holds': 19, 'fails': 5}
+[2026-11-28 22:09:59] firstround: 24 points, 0 with label != first-round class
+[2026-11-28 22:09:59] --- stage firstround finished in 0.1s ---
+[2026-11-28 22:09:59] --- stage support ---
+[2026-11-28 22:09:59] support grid: 520 points 0.1s, attains at 284
+[2026-11-28 22:09:59] --- stage support finished in 0.1s ---
+[2026-11-28 22:09:59] --- stage special ---
+[2026-11-28 22:09:59]   batch special                     5 points  0.0s  labels {'holds': 4, 'fails': 1}
+[2026-11-28 22:09:59] --- stage special finished in 0.0s ---
+[2026-11-28 22:09:59] === E3 run end; total 3.1s ===
+[2026-11-28 22:12:17] === E3 run start; smoke=True; stages=['grid_two', 'grid_aba', 'probes', 'slices', 'asym', 'order', 'firstround', 'support', 'special']; python 3.14.10; numpy 2.5.4; scipy 1.18.1; clarabel 0.11.1; nproc=8 ===
+[2026-11-28 22:12:17] settings: default={} tight={'tol_gap_abs': 1e-10, 'tol_gap_rel': 1e-10, 'tol_feas': 1e-10, 'max_iter': 500}; TOL_HOLD=1e-06 TOL_FAIL=1e-05 TOL_RES=1e-08
+[2026-11-28 22:12:17] --- stage grid_two ---
+[2026-11-28 22:12:17] grid two: level-0 nodes 165 (spacing 0.2)
+[2026-11-28 22:12:18]   batch two/level0                165 points  1.0s  labels {'holds': 73, 'fails': 92}
+[2026-11-28 22:12:18]   batch two/refine_pass1          193 points  0.2s  labels {'holds': 90, 'fails': 103}
+[2026-11-28 22:12:18] grid two done: 358 nodes, 311 leaves {'fails': 145, 'holds': 127, 'unresolved': 39}, 1 refinement passes
+[2026-11-28 22:12:18] --- stage grid_two finished in 1.2s ---
+[2026-11-28 22:12:18] --- stage grid_aba ---
+[2026-11-28 22:12:18] grid aba: level-0 nodes 35 (spacing 0.4)
+[2026-11-28 22:12:18]   batch aba/level0                 35 points  0.1s  labels {'holds': 24, 'fails': 11}
+[2026-11-28 22:12:18]   batch aba/refine_pass1           66 points  0.1s  labels {'holds': 49, 'fails': 17}
+[2026-11-28 22:12:18] grid aba done: 101 nodes, 78 leaves {'holds': 51, 'fails': 11, 'unresolved': 16}, 1 refinement passes
+[2026-11-28 22:12:18] --- stage grid_aba finished in 0.2s ---
+[2026-11-28 22:12:18] --- stage probes ---
+[2026-11-28 22:12:18]   batch two/probe_seed0            30 points  0.1s  labels {'fails': 20, 'holds': 10}
+[2026-11-28 22:12:18]   batch two/probe_seed1            30 points  0.0s  labels {'holds': 15, 'fails': 15}
+[2026-11-28 22:12:18]   batch two/probe_seed2            30 points  0.0s  labels {'holds': 14, 'fails': 16}
+[2026-11-28 22:12:18] probes two: 90 points, 0 mismatches with homogeneous leaves
+[2026-11-28 22:12:18]   batch aba/probe_seed0            30 points  0.1s  labels {'holds': 24, 'fails': 6}
+[2026-11-28 22:12:18]   batch aba/probe_seed1            30 points  0.1s  labels {'holds': 21, 'fails': 9}
+[2026-11-28 22:12:18]   batch aba/probe_seed2            30 points  0.1s  labels {'holds': 24, 'fails': 6}
+[2026-11-28 22:12:18] probes aba: 90 points, 0 mismatches with homogeneous leaves
+[2026-11-28 22:12:18] --- stage probes finished in 0.4s ---
+[2026-11-28 22:12:18] --- stage slices ---
+[2026-11-28 22:12:19]   batch two/slice x=0.250000       44 points  0.1s  labels {'holds': 31, 'fails': 13}
+[2026-11-28 22:12:19]   batch two/slice x=0.250000 fine     63 points  0.1s  labels {'holds': 37, 'fails': 26}
+[2026-11-28 22:12:19]   batch two/slice x=0.750000       44 points  0.1s  labels {'holds': 34, 'fails': 10}
+[2026-11-28 22:12:19]   batch two/slice x=0.750000 fine     63 points  0.1s  labels {'holds': 23, 'fails': 40}
+[2026-11-28 22:12:19]   batch aba/slice x=0.500000       52 points  0.1s  labels {'fails': 16, 'holds': 36}
+[2026-11-28 22:12:19]   batch aba/slice x=0.500000 fine     31 points  0.1s  labels {'holds': 14, 'fails': 17}
+[2026-11-28 22:12:19]   batch aba/slice x=1.000000       52 points  0.1s  labels {'fails': 10, 'holds': 42}
+[2026-11-28 22:12:19]   batch aba/slice x=1.000000 fine     31 points  0.1s  labels {'holds': 23, 'fails': 8}
+[2026-11-28 22:12:19] --- stage slices finished in 0.7s ---
+[2026-11-28 22:12:19] --- stage asym ---
+[2026-11-28 22:12:19]   batch asym                       38 points  0.1s  labels {'holds': 24, 'fails': 14}
+[2026-11-28 22:12:19] --- stage asym finished in 0.1s ---
+[2026-11-28 22:12:19] --- stage order ---
+[2026-11-28 22:12:19]   batch order                      50 points  0.1s  labels {'holds': 36, 'fails': 14}
+[2026-11-28 22:12:19] --- stage order finished in 0.1s ---
+[2026-11-28 22:12:19] --- stage firstround ---
+[2026-11-28 22:12:19]   batch firstround                 24 points  0.1s  labels {'holds': 19, 'fails': 5}
+[2026-11-28 22:12:19] firstround: 24 points, 0 with label != first-round class
+[2026-11-28 22:12:19] --- stage firstround finished in 0.1s ---
+[2026-11-28 22:12:19] --- stage support ---
+[2026-11-28 22:12:20] support grid: 520 points 0.2s, attains at 306
+[2026-11-28 22:12:20] --- stage support finished in 0.2s ---
+[2026-11-28 22:12:20] --- stage special ---
+[2026-11-28 22:12:20]   batch special                     5 points  0.0s  labels {'holds': 4, 'fails': 1}
+[2026-11-28 22:12:20] --- stage special finished in 0.0s ---
+[2026-11-28 22:12:20] === E3 run end; total 3.0s ===
+[2026-11-28 22:14:36] === SCS audit start; cvxpy 1.9.3 scs 3.3.2; cap per category 10 ===
+[2026-11-28 22:14:36] audit two/violation: 195 in audit set, SCS run on 10
+[2026-11-28 22:14:36] audit two/near_boundary: 126 in audit set, SCS run on 10
+[2026-11-28 22:14:36] audit two/random5: 34 in audit set, SCS run on 10
+[2026-11-28 22:14:36] audit aba/violation: 28 in audit set, SCS run on 10
+[2026-11-28 22:14:36] audit aba/near_boundary: 69 in audit set, SCS run on 10
+[2026-11-28 22:14:36] audit aba/random5: 4 in audit set, SCS run on 4
+[2026-11-28 22:14:38] === SCS audit end: 109 solves in 2.0s ===

@@ -1,0 +1,53 @@
+E2 silver table  start 2026-11-28 22:48:46  smoke=False kmax=5 scs_limit=600.0s
+python 3.14.10, numpy 2.5.4, scipy 1.18.1, cvxpy 1.9.3, clarabel 0.11.1, scs 3.3.2, sympy 1.14.0
+k=1 n=1: c=0.176776695297  default p=0.176776689118 d=0.176776692439 (optimal/optimal, 0.0+0.0s) label=undetermined:residual [dual residuals min_mult=2.05e-08 lam_min_S=-1.41e-08 eq=8.94e-14 (delta_d=-1.62e-08)]
+      tight   p=0.176776695292 d=0.176776695237 (optimal/optimal_inaccurate, 0.0+0.0s) label=holds [delta_d=-3.35e-10, rel p-d gap=3.12e-10, dual residuals OK]
+      SCS     p=0.176776694160 d=0.176776695382 (optimal/optimal, 0.0+0.0s) label=holds  SCS-CLARABEL(d)=+2.94e-09
+      label_v3=holds (arbitrated stage: tight) [stage tight: delta_d=-3.352e-10, ok (rel gap 3.12e-10)]
+      admissible: default=False [(b) dual residuals min_mult=2.048e-08 lam_min_S=-1.411e-08 eq=8.943e-14]; tight=True [ok (rel gap 3.12e-10)]; scs=True [ok (rel gap 6.91e-09)]
+      wit_method='' margin: '' t=''; diag_margin: '' t='' wit=''
+      label_any=holds  witness: lp=optimal eta=1e-12 v1=True v2=True obj=0.17677668060488894 level=feasible_below rank=4  numrank(G)=2
+      GD(h=0): closed form 0.130601937482; default p=0.130601936741 d=0.130601937369; tight p=0.130601937477 d=0.130601937476; SCS p=0.130601937485 d=0.130601937439 (optimal/optimal)
+      GD arbitration: stage=default core=holds [stage default: delta_d=-8.653e-10, ok (rel gap 4.81e-09)]
+      k=1 total 0.0 s
+k=2 n=3: c=0.051776695297  default p=0.051776694885 d=0.051776693413 (optimal/optimal, 0.0+0.0s) label=holds [delta_d=-3.64e-08, rel p-d gap=2.84e-08, dual residuals OK]
+      tight   p=0.051776695221 d=0.051776694960 (optimal_inaccurate/optimal_inaccurate, 0.0+0.0s) label=holds [delta_d=-6.51e-09, rel p-d gap=5.04e-09, dual residuals OK]
+      SCS     p=0.051776695298 d=0.051776695387 (optimal/optimal, 0.0+0.0s) label=holds  SCS-CLARABEL(d)=+1.97e-09
+      label_v3=holds (arbitrated stage: default) [stage default: delta_d=-3.638e-08, ok (rel gap 2.84e-08)]
+      admissible: default=True [ok (rel gap 2.84e-08)]; tight=True [ok (rel gap 5.04e-09)]; scs=True [ok (rel gap 1.72e-09)]
+      wit_method='' margin: '' t=''; diag_margin: '' t='' wit=''
+      label_any=holds  witness: lp=optimal eta=1e-12 v1=True v2=True obj=0.05177669088951995 level=feasible_below rank=6  numrank(G)=2
+      GD(h=0): closed form 0.046918160678; default p=0.046918159077 d=0.046918159509; tight p=0.046918160676 d=0.046918160652; SCS p=0.046918160669 d=0.046918160525 (optimal/optimal)
+      GD arbitration: stage=default core=holds [stage default: delta_d=-2.491e-08, ok (rel gap 9.20e-09)]
+      k=2 total 0.1 s
+k=3 n=7: c=0.019126210926  default p=0.019126210336 d=0.019126209156 (optimal/optimal, 0.1+0.0s) label=holds [delta_d=-9.26e-08, rel p-d gap=6.17e-08, dual residuals OK]
+      tight   p=0.019126210336 d=0.019126209940 (optimal_inaccurate/optimal_inaccurate, 0.1+0.0s) label=holds [delta_d=-5.16e-08, rel p-d gap=2.07e-08, dual residuals OK]
+      SCS     p=0.019126210921 d=0.019126210974 (optimal/optimal, 0.0+0.0s) label=holds  SCS-CLARABEL(d)=+1.82e-09
+      label_v3=holds (arbitrated stage: default) [stage default: delta_d=-9.255e-08, ok (rel gap 6.17e-08)]
+      admissible: default=True [ok (rel gap 6.17e-08)]; tight=True [ok (rel gap 2.07e-08)]; scs=True [ok (rel gap 2.77e-09)]
+      wit_method='' margin: '' t=''; diag_margin: '' t='' wit=''
+      label_any=holds  witness: lp=infeasible eta=1e-08 v1=False v2=False obj=nan level=none rank=10  numrank(G)=2
+      GD(h=0): closed form 0.018421542318; default p=0.018421542267 d=0.018421539690; tight p=0.018421542315 d=0.018421542308; SCS p=0.018421542318 d=0.018421542423 (optimal/optimal)
+      GD arbitration: stage=default core=holds [stage default: delta_d=-1.427e-07, ok (rel gap 1.40e-07)]
+      k=3 total 0.3 s
+k=4 n=15: c=0.007582521472  default p=0.007582507478 d=0.007582519389 (optimal_inaccurate/optimal_inaccurate, 0.5+0.4s) label=undetermined:pd_gap [delta_d=-2.75e-07 but rel p-d gap=1.57e-06 > 1e-6]
+      tight   p=0.007582507478 d=0.007582519389 (optimal_inaccurate/optimal_inaccurate, 0.5+0.4s) label=undetermined:pd_gap [delta_d=-2.75e-07 but rel p-d gap=1.57e-06 > 1e-6]
+      SCS     p=0.007582521472 d=0.007582521447 (optimal/optimal, 0.1+0.2s) label=holds  SCS-CLARABEL(d)=+2.06e-09
+      label_v3=holds (arbitrated stage: scs) [stage scs: delta_d=-3.394e-09, ok (rel gap 3.34e-09)]
+      admissible: default=False [(c) rel p-d gap=1.571e-06 > 1e-6]; tight=False [(c) rel p-d gap=1.571e-06 > 1e-6]; scs=True [ok (rel gap 3.34e-09)]
+      wit_method='' margin: '' t=''; diag_margin: '' t='' wit=''
+      label_any=holds  witness: lp=infeasible eta=1e-08 v1=False v2=False obj=nan level=none rank=18  numrank(G)=5
+      GD(h=0): closed form 0.007469249976; default p=0.007469249946 d=0.007469249864; tight p=0.007469249946 d=0.007469249969; SCS p=0.007469249974 d=0.007469250120 (optimal/optimal)
+      GD arbitration: stage=default core=holds [stage default: delta_d=-1.499e-08, ok (rel gap 1.10e-08)]
+      k=4 total 2.4 s
+k=5 n=31: c=0.003085955210  default p=0.003086148115 d=0.003085954752 (optimal_inaccurate/optimal, 5.5+5.8s) label=undetermined:pd_gap [delta_d=-1.48e-07 but rel p-d gap=6.27e-05 > 1e-6]
+      tight   p=0.003086148115 d=0.003085955103 (optimal_inaccurate/optimal_inaccurate, 5.5+6.3s) label=undetermined:pd_gap [delta_d=-3.45e-08 but rel p-d gap=6.25e-05 > 1e-6]
+      SCS     p=0.003085955217 d=0.003085955254 (optimal/optimal, 9.7+17.8s) label=holds  SCS-CLARABEL(d)=+5.02e-10
+      label_v3=holds (arbitrated stage: scs) [stage scs: delta_d=+1.437e-08, ok (rel gap 1.20e-08)]
+      admissible: default=False [(c) rel p-d gap=6.266e-05 > 1e-6]; tight=False [(c) rel p-d gap=6.255e-05 > 1e-6]; scs=True [ok (rel gap 1.20e-08)]
+      wit_method='' margin: '' t=''; diag_margin: 'optimal_inaccurate' t=-5.064479002530345e-09 wit='none'
+      label_any=holds  witness: lp=infeasible eta=1e-08 v1=False v2=False obj=nan level=none rank=35  numrank(G)=20
+      GD(h=0): closed form 0.003067025801; default p=0.003067025746 d=0.003067025462; tight p=0.003067025799 d=0.003067025801; SCS p=0.003067025799 d=0.003067025798 (optimal/optimal)
+      GD arbitration: stage=default core=holds [stage default: delta_d=-1.108e-07, ok (rel gap 9.28e-08)]
+      k=5 total 60.2 s
+done in 63.4 s

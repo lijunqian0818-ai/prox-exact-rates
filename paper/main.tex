@@ -1,0 +1,1706 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+% ---------- theorem environments ----------
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+\renewcommand{\theassumption}{A\arabic{assumption}}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% ---------- one-place switches for the names of three results ----------
+\newcommand{\PropDimOneEnv}{proposition}
+\newcommand{\PropDimOneName}{Proposition}
+\newcommand{\ThmSilverEnv}{proposition}
+\newcommand{\ThmSilverName}{Proposition}
+\newcommand{\ThmSilverSevenEnv}{proposition}
+\newcommand{\ThmSilverSevenName}{Proposition}
+\newenvironment{propdimone}{\begin{\PropDimOneEnv}}{\end{\PropDimOneEnv}}
+\newenvironment{thmsilver}{\begin{\ThmSilverEnv}}{\end{\ThmSilverEnv}}
+\newenvironment{thmsilverseven}{\begin{\ThmSilverSevenEnv}}{\end{\ThmSilverSevenEnv}}
+% names used by the appendix files for the seven-step result
+\newcommand{\SilverSevenRef}{\ThmSilverSevenName~\ref{thm:silver7}}
+\newcommand{\SilverSevenShort}{\ThmSilverSevenName~\ref{thm:silver7}}
+
+% ---------- repository ----------
+\newcommand{\repourl}{\url{https://github.com/lijunqian0818-ai/prox-exact-rates}}
+
+% ---------- notation ----------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{E}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\|#1\|}
+\newcommand{\prox}{\operatorname{prox}}
+\newcommand{\Qf}[2]{Q^{f}_{#1#2}}
+\newcommand{\Qh}[2]{Q^{h}_{#1#2}}
+\newcommand{\st}{\star}
+\newcommand{\Wone}{W_{1}}
+\newcommand{\abreak}{1+\tfrac{1}{\sqrt 2}}
+\newcommand{\lean}[1]{{\ttfamily\def\_{\textunderscore\allowbreak}#1}}
+
+% ---------- figures: paper/figures/ holds copies of experiments/figures/ ----------
+\newcommand{\figorplaceholder}[2][0.7\linewidth]{%
+  \IfFileExists{figures/#2}{\includegraphics[width=#1]{figures/#2}}{%
+  \IfFileExists{../experiments/figures/#2}{\includegraphics[width=#1]{../experiments/figures/#2}}{%
+  \fbox{\parbox{#1}{\centering\vspace{1.5cm}Placeholder: figure file
+  \texttt{\detokenize{#2}} not available.\vspace{1.5cm}}}}}}
+
+\title{The exact one-step rate of proximal gradient descent\\ depends on the dimension}
+\author{Junqian Li}
+\date{}
+
+\emergencystretch=3em
+\begin{document}
+\maketitle
+
+% =====================================================================================
+\begin{abstract}
+We study the worst-case objective gap $F(x_n)-F_\st$ of proximal gradient descent on
+$F=f+h$, with $f$ convex and $L$-smooth and $h$ closed convex, relative to the squared
+initial distance $R^2$.  The value $R^2/(4\sum_t\alpha_t)$ goes back to Drori's thesis,
+where it is stated for projected gradient descent under a condition on the stepsizes.
+Condat and Richt\'arik recently proved that it is the exact worst case of proximal
+gradient descent for every schedule satisfying an admissibility condition, which for one
+step reads $\alpha\le 3/(2L)$; for one step beyond this threshold only lower bounds were
+stated.  Our main result is the exact worst case of one step for every stepsize
+$\alpha>0$, and the observation that it depends on the dimension.  In every Hilbert space
+of dimension at least two it is a three-piece curve whose middle piece,
+$LR^2/(8\alpha L(2-\alpha L))$ for $3/2\le\alpha L\le 1+1/\sqrt2$, lies strictly above
+the previously stated lower bounds in the interior of that interval.  It is attained by a
+rank-one quadratic combined with a half-space constraint, so the same curve is the exact
+worst case of projected gradient descent, also from a feasible starting point.  On the
+real line the worst case is instead $\max\{1/(4\alpha L),(\alpha L-1)^2/2\}\,LR^2$, the
+known lower bound.  Consequently the stepsize minimising the one-step worst-case bound
+is $3/(2L)$ in dimension at least two and approximately $1.5652/L$ on the line.  Two
+more limited results concern several steps.  For the silver schedules with three and
+seven steps we prove the upper bound $LR^2/(4\rho^k-4)$, $\rho=1+\sqrt2$, $k=2,3$, by
+explicit certificates whose quadratic identities are verified in exact arithmetic and in
+Lean~4 rather than by hand; with the known lower-bound instance this settles these two
+cases of a numerical observation of Bok and Altschuler, and the cases $k\ge4$ remain
+open.  The same three stepsizes in the order $(2,\sqrt2,\sqrt2)/L$ violate the bound
+$R^2/(4\sum_t\alpha_t)$, so its validity is not determined by the multiset of stepsizes.
+The one-step and silver results, including the extremal instances, are formalised in
+Lean~4 with Mathlib, with the following exceptions: the existence of proximal points is
+a hypothesis of the formal statements, the exact-value statements on the real line and
+for the silver schedules are formalised for the space $\R$ only, and the result on the
+order of the steps is not formalised.
+\end{abstract}
+
+% =====================================================================================
+\section{Introduction}\label{sec:intro}
+
+\paragraph{Problem.}
+We consider $\min_{x\in\E}F(x)=f(x)+h(x)$, where $\E$ is a real Hilbert space, $f$ is
+convex with $L$-Lipschitz gradient, and $h$ is proper, closed and convex.  Proximal
+gradient descent with stepsizes $\alpha_0,\dots,\alpha_{n-1}>0$ iterates
+\begin{equation}\label{eq:pgd}
+  x_{t+1}=\prox_{\alpha_t h}\bigl(x_t-\alpha_t\nabla f(x_t)\bigr),\qquad
+  \prox_{\alpha h}(v)=\operatorname*{arg\,min}_{x\in\E}\Bigl\{h(x)+\tfrac{1}{2\alpha}\norm{x-v}^2\Bigr\};
+\end{equation}
+when $h$ is the indicator of a closed convex set $C$ this is projected gradient descent.
+We ask for the exact worst case of the final objective gap $F(x_n)-F(x_\st)$ over all
+instances with $\norm{x_0-x_\st}\le R$, where $x_\st$ is a minimiser of $F$.
+
+\paragraph{What is known.}
+For unconstrained gradient descent ($h=0$) with a constant stepsize, the exact worst case
+has two regimes, a sublinear one and a geometric one attained by a
+quadratic~\cite{drori2014performance,taylor2017smooth,kim2024proof}.  For the proximal
+method, Taylor, Hendrickx and Glineur~\cite{taylor2018exact} list the worst-case
+objective gap against the initial distance as unknown for general stepsizes (their
+Table~1); for $\alpha=1/L$ they report the value $LR^2/(4n)$ as a conjectured-tight
+lower bound in the limit of vanishing strong convexity, and note that it is proved for
+projected gradient descent in Drori's thesis (their Table~3).
+
+The value studied in this paper goes back to that
+thesis~\cite[Section~2.8]{drori2014contributions}.  For projected gradient descent
+($h$ the indicator of a convex set $C$, $x_0\in C$) Drori states the bound
+\begin{equation}\label{eq:sumrule}
+  F(x_n)-F(x_\st)\;\le\;\frac{R^2}{4\sum_{t=0}^{n-1}\alpha_t},
+\end{equation}
+which we call the \emph{sum rule}, under a condition on the
+stepsizes~\cite[Theorem~2.7]{drori2014contributions}; for a constant stepsize the
+condition reads $\alpha\le1/L$~\cite[Corollary~2.8]{drori2014contributions}.  He also
+shows that the value in~\eqref{eq:sumrule} is attained, for every positive schedule, by
+the one-dimensional instance $f(x)=cx$, $C=[0,\infty)$, $x_0=R$ with $c=R/(2S_0)$,
+$S_0=\sum_t\alpha_t$~\cite[Theorem~2.9]{drori2014contributions}.  For the proximal
+method with a constant stepsize $\alpha\le1/L$, the tight bound $R^2/(4n\alpha)$ is
+attributed in~\cite{condat2026exact} to Teboulle and
+Vaisbourd~\cite{teboulle2023elementary}.\footnote{We did not have access to the full
+text of~\cite{teboulle2023elementary}; this attribution is quoted
+from~\cite[Section~2 and Remark~4.2]{condat2026exact}.}
+
+In a recent preprint, Condat and Richt\'arik~\cite{condat2026exact} prove, as the
+noiseless case of an exact last-iterate theory for proximal stochastic gradient descent,
+the sum rule~\eqref{eq:sumrule} for proximal gradient descent and every schedule that is
+\emph{admissible} in the sense that $L\alpha_t+\alpha_t/(2S_t)\le 2$ for all $t$, where
+$S_t=\sum_{j\ge t}\alpha_j$ \cite[Theorem~1.2 and Corollary~4.1]{condat2026exact}.
+Admissibility holds whenever all stepsizes are at most $3/(2L)$; it forces every
+stepsize to be smaller than $2/L$ and the last one to be at most $3/(2L)$.  The value is
+attained, for every positive schedule, by the one-dimensional instance $f=0$,
+$h=R\,|\cdot|/(2S_0)$ given in the proof of~\cite[Corollary~4.1]{condat2026exact},
+so~\eqref{eq:sumrule} is exact on the admissible class; for one step this gives the
+exact value $R^2/(4\alpha)$ for $\alpha\le3/(2L)$.  The two sufficient conditions are
+not comparable.  For $L=1$, Drori's condition forces $\alpha_0\le1$ but allows late steps
+larger than $\frac32$, whereas admissibility allows a first step close to $2$ but forces
+$\alpha_{n-1}\le\frac32$: the schedule $(1,1,1,1,1.56)$ satisfies only the former and
+$(1.4,1.4)$ only the latter.
+
+For one step with $\alpha>3/(2L)$, the authors of~\cite{condat2026exact} note
+that the quadratic $f=\frac L2\norm{\cdot}^2$ exceeds the sum-rule value as soon as
+$2L\alpha(1-L\alpha)^2>1$, so that only the lower bound
+$\max\{R^2/(4\alpha),\,LR^2(\alpha L-1)^2/2\}$ is available, and they list the
+non-admissible schedules as an open question.
+
+A second line of work concerns acceleration by stepsize schedules.  Bok and
+Altschuler~\cite{bok2025accelerating} prove that the silver stepsize schedule
+of~\cite{altschuler2025hedging1,altschuler2025hedging2} accelerates proximal gradient
+descent: for $n=2^k-1$ steps and $\rho=1+\sqrt2$ their analysis gives
+$F(x_n)-F_\st\le \rho/(\sqrt2(4\rho^k-2))\cdot LR^2$.  They exhibit an instance with gap
+$LR^2/(4\rho^k-4)$ (the instance of~\cite[Theorem~2.9]{drori2014contributions}), which
+is the sum-rule value because the silver stepsizes add up to
+$(\rho^k-1)/L$, and report that numerical solutions of the performance-estimation
+problem suggest that this smaller value is the exact worst case.  For $k\ge2$ the silver
+schedule contains a step equal to $2/L$ and a first step $\sqrt2/L>1/L$, so it satisfies
+neither sufficient condition.
+
+\paragraph{Contributions.}
+Statements about novelty are to the best of our knowledge; the literature search behind
+them and its limits are described in Section~\ref{sec:discussion}.
+\begin{enumerate}
+\item \textbf{The exact one-step worst case, and its dependence on the dimension
+  (Theorem~\ref{thm:onestep}, \PropDimOneName~\ref{prop:dimone}).}
+  This is the main result.  For every $\alpha>0$ and every Hilbert space of dimension at
+  least two, the exact worst case of one proximal-gradient step is $L\,W(\alpha L)R^2$
+  with
+  \begin{equation}\label{eq:W}
+    W(\alpha)=
+    \begin{cases}
+      \dfrac{1}{4\alpha}, & 0<\alpha\le \tfrac32,\\[2.2ex]
+      \dfrac{1}{8\alpha(2-\alpha)}, & \tfrac32\le\alpha\le \abreak,\\[2.2ex]
+      \dfrac{(\alpha-1)^2}{2}, & \alpha\ge\abreak.
+    \end{cases}
+  \end{equation}
+  The first piece is the result of~\cite{condat2026exact}, with the same certificate
+  (Remark~\ref{rem:cr}).  The middle piece is strictly larger than both lower bounds stated
+  in~\cite{condat2026exact} on the open interval $(\frac32,\abreak)$ and requires a
+  two-dimensional instance: on the real line the exact worst case is
+  $L\,\Wone(\alpha L)R^2$ with $\Wone(\alpha)=\max\{1/(4\alpha),(\alpha-1)^2/2\}$, that
+  is, exactly the lower bound of~\cite{condat2026exact}.  We are not aware of a proof or
+  a statement of the exact value for $\alpha>3/(2L)$ in the literature.  Under the
+  criterion ``smallest one-step worst case'', the best stepsize is $3/(2L)$ in dimension
+  at least two (Corollary~\ref{cor:beststep}) and $\approx1.5652/L$ on the line.
+\item \textbf{Projected gradient descent (Corollary~\ref{cor:projected}).}
+  The middle piece is attained with $h$ the indicator of a half-space, also when the
+  starting point is feasible, so the curve $W$ and the difference between dimension one
+  and dimension at least two hold verbatim for projected gradient descent.  For
+  $\alpha\le1/L$ the exact value is due to
+  Drori~\cite[Corollary~2.8 and Theorem~2.9]{drori2014contributions}; our addition
+  concerns $\alpha>3/(2L)$.
+\item \textbf{Two cases of the silver constant (\ThmSilverName~\ref{thm:silver},
+  \ThmSilverSevenName~\ref{thm:silver7}).}
+  For the silver schedules with three and seven steps we prove
+  $F(x_n)-F(u)\le L\norm{x_0-u}^2/(4\rho^k-4)$, $k=2,3$, for every comparison point $u$
+  in the domain of $h$.  The matching instance and the observation that the value
+  appears tight for all $k$ are those of~\cite{bok2025accelerating}; we prove two cases
+  by direct certificates and have no argument for general $k$.
+\item \textbf{The sum rule depends on the order of the steps
+  (Proposition~\ref{prop:order}).}
+  Every schedule with $\alpha_0\ge2/L$ violates the sum rule, by a one-dimensional
+  smooth instance which, for two and three steps, appears in two master's theses on
+  unconstrained gradient descent~\cite{daccache2019performance,eloi2022worst}; we state
+  and prove it for $n$ steps.  Applied to the sum rule, it shows that
+  $(2,\sqrt2,\sqrt2)/L$ violates it while $(\sqrt2,2,\sqrt2)/L$ satisfies it, and that
+  $(\frac95,\frac65)/L$ violates it while $(\frac65,\frac95)/L$ satisfies it, the
+  latter by a certificate given here.  Hence no condition on the multiset of stepsizes
+  characterises the sum rule.  That the sum rule can hold for non-admissible schedules
+  is not new (Remark~\ref{rem:drori}); the schedules treated here satisfy neither
+  sufficient condition.
+\item \textbf{Formalisation (Section~\ref{sec:lean}).}
+  The statements of items~1 and~3 and the middle-regime instances of item~2 are
+  formalised in Lean~4~\cite{demoura2021lean4} with Mathlib~\cite{mathlib2020} at the
+  level of functions and proximal operators, including the extremal instances and
+  general $L$.  Checking performance-estimation certificates in Lean is not
+  new~\cite{guo2026leanpep,kim2026autoopt}; Table~\ref{tab:lean} lists where the formal
+  statements differ from the written ones.
+\end{enumerate}
+Table~\ref{tab:known} summarises the position of these results.  Numerical solutions of
+the performance-estimation problem serve only as a consistency check
+(Section~\ref{sec:numerics}); no result depends on them.
+
+\begin{table}[tp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}@{}}
+\toprule
+Setting ($L=1$) & Previously known & This paper\\
+\midrule
+One step, $\alpha\le\frac32$ &
+  exact value $\frac{R^2}{4\alpha}$ \cite{condat2026exact}; for $\alpha\le1$:
+  projected gradient descent \cite[Cor.~2.8, Thm.~2.9]{drori2014contributions}, proximal
+  case attributed in \cite{condat2026exact} to \cite{teboulle2023elementary} &
+  --- (same bound, same certificate; Remark~\ref{rem:cr})\\
+One step, $\alpha>\frac32$ &
+  lower bound $\max\{\frac{1}{4\alpha},\frac{(\alpha-1)^2}{2}\}R^2$; non-admissible
+  case listed as open \cite{condat2026exact} &
+  exact value $W(\alpha)R^2$, eq.~\eqref{eq:W} (Theorem~\ref{thm:onestep}), also for
+  projected gradient descent (Corollary~\ref{cor:projected}); if $\dim\E=1$ the
+  lower bound is exact (\PropDimOneName~\ref{prop:dimone})\\
+Silver schedule, $n=2^k-1$ &
+  upper bound $\frac{\rho}{\sqrt2(4\rho^k-2)}R^2$; instance with gap
+  $\frac{R^2}{4\rho^k-4}$; tightness of the latter observed numerically
+  \cite{bok2025accelerating} &
+  $k=2,3$: upper bound $\frac{R^2}{4\rho^k-4}$, hence exact
+  (\ThmSilverName~\ref{thm:silver}, \ThmSilverSevenName~\ref{thm:silver7});
+  $k\ge4$: open\\
+Other schedules &
+  listed as open \cite{condat2026exact}; covered in part
+  by~\cite[Thm.~2.7]{drori2014contributions}; for $h=0$ and two or three steps, the
+  instance with a long first step \cite{daccache2019performance,eloi2022worst} &
+  sum rule fails if $\alpha_0\ge2$ ($n$ steps); it depends on the order of the steps;
+  it holds for $(\frac65,\frac95)$, which satisfies neither sufficient condition
+  (Proposition~\ref{prop:order}); no characterisation\\
+\bottomrule
+\end{tabular}
+\caption{Previously known results and the results of this paper for the worst-case
+objective gap of proximal gradient descent relative to $R^2=\norm{x_0-x_\st}^2$.}
+\label{tab:known}
+\end{table}
+
+\paragraph{Use of AI systems.}
+This work was produced largely by AI systems.  The literature search behind the choice
+of problem, the search for certificates, the writing of the proofs, the Lean
+formalisation, the numerical experiments and the manuscript are the work of a system of
+AI agents built on Anthropic's Claude models.  Cross-checks were performed by language
+models: models of the GPT series (OpenAI) and, for one round of checks of the one-step
+theorem, a Gemini model (Google).  The author exercised judgement on, and checked, the
+choice of problem; checked the Lean verification; and made the decisions on the
+direction of the work at each stage.  The author is responsible for the content of the
+paper.
+
+\paragraph{Material.}
+The Lean project, the certificate data files, the exact verifiers and the experiment
+code are available at \repourl.
+
+% =====================================================================================
+\section{Related work}\label{sec:related}
+
+\paragraph{Exact rates of unconstrained gradient descent.}
+The performance estimation problem (PEP) of Drori and
+Teboulle~\cite{drori2014performance} casts the worst case of a fixed-step first-order
+method as a semidefinite program; Taylor, Hendrickx and Glineur~\cite{taylor2017smooth}
+made the approach exact through interpolation conditions (exactness presupposes a space
+of sufficiently large dimension).  For gradient descent with a constant stepsize in
+$(0,2/L)$ the exact objective-gap rate, with its two regimes, was proved by
+Kim~\cite{kim2024proof}.  Rotaru, Glineur and Patrinos~\cite{rotaru2026exact} give exact
+rates in gradient norm for all constant stepsizes; in the convex case the first
+stepsize threshold appearing there is $3/(2L)$.  The minimax-optimal constant stepsize is
+the subject of a conjecture~\cite{grimmer2024strengthened}, for which a proof for
+$N\ge3$ is claimed in~\cite{zhang2026grimmer}.  Chikhi~\cite{chikhi2026last} obtains
+exact last-iterate results for gradient descent and for the relaxed proximal point
+method, which is not the forward--backward method studied here.
+Theorem~\ref{thm:onestep} shows that one proximal or projected step has a third regime
+in dimension at least two.
+
+\paragraph{Variable stepsizes and schedules.}
+Two master's theses study the worst case of unconstrained gradient descent with two and
+three arbitrary stepsizes in $[0,2/L]$: Daccache~\cite{daccache2019performance} fits
+piecewise closed forms to numerical PEP values, states them as conjectures (one branch
+is proved), and observes that the two-step worst case changes when the two steps are
+exchanged; Eloi~\cite{eloi2022worst} exhibits functions attaining conjectured
+branches.  Their relation to Proposition~\ref{prop:order} is stated in
+Section~\ref{sec:order}.  Grimmer~\cite{grimmer2024provably} showed with
+computer-assisted certificates that periodic long steps yield provably faster gradient
+descent; the closing discussion of that paper reports numerical PEP scans of two-step
+and symmetric three-step patterns for projected and proximal gradient descent, with a
+criterion and an initial condition different from those of our
+Figure~\ref{fig:sumrule}.  The silver schedule of Altschuler and
+Parrilo~\cite{altschuler2025hedging1,altschuler2025hedging2} and the long-step schedules
+of~\cite{grimmer2024accelerated} give accelerated rates for smooth convex minimisation;
+a composition calculus is developed in~\cite{grimmer2024composing}, with further work
+in~\cite{zhao2026constant,liu2026optimal,zhang2026accelerated}, lower bounds
+in~\cite{ma2026lower,ye2026silver,jeong2026silver}, and an exact last-iterate theory
+for stochastic gradient descent with stepsizes in $[0,3/(2L)]$
+in~\cite{grimmer2026exact}.  These works concern $h=0$; we did not find a composition
+statement for the proximal setting in the literature we examined.
+
+\paragraph{Proximal, composite and projected settings.}
+Taylor, Hendrickx and Glineur developed the composite PEP
+framework~\cite{taylor2017exact} and computed exact linear rates of the proximal
+gradient method in the strongly convex case~\cite{taylor2018exact}.  The results
+of~\cite{drori2014contributions,teboulle2023elementary,condat2026exact,bok2025accelerating}
+described in Section~\ref{sec:intro} are the closest to ours.  The earliest source that
+we found for the sum-rule value and for its one-dimensional attaining instance is
+Section~2.8 of Drori's thesis~\cite{drori2014contributions}; we did not check whether
+that section also appears in the journal article~\cite{drori2014performance}.  The
+statement and the proof for proximal steps under the admissibility condition are those
+of~\cite{condat2026exact}; the relation of its one-step lemma to our certificates is the
+subject of Remark~\ref{rem:cr}, and the reach of Drori's dual certificate that of
+Remark~\ref{rem:drori}.  The follow-up of Bok and Altschuler~\cite{bok2026optimized}
+re-derives the silver bound with the same constant $\rho/(\sqrt2(4\rho^k-2))$ by a
+reduction from unconstrained certificates \cite[Theorem~5.1; Theorem~4.2 in the arXiv
+version]{bok2026optimized}; see Remark~\ref{rem:ba}.  Rotaru, Patrinos and
+Glineur~\cite{rotaru2025tight,rotaru2026tight} give tight rates of proximal gradient for
+stepsizes up to $2/L$ in the gradient-mapping metric against the initial objective gap,
+a different performance measure and initial condition.  Other related exact results
+concern accelerated composite methods at stepsize $1/L$~\cite{jang2025optista}, exact
+linear rates in the proximal-gradient norm~\cite{zhang2019new}, and the relaxed proximal
+point algorithm~\cite{wang2024relaxed,chikhi2026last}.
+
+\paragraph{Computer-assisted proofs and formal verification.}
+PEP software such as PEPit~\cite{goujaud2024pepit} makes the numerical worst case of a
+given method routine, and recent pipelines automate parts of the passage from numerical
+multipliers to closed-form
+certificates~\cite{thomsen2026finding,suh2026peppy,kim2026autoopt}.  Our certificates
+were obtained in the same way, and we claim no methodological novelty.  In Lean~4,
+\cite{li2024formalization} formalises textbook rates of first-order methods,
+Lean-PEP~\cite{guo2026leanpep} transfers exact rational certificates to function-level
+theorems and treats proximal gradient steps of size $1/L$,
+\cite{kim2026autoopt,tyurin2026longtails} verify results of automated discovery
+pipelines, and Lean files are among the ancillary files of~\cite{pokutta2026exact}.
+
+% =====================================================================================
+\section{Problem setup and preliminaries}\label{sec:setup}
+
+\subsection{Assumptions}
+
+Throughout, $\E$ is a real Hilbert space with inner product $\ip{\cdot}{\cdot}$ and norm
+$\norm{\cdot}$.
+
+\begin{assumption}[smooth convex part]\label{ass:f}
+A number $L>0$ is fixed.  $f\colon\E\to\R$ is convex and Fr\'echet differentiable, and
+$\norm{\nabla f(x)-\nabla f(y)}\le L\norm{x-y}$ for all $x,y\in\E$.  Here $L$ is an upper
+bound on the Lipschitz constant of $\nabla f$, not necessarily the smallest one; thus
+$f=0$ satisfies the assumption for every $L>0$.
+\end{assumption}
+\begin{assumption}[nonsmooth convex part]\label{ass:h}
+$h\colon\E\to(-\infty,+\infty]$ is proper, convex and lower semicontinuous.
+\end{assumption}
+\begin{assumption}[minimiser]\label{ass:min}
+$x_\st$ is a minimiser of $F=f+h$.
+\end{assumption}
+\begin{assumption}[initial distance]\label{ass:R}
+$\norm{x_0-x_\st}\le R$ with $R>0$.
+\end{assumption}
+\begin{assumption}[stepsize]\label{ass:alpha}
+The stepsizes are positive.  No upper bound such as $\alpha<2/L$ is imposed.
+\end{assumption}
+
+No strong convexity and no boundedness of the domain are assumed, and $h(x_0)=+\infty$ is
+allowed.  These are the standing assumptions of~\cite[Assumption~1.1]{condat2026exact},
+except that $R=0$ is permitted there; Section~2.8 of~\cite{drori2014contributions}
+works in $\R^d$ with $h$ the indicator of a convex set $C$ and with $x_0\in C$.
+
+\paragraph{Reduction to $L=1$.}
+If $(f,h,x_0,x_\st)$ satisfies \ref{ass:f}--\ref{ass:R} with constant $L$, then
+$(f/L,h/L,x_0,x_\st)$ satisfies them with constant $1$; the iterates with stepsizes
+$\alpha_t$ for $(f,h)$ coincide with those with stepsizes $\alpha_tL$ for $(f/L,h/L)$,
+and the objective gap is multiplied by $1/L$.  The map is a bijection between the two
+classes of instances on the same space, and it maps indicator functions to indicator
+functions.  All proofs are therefore written for $L=1$.
+
+\paragraph{Notation for one step.}
+For one step from $x_0$ with stepsize $\alpha$ we write $x_1$ for the point given
+by~\eqref{eq:pgd}, and
+\[
+  d=x_0-x_\st,\quad g_i=\nabla f(x_i),\quad f_i=f(x_i),\quad h_i=h(x_i)\ \
+  (i\in\{0,1,\st\}),
+\]
+and $s_1=(x_0-x_1)/\alpha-g_0$, $s_\st=-g_\st$.
+Thus $x_0-x_1=\alpha(g_0+s_1)$ and $x_1-x_\st=d-\alpha(g_0+s_1)$.
+
+\subsection{Three elementary inequalities}
+
+The following facts are standard; Lemma~\ref{lem:interp} is the necessity part of the
+smooth convex interpolation conditions of~\cite{taylor2017smooth}.  Proofs are in
+Appendix~\ref{app:proofs}, and all three are proved in the Lean development.
+
+\begin{lemma}[smooth convex interpolation inequality]\label{lem:interp}
+Let $f$ satisfy \ref{ass:f} with $L=1$.  For all $x,y\in\E$,
+$f(y)\ge f(x)+\ip{\nabla f(x)}{y-x}+\tfrac12\norm{\nabla f(y)-\nabla f(x)}^2$.
+\end{lemma}
+
+\begin{lemma}[optimality at $x_\st$]\label{lem:opt}
+Under \ref{ass:f}--\ref{ass:min}, $h(x_\st)$ is finite and $-\nabla f(x_\st)$ is a
+subgradient of $h$ at $x_\st$: $h(x)\ge h(x_\st)+\ip{-g_\st}{x-x_\st}$ for all $x\in\E$.
+\end{lemma}
+
+\begin{lemma}[characterisation of the prox step]\label{lem:prox}
+Let $h\colon\E\to(-\infty,+\infty]$ be convex, $v\in\E$, $\alpha>0$, and $y\in\E$ with
+$h(y)<+\infty$.  Then $y$ minimises $h+\norm{\cdot-v}^2/(2\alpha)$ if and only if
+$(v-y)/\alpha$ is a subgradient of $h$ at $y$; in that case $y$ is the unique minimiser.
+\end{lemma}
+
+Under \ref{ass:f}--\ref{ass:min} the point $x_1$ exists (see, e.g.,~\cite{bauschke2017convex}), $h(x_1)$ is finite, and by
+Lemma~\ref{lem:prox} the vector $s_1$ is a subgradient of $h$ at $x_1$.  With
+\begin{align}
+  \Qf{i}{j}&:=f_i-f_j-\ip{g_j}{x_i-x_j}-\tfrac12\norm{g_i-g_j}^2, \label{eq:Qf}\\
+  \Qh{i}{j}&:=h_i-h_j-\ip{s_j}{x_i-x_j}, \label{eq:Qh}
+\end{align}
+Lemmas~\ref{lem:interp}--\ref{lem:prox} give $\Qf{i}{j}\ge0$ for all pairs of points and
+$\Qh{i}{j}\ge0$ for all pairs of points at which a subgradient of $h$ is available (all
+points except $x_0$).
+
+\subsection{What a PEP certificate is}\label{sec:cert}
+
+In the performance-estimation
+approach~\cite{drori2014performance,taylor2017smooth,taylor2017exact}, an upper bound
+$F(x_n)-F(x_\st)\le\tau\norm{x_0-x_\st}^2$ is proved by exhibiting multipliers
+$\lambda_{ij}\ge0$, $\mu_{ij}\ge0$, coefficients $c_k\ge0$ and vectors $v_k$ that are
+fixed linear combinations of $d$, the gradients $g_i$ and the subgradients $s_i$, such
+that
+\begin{equation}\label{eq:cert}
+  \tau\norm{d}^2-\bigl(F(x_n)-F(x_\st)\bigr)
+  \;=\;\sum_{i,j}\lambda_{ij}\Qf{i}{j}+\sum_{i,j}\mu_{ij}\Qh{i}{j}+\sum_k c_k\norm{v_k}^2
+\end{equation}
+holds \emph{as an identity} in the vectors and function values, after the differences
+$x_i-x_j$ have been expressed through $d$, $g_i$, $s_i$ by means of~\eqref{eq:pgd}.  The
+right-hand side is nonnegative on every instance, which gives the bound.
+Verifying~\eqref{eq:cert} amounts to comparing finitely many coefficients, and the
+identity is valid in every real inner product space.  Only the necessity of the
+inequalities $\Qf{i}{j}\ge0$, $\Qh{i}{j}\ge0$ is used; all lower bounds are proved by
+explicit functions.
+
+\begin{remark}[weaker hypotheses for the upper bounds]\label{rem:weak}
+Lower semicontinuity of $h$ and completeness of $\E$ serve only to guarantee that the
+prox points exist.  The upper bound of Theorem~\ref{thm:onestep} holds in any real inner
+product space if $f\colon\E\to\R$ is convex with a $1$-Lipschitz gradient map,
+$h\colon\E\to(-\infty,+\infty]$ is convex with $h(x_\st)<+\infty$, and $x_1$ is a point
+such that $s_1=(x_0-x_1)/\alpha-\nabla f(x_0)$ is a subgradient of $h$ at $x_1$.  The
+existence of the minimiser and of the prox point is then assumed, not derived.  This is
+the form used in the Lean development.
+\end{remark}
+
+% =====================================================================================
+\section{Main results}\label{sec:main}
+
+\subsection{One step: the exact worst-case curve}\label{sec:onestep}
+
+Recall the function $W\colon(0,\infty)\to\R$ defined in~\eqref{eq:W}.  Its pieces agree
+at the breakpoints, $W(\frac32)=\frac16$ and $W(\abreak)=\frac14$, and the last two
+pieces are tangent at $\abreak$.
+
+\begin{theorem}[exact worst case of one proximal-gradient step]\label{thm:onestep}
+Let $L>0$ and $\alpha>0$.
+\begin{enumerate}
+\item[\textup{(i)}] \emph{Upper bound.}  Let $\E$ be a real Hilbert space and let
+  $f,h,x_\st,x_0$ satisfy \ref{ass:f}--\ref{ass:R}.  Then
+  $x_1=\prox_{\alpha h}(x_0-\alpha\nabla f(x_0))$ satisfies
+  \[
+    F(x_1)-F(x_\st)\ \le\ L\,W(\alpha L)\,\norm{x_0-x_\st}^2\ \le\ L\,W(\alpha L)\,R^2 .
+  \]
+\item[\textup{(ii)}] \emph{Tightness.}  For every $R>0$ there is an instance satisfying
+  \ref{ass:f}--\ref{ass:R}, with $h$ finite-valued, $x_\st=0$ and $\norm{x_0}=R$, for
+  which $F(x_1)-F(x_\st)=L\,W(\alpha L)\,R^2$.  The instance lives on $\E=\R$ if
+  $\alpha L\le\frac32$ or $\alpha L\ge\abreak$, and on $\E=\R^2$ otherwise; for $L=R=1$
+  it is given in Table~\ref{tab:instances}, and for general $L$, $R$ one takes the
+  instance of the table at stepsize $\alpha L$ and replaces $f$, $h$, $x_0$ by
+  $LR^2f(\cdot/R)$, $LR^2h(\cdot/R)$, $Rx_0$.
+\end{enumerate}
+Consequently, for every real Hilbert space $\E$ with $\dim\E\ge2$,
+\[
+  \max\bigl\{F(x_1)-F(x_\st)\ :\ (f,h,x_0,x_\st)\text{ satisfy
+  \textup{\ref{ass:f}--\ref{ass:R}} on }\E\bigr\}\;=\;L\,W(\alpha L)\,R^2 ,
+\]
+and for $\alpha L\ge\abreak$ the same holds in every dimension $\dim\E\ge1$.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Range of $\alpha$ & $\E$ & $f$ & $h$ & $x_0$ & $x_1$\\
+\midrule
+$0<\alpha\le\frac32$ & $\R$ & $0$ & $|x|/(2\alpha)$ & $1$ & $\frac12$\\
+$\frac32\le\alpha\le\abreak$ & $\R^2$ & $z_1^2/2$ & $\max\{0,\ip{s}{z}\}$ & $u$ & $y$\\
+$\alpha\ge\abreak$ & $\R$ & $x^2/2$ & $0$ & $1$ & $1-\alpha$\\
+\bottomrule
+\end{tabular}
+\caption{Extremal instances for Theorem~\ref{thm:onestep} ($L=1$, $R=1$, $x_\st=0$).
+In the second row, with $t=\alpha-1$:
+$u=\bigl(t/\sqrt{1-t^2},\ \sqrt{(1-2t^2)/(1-t^2)}\bigr)$,
+$y=\bigl(-u_1/(2t),\ u_2/2\bigr)$,
+$s=\bigl((1-2t^2)u_1/(2\alpha t),\ u_2/(2\alpha)\bigr)$.
+The first and third rows define valid instances for every $\alpha>0$, with gaps
+$1/(4\alpha)$ and $(\alpha-1)^2/2$; both are the instances used
+in~\cite{condat2026exact}.}
+\label{tab:instances}
+\end{table}
+
+The first piece of $W$ and the two one-dimensional instances are those
+of~\cite{condat2026exact}; the projected counterpart of the first instance,
+$f(x)=x/(2\alpha)$ on $C=[0,\infty)$, is the instance
+of~\cite[Theorem~2.9]{drori2014contributions}.  On the open interval $(\frac32,\abreak)$ the value
+$W(\alpha)$ exceeds both lower bounds:
+\begin{equation}\label{eq:gaps}
+  W(\alpha)-\frac{1}{4\alpha}=\frac{2\alpha-3}{8\alpha(2-\alpha)}>0,
+  \qquad
+  W(\alpha)-\frac{(\alpha-1)^2}{2}=\frac{K(\alpha)^2}{8\alpha(2-\alpha)}>0,
+  \qquad K(\alpha):=2\alpha^2-4\alpha+1 .
+\end{equation}
+For example, at $\alpha=8/5$ the two lower bounds give $0.18$ while
+$W(8/5)=25/128\approx0.1953$.  In dimension at least two the sum-rule value
+$R^2/(4\alpha)$ is therefore exceeded for every $\alpha>\frac32$.  For
+$\alpha\ge\abreak$, $W(\alpha)>\frac12$ exactly when $\alpha>2$; on the extremal
+quadratic, $F(x_1)-F_\st=(\alpha-1)^2(F(x_0)-F_\st)$, so for $\alpha>2/L$ one step
+increases the objective gap and the worst case exceeds $LR^2/2$.
+
+\begin{corollary}[stepsize with the smallest one-step worst case]\label{cor:beststep}
+$W$ is strictly decreasing on $(0,\frac32]$ and strictly increasing on
+$[\frac32,\infty)$.  Hence $\alpha=3/(2L)$ is the unique minimiser over $\alpha>0$ of
+the bound $L\,W(\alpha L)R^2$, with value $LR^2/6$, and for $\dim\E\ge2$ it is the unique
+stepsize minimising the exact one-step worst case.
+\end{corollary}
+
+This concerns the worst case after exactly one step and is not a recommendation for
+runs of several steps (Section~\ref{sec:silver}).  The restriction $\dim\E\ge2$ cannot
+be dropped (\PropDimOneName~\ref{prop:dimone}).
+
+\subsection{Proof of Theorem~\ref{thm:onestep}}\label{sec:proofA}
+
+By the reduction of Section~\ref{sec:setup} we take $L=1$, and we translate so that
+$x_\st=0$.
+
+\paragraph{Upper bound: three certificates.}
+In each regime we give a certificate of the form~\eqref{eq:cert} with $\tau=W(\alpha)$,
+using six of the eight available inequalities, $\Qf01,\Qf\st1,\Qf\st0,\Qf0\st$ and
+$\Qh\st1,\Qh1\st$.  In terms of the vectors $d,g_0,g_1,g_\st,s_1$ these read
+\begin{align*}
+\Qf01&=f_0-f_1-\alpha\ip{g_1}{g_0+s_1}-\tfrac12\norm{g_0-g_1}^2,&
+\Qf\st0&=f_\st-f_0+\ip{g_0}{d}-\tfrac12\norm{g_0-g_\st}^2,\\
+\Qf\st1&=f_\st-f_1+\ip{g_1}{d-\alpha(g_0+s_1)}-\tfrac12\norm{g_1-g_\st}^2,&
+\Qf0\st&=f_0-f_\st-\ip{g_\st}{d}-\tfrac12\norm{g_0-g_\st}^2,\\
+\Qh\st1&=h_\st-h_1+\ip{s_1}{d-\alpha(g_0+s_1)},&
+\Qh1\st&=h_1-h_\st+\ip{g_\st}{d-\alpha(g_0+s_1)}.
+\end{align*}
+The multipliers are listed in Table~\ref{tab:mult}, where
+$\mu=\mu(\alpha):=(2\alpha-3)/(2(2-\alpha))$, so that $1+\mu=1/(2(2-\alpha))$.
+
+\begin{table}[t]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Regime & $\lambda_{01}$ & $\lambda_{\st1}$ & $\lambda_{\st0}$ & $\lambda_{0\st}$ &
+$\mu_{\st1}$ & $\mu_{1\st}$\\
+\midrule
+1:\ \ $0<\alpha\le\frac32$ & $\frac12$ & $\frac12$ & $\frac12$ & $0$ & $1$ & $0$\\
+2:\ \ $\frac32\le\alpha\le\abreak$ & $\frac12$ & $\frac12$ & $\frac{1+\mu}{2}$ &
+  $\frac{\mu}{2}$ & $1+\mu$ & $\mu$\\
+3:\ \ $\alpha\ge\abreak$ & $\frac12$ & $\frac12$ & $\frac{(\alpha-1)(2\alpha-1)}{2}$ &
+  $\frac{\alpha(2\alpha-3)}{2}$ & $\alpha$ & $\alpha-1$\\
+\bottomrule
+\end{tabular}
+\caption{Multipliers of the three one-step certificates ($L=1$).  $\lambda_{ij}$
+multiplies $\Qf{i}{j}$ and $\mu_{ij}$ multiplies $\Qh{i}{j}$; the multipliers of
+$\Qf10$ and $\Qf1\st$ are zero.}
+\label{tab:mult}
+\end{table}
+
+The sums of squares completing the certificates are, for Regime~1
+($\tau=1/(4\alpha)$),
+\begin{equation}\label{eq:sos1}
+  \alpha\,\Bigl\|s_1-\frac{d}{2\alpha}+\frac{g_0+g_1}{2}\Bigr\|^2
+  +\frac12\Bigl\|g_\st-\frac{g_0+g_1}{2}\Bigr\|^2
+  +\frac{3-2\alpha}{8}\,\norm{g_0-g_1}^2 ,
+\end{equation}
+for Regime~2 ($\tau=1/(8\alpha(2-\alpha))$),
+\begin{equation}\label{eq:sos2}
+  \frac{\alpha}{2(2-\alpha)}\,\Bigl\|s_1-\frac{d}{2\alpha}+\frac{g_0}{2}+(2-\alpha)g_1
+     +\bigl(\alpha-\tfrac32\bigr)g_\st\Bigr\|^2
+  +\frac18\,\bigl\|g_0+2(\alpha-1)g_1-(2\alpha-1)g_\st\bigr\|^2 ,
+\end{equation}
+and for Regime~3 ($\tau=(\alpha-1)^2/2$),
+\begin{equation}\label{eq:sos3}
+  \alpha^2\,\Bigl\|s_1-\frac{d}{2\alpha}+\frac{g_0}{2}+\frac{g_1}{2\alpha}
+     +\frac{\alpha-1}{2\alpha}g_\st\Bigr\|^2
+  +\frac14\,\bigl\|g_1+(\alpha-1)g_0-\alpha g_\st\bigr\|^2
+  +\frac{K(\alpha)}{4}\,\norm{d-g_0+g_\st}^2 .
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:onestep}\textup{(i)}]
+In each regime the identity~\eqref{eq:cert} holds with the multipliers of
+Table~\ref{tab:mult} and the squares \eqref{eq:sos1}--\eqref{eq:sos3}.  For the function
+values, the coefficients of $(f_0,f_1,f_\st,h_1,h_\st)$ on the right are
+$(0,-1,1,-1,1)$: this is $\lambda_{01}-\lambda_{\st0}+\lambda_{0\st}=0$,
+$\lambda_{01}+\lambda_{\st1}=1$ and $\mu_{\st1}-\mu_{1\st}=1$, which hold in all three
+rows.  For the quadratic part one compares the coefficients of the fifteen inner products
+of $d,g_0,g_1,g_\st,s_1$, a finite computation with rational functions of $\alpha$; it is
+carried out in Appendix~\ref{app:proofs}, and it was also checked by computer algebra with
+$\alpha$ symbolic and in Lean.  In Regime~3 the identity is a polynomial identity in
+$\alpha$ after multiplication by $\alpha^2$, so it holds for every $\alpha>0$; the
+Regime~2 certificate, which has $2-\alpha$ in denominators, is used only for
+$\alpha\le\abreak<2$.
+
+It remains to check signs.  Regime~1: the coefficient $(3-2\alpha)/8$ is nonnegative
+exactly when $\alpha\le\frac32$.  Regime~2: for $\alpha\in[\frac32,2)$ we have $\mu\ge0$,
+so all six multipliers and both square coefficients are nonnegative.  Regime~3: for
+$\alpha\ge\abreak$ we have $\alpha>\frac32$, so the multipliers are positive, and
+$K(\alpha)=2(\alpha-1)^2-1\ge0$ exactly when $\alpha\ge\abreak$ (for $\alpha>1$); no upper
+bound on $\alpha$ is used.  Since the right-hand side of~\eqref{eq:cert} is nonnegative,
+$F(x_1)-F(x_\st)\le W(\alpha)\norm{d}^2\le W(\alpha)R^2$.
+\end{proof}
+
+\begin{remark}\label{rem:mid}
+The Regime~2 certificate does not use $\alpha\le\abreak$: the bound
+$F(x_1)-F_\st\le\norm{x_0-x_\st}^2/(8\alpha(2-\alpha))$ holds for all
+$\alpha\in[\frac32,2)$, but by~\eqref{eq:gaps} it is not tight beyond $\abreak$.  At
+$\alpha=\frac32$ the certificates of Regimes~1 and~2 coincide ($\mu=0$); at
+$\alpha=\abreak$ those of Regimes~2 and~3 coincide ($\mu=\alpha-1$, $K=0$).
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:onestep}\textup{(ii)}]
+In each instance of Table~\ref{tab:instances}, $F\ge0=F(0)$, so $x_\st=0$ is a minimiser;
+$f$ is a convex quadratic (or zero) with $1$-Lipschitz gradient; $h$ is convex, finite and
+continuous; and $\norm{x_0}=1$.  By Lemma~\ref{lem:prox} it suffices to check that
+$(v-x_1)/\alpha$ is a subgradient of $h$ at $x_1$, where $v=x_0-\alpha\nabla f(x_0)$.
+
+\emph{Row 1.}  $v=1$, $x_1=\frac12>0$, and $(v-x_1)/\alpha=1/(2\alpha)=h'(x_1)$.  The gap
+is $h(\frac12)=1/(4\alpha)$.
+\emph{Row 3.}  $h=0$, so $x_1=v=1-\alpha$ and the gap is $(\alpha-1)^2/2$.
+
+\emph{Row 2.}  Let $t=\alpha-1\in[\frac12,1/\sqrt2]$; then $1-2t^2\ge0$ and $u$ is well
+defined, with $\norm{u}^2=(t^2+1-2t^2)/(1-t^2)=1$.  Using $u_1^2/t^2=1/(1-t^2)$ and
+$u_2^2=(1-2t^2)/(1-t^2)$,
+\begin{equation}\label{eq:sy}
+  \ip{s}{y}=-\frac{(1-2t^2)u_1^2}{4\alpha t^2}+\frac{u_2^2}{4\alpha}=0 ,
+\end{equation}
+so $h(y)=0$ and $h(z)\ge\ip{s}{z}=h(y)+\ip{s}{z-y}$ for all $z$: $s$ is a subgradient of
+$h$ at $y$.  Next, $v=u-\alpha(u_1,0)=(-tu_1,u_2)$ and
+\begin{equation}\label{eq:vy}
+  v-y=\Bigl(u_1\Bigl(\frac{1}{2t}-t\Bigr),\frac{u_2}{2}\Bigr)
+     =\Bigl(\frac{(1-2t^2)u_1}{2t},\frac{u_2}{2}\Bigr)=\alpha s ,
+\end{equation}
+so $x_1=y$.  The gap is $F(y)=y_1^2/2=u_1^2/(8t^2)=1/(8(1-t^2))=1/(8\alpha(2-\alpha))$.
+
+\emph{Scaling and embedding.}  The rescaling in $L$ and $R$ preserves all hypotheses and
+multiplies the gap by $LR^2$.  If $\dim\E\ge2$, let $V$ be a subspace of dimension one or
+two, identified isometrically with $\R$ or $\R^2$, and $P$ the orthogonal projection onto
+$V$; composing $f$ and $h$ with $P$ gives an instance on $\E$ with the same iterates and
+the same gap (Appendix~\ref{app:proofs}).  Together with part~(i) this proves the last
+assertion.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:beststep}]
+On $(0,\frac32]$, $W=1/(4\alpha)$ is strictly decreasing.  On $[\frac32,\abreak]$,
+$\alpha(2-\alpha)=1-(\alpha-1)^2$ is positive and strictly decreasing, so $W$ is strictly
+increasing; on $[\abreak,\infty)$, $W=(\alpha-1)^2/2$ is strictly increasing.  $W$ is
+continuous, so its unique minimiser is $\frac32$, with $W(\frac32)=\frac16$.  The rest
+follows from Theorem~\ref{thm:onestep}.
+\end{proof}
+
+\subsection{The middle regime: geometry and the two breakpoints}\label{sec:geometry}
+
+\paragraph{Why a second direction is needed.}
+In the middle instance, $f(z)=z_1^2/2$ has curvature in the direction $e_1$ only, and
+the nonsmooth term is a hinge whose boundary $\{\ip{s}{z}=0\}$ passes through the
+minimiser.  The unit
+vector $x_0=u$ splits the initial distance between the curved direction,
+$u_1^2=t^2/(1-t^2)$, and the flat direction, $u_2^2=(1-2t^2)/(1-t^2)$.  Since
+$\alpha>1$, the gradient step overshoots the minimiser along $e_1$:
+$v=(-tu_1,u_2)$.  The prox step then moves $v$ onto the boundary, by~\eqref{eq:vy}, and
+this move \emph{increases} the overshoot: $|y_1|=u_1/(2t)\ge tu_1=|v_1|$ because
+$2t^2\le1$, while the flat coordinate is halved.  Only the curved coordinate enters the
+objective, $F(x_1)=y_1^2/2$, and the nonsmooth term costs nothing, $h(x_1)=h(x_\st)=0$.
+In short, the nonsmooth term converts distance in a direction in which $f$ is flat into
+additional overshoot in the direction in which $f$ is curved.  The same description
+applies to the projected instance with an infeasible starting point
+(Corollary~\ref{cor:projected}), where the hinge is replaced by a half-space.  The
+instance with a feasible starting point works differently: there the projection is
+inactive, because the gradient step itself lands on the boundary of the half-space, and
+the displacement $-\alpha s$, which the prox step produces in the first instance, comes
+from the linear term $\ip{s}{z}$ added to $f$.  This section explains
+how the instances work; we do not derive them from the equality conditions of the
+certificate.
+
+On the real line there is no flat direction to trade.  The monotonicity relation
+$\ip{s_1+g_\st}{x_1-x_\st}\ge0$, which holds in every dimension, becomes a constraint on
+signs, and it forces $|x_1-x_\st|\le(\alpha-1)|x_0-x_\st|$ whenever $x_1$ lies beyond
+the minimiser (inequality~\eqref{eq:ybound} below): the prox step can only shorten the
+overshoot of the gradient step.  In the two-dimensional instance the same relation holds
+with equality in a different way, $s_1\perp x_1-x_\st$ by~\eqref{eq:sy}, which is not
+possible for nonzero scalars.
+
+\paragraph{Where $\frac32$ comes from.}
+The Regime~1 certificate contains no inequality $\Qh{i}{\st}$.  It therefore does not
+use the optimality of $x_\st$, which enters the problem only through the inclusion
+$-g_\st\in\partial h(x_\st)$ in such inequalities, and it is valid for any comparison
+point (Remark~\ref{rem:cr}).  Its coefficient $(3-2\alpha)/8$ of $\norm{g_0-g_1}^2$
+in~\eqref{eq:sos1} changes sign at $\alpha=\frac32$, so \emph{this} certificate stops
+there; that $\frac32$ is a threshold of the problem and not only of the certificate
+follows from the matching instances.  Beyond $\frac32$ two further inequalities enter,
+$\Qf0\st$ and $\Qh1\st$, with multipliers $\mu/2$ and $\mu$,
+$\mu=(2\alpha-3)/(2(2-\alpha))$, which vanish exactly at $\frac32$.  Only $\Qh1\st$
+uses optimality: $\Qf0\st$ is a smooth interpolation inequality and holds for every
+comparison point.
+
+\paragraph{Where $1+1/\sqrt2$ comes from.}
+The quantity $K(\alpha)=2\alpha^2-4\alpha+1=-(1-2t^2)$ vanishes at $\alpha=\abreak$.  In
+the Regime~3 certificate, $K/4$ is the coefficient of $\norm{d-g_0+g_\st}^2$
+in~\eqref{eq:sos3}, so that certificate is valid exactly for $K\ge0$.  In the middle
+instance, $u_1=t/\sqrt{1-t^2}$ and $u_2^2=-K/(1-t^2)$, so for $\frac32\le\alpha<2$
+(where $0<t<1$) the formulas define a real instance exactly when $K\le0$; at $K=0$ the
+flat component disappears, $u=(1,0)$ and $s=0$, and the instance degenerates to the
+unconstrained quadratic of the third row.  By~\eqref{eq:gaps} the excess of $W$ over the
+quadratic lower bound is $K^2/(8\alpha(2-\alpha))$, which explains the tangency at
+$\abreak$.
+
+\begin{remark}[relation to the lemma of Condat and Richt\'arik; the role of
+optimality]\label{rem:cr}
+The following comparison is our reading of~\cite{condat2026exact}.  Their Lemma~3.2
+states, in our notation and for $L=1$, that $F_{\tau-2\alpha}(x_1)\le F_\tau(x_0)$
+whenever $\tau\ge2\alpha$ and $\alpha/\tau+\alpha\le2$, where
+$F_\tau(x)=\inf_w\{F(w)+\norm{x-w}^2/(2\tau)\}$ is the Moreau envelope ($F_0=F$).  For
+$\tau=2\alpha$ the condition reads $\alpha\le\frac32$ and the conclusion gives the bound
+$1/(4\alpha)$.  Their proof combines the same four inequalities with the same weights
+as the first row of Table~\ref{tab:mult}, with $\prox_{2\alpha F}(x_0)$ in the role of
+$x_\st$, and arrives at the three squares of~\eqref{eq:sos1}; we verified symbolically
+that the two identities coincide.  For one step these multipliers are also the dual
+point of~\cite[Section~2.8]{drori2014contributions}, where it is used for $\alpha\le1$ in
+the projected case (Remark~\ref{rem:drori}).  \emph{Regime~1 is therefore not ours: the
+statement and the proof for proximal steps with $\alpha\le\frac32$ are those
+of~\cite{condat2026exact}, and the multipliers go back
+to~\cite{drori2014contributions}.}
+
+For $\alpha>\frac32$ the lemma requires $\tau>2\alpha$ and bounds an envelope value
+lying below $F(x_1)$, which gives no bound on $F(x_1)$.  More generally, a bound
+$F(x_1)\le F_\tau(x_0)$ is a bound valid for every comparison point $u$.  For
+$\frac32\le\alpha<2$ the best constant valid for every comparison point is exactly
+$(\alpha-1)^2/(2\alpha(2-\alpha))$: it is attained by $f=\norm{\cdot}^2/2$, $h=0$,
+$u=(\alpha-1)^2x_0$, and it is proved by a certificate whose multipliers differ from those
+of Regime~1 only by the weights $2m$ on $\Qf0\st$ and $\frac12+2m$ on $\Qf\st0$,
+$m=(2\alpha-3)/(4(2-\alpha))$, with $u$ in the role of $x_\st$.  This is an exact
+symbolic computation of ours (script \texttt{comparison\_point\_check.py}), not
+reviewed independently.  The constant exceeds the middle piece of $W$ by the factor
+$4(\alpha-1)^2$ and the last piece by the factor $1/(\alpha(2-\alpha))$.  So Regimes~2
+and~3 must use the optimality of $x_\st$, and they do so through the single inequality
+$\Qh1\st$.  We do not regard the certificates as technically difficult; what we believe
+to be new is the value of the worst case, the two-dimensional extremal instance, and the
+dependence on the dimension.
+\end{remark}
+
+\subsection{Dimension one}\label{sec:dimone}
+
+Let
+$\Wone(\alpha)=\max\bigl\{\frac{1}{4\alpha},\frac{(\alpha-1)^2}{2}\bigr\}$, and let
+$\alpha_1=1.565197\ldots$ be the unique root of $2\alpha(\alpha-1)^2=1$ in $(1,2)$.
+
+\begin{propdimone}[dimension one]\label{prop:dimone}
+Let $\dim\E=1$, $L=1$ and $\alpha>0$.
+\begin{enumerate}
+\item[\textup{(a)}] Under the hypotheses of Theorem~\ref{thm:onestep}\textup{(i)},
+  $F(x_1)-F(x_\st)\le\Wone(\alpha)\,|x_0-x_\st|^2\le\Wone(\alpha)R^2$.
+\item[\textup{(b)}] The bound is attained for every $R>0$ (first and third rows of
+  Table~\ref{tab:instances}, rescaled).  Hence for $\dim\E=1$ the maximal gap equals
+  $\Wone(\alpha)R^2$; for general $L>0$ it equals $L\,\Wone(\alpha L)R^2$.
+\item[\textup{(c)}] $\Wone=W$ on $(0,\frac32]\cup[\abreak,\infty)$ and $\Wone<W$ on
+  $(\frac32,\abreak)$.
+\item[\textup{(d)}] $\Wone=1/(4\alpha)$ on $(0,\alpha_1]$ and $\Wone=(\alpha-1)^2/2$ on
+  $[\alpha_1,\infty)$; the unique minimiser of $\Wone$ is $\alpha_1$, with
+  $\Wone(\alpha_1)=1/(4\alpha_1)=0.159724\ldots<\frac16$.
+\end{enumerate}
+\end{propdimone}
+
+Thus the lower bound of~\cite{condat2026exact} is the exact one-step worst case on the
+real line.  The number $\alpha_1$ is the boundary of the inequality
+$2\alpha(\alpha-1)^2>1$ noted there; the root and its role as the best stepsize on the
+line are not stated in~\cite{condat2026exact}.  The stepsize with the smallest one-step
+worst case thus depends on the dimension: $\frac32$ (value $R^2/6$) in dimension at
+least two, and $\alpha_1$ (value $\approx0.1597R^2$) on the line.
+
+\begin{proof}
+\emph{(a).}  Identify $\E$ with $\R$, translate so that $x_\st=0$, write $d=x_0$, and
+assume $d\ge0$ (otherwise reflect).  Let $p=g_0+s_1$, so $x_1=d-\alpha p$.  We use:
+(F1) for any two of the points, $(g_i-g_j)(x_i-x_j)\ge0$ and $|g_i-g_j|\le|x_i-x_j|$
+(monotonicity and Lipschitz continuity of $f'$);
+(F2) $(s_1+g_\st)\,x_1\ge0$, which is $\Qh\st1+\Qh1\st\ge0$ with $s_\st=-g_\st$;
+(F3) $F(x_1)-F(x_\st)\le(g_1+s_1)x_1-\tfrac12(g_1-g_\st)^2$, which is
+$\Qf\st1+\Qh\st1\ge0$.  In dimension one, (F1) and (F2) are statements about signs; this
+is where the dimension enters, and (F2) is where the optimality of $x_\st$ is used.
+
+\emph{Case $x_1>0$.}  By (F2), $s_1+g_\st\ge0$, and by (F1), $g_0-g_\st\ge0$; hence
+$p\ge0$, $x_1\le x_0$, and by (F1) again $g_1\le g_0$, i.e.\ $g_1+s_1\le p$.  Then (F3)
+gives
+$F(x_1)-F(x_\st)\le p\,(d-\alpha p)
+=\frac{d^2}{4\alpha}-\alpha\bigl(p-\frac{d}{2\alpha}\bigr)^2\le\frac{d^2}{4\alpha}$.
+
+\emph{Case $x_1=0$.}  The gap is $0$.
+
+\emph{Case $x_1<0$.}  Put $y=-x_1>0$, $\varepsilon=g_0-g_\st$, $\eta=g_\st-g_1$.  By
+(F1), $0\le\varepsilon\le d$.  From $s_1=(d+y)/\alpha-g_0$ and (F2),
+$s_1+g_\st=(d+y)/\alpha-\varepsilon\le0$, which gives
+\begin{equation}\label{eq:ybound}
+  0<y\le(\alpha-1)d=:m .
+\end{equation}
+By (F3),
+\[
+  F(x_1)-F(x_\st)
+  \le y\Bigl(\varepsilon+\eta-\frac{d+y}{\alpha}\Bigr)-\frac{\eta^2}{2}
+   =\varphi(y)-y(d-\varepsilon)-\frac{(y-\eta)^2}{2}\ \le\ \varphi(y),
+\]
+where $\varphi(y):=\frac{\alpha-1}{\alpha}\,d\,y-\frac{2-\alpha}{2\alpha}\,y^2$, and
+$\frac{m^2}{2}-\varphi(y)=(m-y)\bigl(\alpha(m-y)+2(\alpha-1)y\bigr)/(2\alpha)\ge0$
+by~\eqref{eq:ybound} and $\alpha>1$.  Hence the gap is at most
+$m^2/2=(\alpha-1)^2d^2/2$.  The details are in Appendix~\ref{app:proofs}.
+
+\emph{(b)} follows from the proof of Theorem~\ref{thm:onestep}(ii).
+\emph{(c), (d).}  Let $q(\alpha)=2\alpha(\alpha-1)^2$, so that
+$1/(4\alpha)\ge(\alpha-1)^2/2$ if and only if $q(\alpha)\le1$.  On $(0,1]$,
+$q\le 8/27$; on $[1,\infty)$, $q$ is strictly increasing with
+$q(\frac32)=\frac34<1<\abreak=q(\abreak)$.  Hence $q=1$ at exactly one point
+$\alpha_1\in(\frac32,\abreak)$, which gives (d) and $\Wone=W$ on the two outer ranges.
+On $(\frac32,\abreak)$ both differences in~\eqref{eq:gaps} are positive, so $\Wone<W$.
+\end{proof}
+
+\subsection{Projected gradient descent}\label{sec:projected}
+
+Let $C\subseteq\E$ be nonempty, closed and convex and $h=\iota_C$ its indicator.  Then
+$\prox_{\alpha h}$ is the metric projection $P_C$ for every $\alpha>0$, the
+method~\eqref{eq:pgd} is $x_1=P_C(x_0-\alpha\nabla f(x_0))$, and $x_\st$ minimises $f$
+over $C$.  This is a subclass of the class of Theorem~\ref{thm:onestep}, and a smaller
+class could have a smaller worst case.  It does not.
+
+\begin{corollary}[projected gradient descent]\label{cor:projected}
+Let $L>0$, $\alpha>0$, $R>0$, and consider the instances of
+Theorem~\ref{thm:onestep} in which $h$ is the indicator of a nonempty closed convex set
+$C$.
+\begin{enumerate}
+\item[\textup{(i)}] $F(x_1)-F(x_\st)\le L\,W(\alpha L)\norm{x_0-x_\st}^2$; here $x_0$
+  need not belong to $C$.
+\item[\textup{(ii)}] If $\dim\E\ge2$, the value $L\,W(\alpha L)R^2$ is attained within
+  this class, and it is also attained with a feasible starting point $x_0\in C$.
+\item[\textup{(iii)}] If $\dim\E=1$, the maximal gap over this class is
+  $L\,\Wone(\alpha L)R^2$.
+\end{enumerate}
+In particular the strict difference between dimension one and dimension at least two for
+$\frac32<\alpha L<\abreak$, and the two different stepsizes with the smallest one-step
+worst case, hold for projected gradient descent.
+\end{corollary}
+
+\begin{proof}
+Take $L=R=1$; the rescaling and the embedding are as in Theorem~\ref{thm:onestep} (the
+sets below are cones, hence unchanged by the rescaling in $R$).  (i) is
+Theorem~\ref{thm:onestep}(i), whose proof does not use $h(x_0)$; the upper bound in (iii)
+is \PropDimOneName~\ref{prop:dimone}(a).
+
+\emph{Outer regimes.}  On $\R$: $f(x)=x/(2\alpha)$, $C=[0,\infty)$, $x_0=1$ gives
+$x_\st=0$, $x_1=\frac12$ and gap $1/(4\alpha)$; $f(x)=x^2/2$, $C=\R$, $x_0=1$ gives gap
+$(\alpha-1)^2/2$.  Both are valid for every $\alpha>0$ and have $x_0\in C$; this also
+gives the lower bound in (iii).
+
+\emph{Middle regime.}  Let $\frac32\le\alpha\le\abreak$ and let $u,y,s$ be as in
+Table~\ref{tab:instances}, $v=(-tu_1,u_2)$.  For $y\in C$ one has $y=P_C(w)$ if and only
+if $\ip{w-y}{z-y}\le0$ for all $z\in C$ (Lemma~\ref{lem:prox} for $h=\iota_C$).  We use
+$\ip{s}{y}=0$ and $v-y=\alpha s$ from~\eqref{eq:sy}--\eqref{eq:vy}.
+\begin{itemize}
+\item \emph{Infeasible start.}  $f(z)=z_1^2/2$, $C=\{z:\ip{s}{z}\le0\}$, $x_0=u$.  Then
+  $F=f\ge0=F(0)$ on $C$, the forward point is $v$, $y\in C$, and for $z\in C$,
+  $\ip{v-y}{z-y}=\alpha\ip{s}{z}\le0$.  Hence $x_1=y$ and the gap is
+  $y_1^2/2=1/(8\alpha(2-\alpha))$.
+\item \emph{Feasible start.}  $f(z)=z_1^2/2+\ip{s}{z}$, $C=\{z:\ip{s}{z}\ge0\}$, $x_0=u$.
+  The gradient $\nabla f(z)=(z_1,0)+s$ is $1$-Lipschitz, and on $C$ both terms of $f$ are
+  nonnegative, so $x_\st=0$.  One computes
+  $\ip{s}{u}=(1-2t^2)/(2\alpha(1-t))\ge0$, so $x_0\in C$.  The forward point is
+  $u-\alpha((u_1,0)+s)=v-\alpha s=y$, which lies in $C$, so $x_1=y$: the gradient step
+  lands exactly on the boundary of $C$.  The gap is
+  $y_1^2/2+\ip{s}{y}=1/(8\alpha(2-\alpha))$.
+\end{itemize}
+At the upper endpoint $\alpha=\abreak$ one has $s=0$ and $C=\R^2$, and both instances
+reduce to an unconstrained quadratic.
+\end{proof}
+
+For $\alpha\le1/L$ and a feasible starting point, the exact value in
+Corollary~\ref{cor:projected} is due to
+Drori~\cite[Corollary~2.8 and Theorem~2.9]{drori2014contributions}; for
+$1/L<\alpha\le3/(2L)$ the upper bound is the special case $h=\iota_C$
+of~\cite{condat2026exact}.  We found no result for $\alpha>3/(2L)$ and make no novelty
+claim for Corollary~\ref{cor:projected} beyond that for Theorem~\ref{thm:onestep}.
+Complements are in Appendices~\ref{app:projected} and~\ref{app:allalpha}.
+
+\subsection{The silver schedules with three and seven steps}\label{sec:silver}
+
+Let $\rho=1+\sqrt2$.  The silver schedule with $n=2^k-1$ steps is
+$\alpha_t=1+\rho^{\nu(t+1)-1}$, $t=0,\dots,n-1$, where $\nu(m)$ is the exponent of $2$ in
+$m$~\cite{altschuler2025hedging1,altschuler2025hedging2}; its stepsizes add up to
+$\rho^k-1$.  For $k=2$ and $k=3$ (and $L=1$) the schedules are
+\[
+  (\sqrt2,2,\sqrt2),\ \ \textstyle\sum_t\alpha_t=2+2\sqrt2=\rho^2-1;
+  \qquad
+  (\sqrt2,2,\sqrt2,2+\sqrt2,\sqrt2,2,\sqrt2),\ \
+  \textstyle\sum_t\alpha_t=6+5\sqrt2=\rho^3-1 .
+\]
+Neither is admissible in the sense of~\cite{condat2026exact}, and neither satisfies the
+condition of~\cite[Theorem~2.7]{drori2014contributions}, which requires $\alpha_0\le1$;
+the case $k=1$ is a single step $\sqrt2<\frac32$ and is covered
+by~\cite{condat2026exact}.
+
+\begin{thmsilver}[three-step silver schedule]\label{thm:silver}
+Let $\E$ be a real Hilbert space, let $f,h$ satisfy \ref{ass:f} with $L=1$ and
+\ref{ass:h}, and let $x_\st$ be a minimiser of $F=f+h$.  The iterates of proximal gradient
+descent with stepsizes $(\sqrt2,2,\sqrt2)$ from $x_0\in\E$ satisfy
+\[
+  F(x_3)-F(x_\st)\ \le\ \frac{\norm{x_0-x_\st}^2}{4\rho^2-4}
+  \;=\;\frac{\sqrt2-1}{8}\,\norm{x_0-x_\st}^2 .
+\]
+The constant $(\sqrt2-1)/8\approx0.0517767$ cannot be improved: for every $R>0$ there is
+a one-dimensional instance with $\norm{x_0-x_\st}=R$, which can be chosen with $h$
+finite everywhere, such that $F(x_3)-F(x_\st)=R^2/(4\rho^2-4)$.
+\end{thmsilver}
+
+\begin{thmsilverseven}[seven-step silver schedule]\label{thm:silver7}
+Let $\E$, $f$, $h$ be as in \ThmSilverName~\ref{thm:silver}.  The iterates of proximal
+gradient descent with the seven silver stepsizes above from $x_0\in\E$ satisfy, for every
+$u\in\E$ with $h(u)<+\infty$,
+\[
+  F(x_7)-F(u)\ \le\ \frac{\norm{x_0-u}^2}{4\rho^3-4}
+  \;=\;\frac{5\sqrt2-6}{56}\,\norm{x_0-u}^2 ,
+\]
+in particular for $u=x_\st$ a minimiser of $F$.  The constant
+$(5\sqrt2-6)/56\approx0.0191262$ cannot be improved: for every $R>0$ there is a
+one-dimensional instance with $\norm{x_0-x_\st}=R$, which can be chosen with $h$ finite
+everywhere, such that $F(x_7)-F(x_\st)=R^2/(4\rho^3-4)$.
+\end{thmsilverseven}
+
+For general $L>0$, applying the statements to $f/L$ and $h/L$ gives the bounds
+$L\norm{x_0-u}^2/(4\rho^k-4)$ for the schedules with stepsizes $\alpha_t/L$.
+
+\paragraph{Relation to previous results.}
+The lower-bound instance, its value $1/(4\rho^k-4)$ for the silver schedule and the
+numerical observation that this value is tight are those
+of~\cite{drori2014contributions,bok2025accelerating} described in
+Section~\ref{sec:intro}; the two results above prove the observation for $k=2$ and $k=3$
+and nothing for $k\ge4$.  The upper bound $\rho/(\sqrt2(4\rho^k-2))$ that follows
+from~\cite[Theorem~9]{bok2025accelerating}, which is also the constant
+of~\cite[Theorem~5.1]{bok2026optimized}, evaluates to approximately $0.0800943$ for
+$k=2$ and $0.0314475$ for $k=3$; the exact constants are smaller by the factors
+$0.64645$ and $0.60819$.  We do not claim that these are the best bounds previously
+proved for the two schedules.  The reduction of~\cite{bok2026optimized} does not output
+our certificate for $k=2$ (Remark~\ref{rem:ba} in Appendix~\ref{app:silvercert}).
+
+\paragraph{The certificates.}
+Both upper bounds are proved by certificates of the form~\eqref{eq:cert} in the $2n+3$
+vectors $d,g_0,\dots,g_n,g_\st,s_1,\dots,s_n$, where
+$s_{i+1}=(x_i-x_{i+1})/\alpha_i-g_i$ is a subgradient of $h$ at $x_{i+1}$ by
+Lemma~\ref{lem:prox}.  For three steps the certificate uses $15$ of the $32$ available
+inequalities and a residual form of rank seven; for seven steps, $43$ of the $128$
+inequalities and a residual form of rank $15$.  All multipliers and all coefficients of
+the squares are strictly positive elements of $\Q(\sqrt2)$.  The multipliers, the
+squares and the statement of the two identities
+(Proposition~\ref{prop:silvercert}) are in Appendices~\ref{app:silvercert}
+and~\ref{app:silver7}.  The quadratic parts of the identities, $45$ and $153$ scalar
+equalities in $\Q(\sqrt2)$, are verified by exact arithmetic and in Lean; we have not
+expanded them by hand.
+
+\begin{proof}[Proof of \ThmSilverName~\ref{thm:silver} and
+\ThmSilverSevenName~\ref{thm:silver7}]
+\emph{Upper bounds.}  On a run of the method the quantities $\Qf{i}{j}$, $\Qh{i}{j}$
+appearing in Proposition~\ref{prop:silvercert} are nonnegative by
+Lemmas~\ref{lem:interp}--\ref{lem:prox} (with $h(u)<+\infty$ for the comparison point),
+and the multipliers and square coefficients are positive.  Hence
+$F(x_n)-F(u)\le\tau\norm{x_0-u}^2$ with $\tau=1/(4(2+2\sqrt2))$, resp.\
+$\tau=1/(4(6+5\sqrt2))$.
+
+\emph{Lower bounds.}  Fix $R>0$, let $S=\sum_t\alpha_t$ and $a=R/(2S)$.  Take $\E=\R$,
+$f\equiv0$, $h(x)=a|x|$, $x_0=R$; then $x_\st=0$ and $F_\st=0$.  For $z\ge\alpha a$ one
+has $\prox_{\alpha a|\cdot|}(z)=z-\alpha a$, so by induction
+$x_t=R-a\sum_{j<t}\alpha_j\ge R-aS=R/2>0$ for all $t\le n$.  Hence $x_n=R/2$ and
+$F(x_n)-F_\st=aR/2=R^2/(4S)$.  The instance of~\cite[Appendix~A.2]{bok2025accelerating},
+$f(x)=ax$ with $h$ the indicator of $[0,\infty)$, produces the same iterates and gap.
+\end{proof}
+
+\begin{remark}[arbitrary comparison point and envelope form]\label{rem:anypoint}
+Neither certificate uses an inequality of the form $\Qh{i}{\st}$, so the inclusion
+$-g_\st\in\partial h(x_\st)$ is never used.  Hence \ThmSilverName~\ref{thm:silver} also
+holds in the form $F(x_3)-F(u)\le\frac{\sqrt2-1}{8}\norm{x_0-u}^2$ for every $u$ with
+$h(u)<+\infty$ (this is the statement proved in Lean).  Taking the infimum over $u$, the
+two bounds are equivalent to $F(x_n)\le F_{2S}(x_0)$, where $S=\sum_t\alpha_t$ and
+$F_{2S}$ is the Moreau envelope of $F$ with parameter $2S$, the form of the one-step
+lemma of~\cite{condat2026exact}.  The same holds for the
+two-step certificate of Proposition~\ref{prop:order}(c) (Remark~\ref{rem:twostepany}).
+By contrast, the bounds of Theorem~\ref{thm:onestep} beyond $\frac32$ and of
+\PropDimOneName~\ref{prop:dimone} do use the optimality of $x_\st$.
+\end{remark}
+
+\paragraph{What the certificates for $k=1,2,3$ share.}
+The certificates for $k=1,2,3$ share several features, stated as (P1)--(P5) in
+Appendix~\ref{app:silvercert}: multipliers of level $k-1$ reappear inside the second
+half of level $k$, the comparison rows of level $k-1$ reappear split between the
+comparison point and the points around the longest step, and no inequality
+$\Qh{i}{\st}$ is used.  Two of these features were imposed by us in the search for the
+seven-step certificate (eight equalities between multipliers of levels~$2$ and~$3$, and
+the exclusion of all inequalities $\Qf{i}{\st}$, $\Qh{i}{\st}$); the others came out of
+the exact solve.  The certificates are not unique (a second exact seven-step certificate
+satisfies none of (P1)--(P3)), and we have no construction for $k=4$.
+
+\subsection{The sum rule depends on the order of the steps}\label{sec:order}
+
+The sum rule~\eqref{eq:sumrule} can hold for schedules that are not admissible
+(Section~\ref{sec:intro}), and the silver results give two examples that satisfy neither
+sufficient condition.  The next result shows that its validity is a property of the
+ordered schedule.
+
+\begin{proposition}[order sensitivity]\label{prop:order}
+Let $L=1$.
+\begin{enumerate}
+\item[\textup{(a)}] \emph{A long first step is paid for in full.}  Let
+  $(\alpha_0,\dots,\alpha_{n-1})$ be positive stepsizes with $\alpha_0>1$, and let
+  $T=\alpha_1+\dots+\alpha_{n-1}$ \textup{(}$T=0$ if $n=1$\textup{)}.  For every $R>0$
+  there is an instance on $\E=\R$ with $h=0$ and $|x_0-x_\st|=R$ such that
+  \[
+    F(x_n)-F_\st=\frac{(\alpha_0-1)^2}{4T+2}\,R^2 .
+  \]
+  Consequently the sum rule fails for the schedule whenever
+  $2(\alpha_0-1)^2(\alpha_0+T)>2T+1$, and in particular for every schedule with
+  $\alpha_0\ge2$, whatever the later steps.
+\item[\textup{(b)}] \emph{Three steps.}  For the schedule $(2,\sqrt2,\sqrt2)$ the worst
+  case is at least $\frac{4\sqrt2-1}{62}R^2\approx0.07511R^2$, which exceeds the sum-rule
+  value $\frac{\sqrt2-1}{8}R^2\approx0.05178R^2$; the permuted schedule
+  $(\sqrt2,2,\sqrt2)$ satisfies the sum rule \textup{(\ThmSilverName~\ref{thm:silver})}.
+\item[\textup{(c)}] \emph{Two steps.}  The schedule $(\frac65,\frac95)$, which is not
+  admissible, satisfies the sum rule: $F(x_2)-F(x_\st)\le\norm{x_0-x_\st}^2/12$, with
+  equality for $f=0$, $h=|\cdot|/6$, $x_0=1$.  For the reversed schedule
+  $(\frac95,\frac65)$ the worst case is at least $\frac{8}{85}R^2>\frac{1}{12}R^2$.
+\end{enumerate}
+Hence no condition that depends only on the multiset of stepsizes \textup{(}in
+particular, none depending only on $\sum_t\alpha_t$, $n$ and $\max_t\alpha_t$\textup{)}
+characterises the schedules for which the sum rule holds.
+\end{proposition}
+
+\paragraph{What is and is not new here.}
+The instance of part~(a) is a one-sided Huber function.  For two and three steps it is
+not ours: the same instance appears, with its verification, in the master's thesis of
+Eloi~\cite[eqs.~(5.4) and~(6.7)]{eloi2022worst} on unconstrained gradient descent with
+stepsizes in $[0,2]$, and its value appears earlier, as a branch of a conjectured worst
+case fitted to numerical PEP solutions, in the master's thesis of
+Daccache~\cite[eqs.~(4.8) and~(4.27)]{daccache2019performance}, who also observes that
+the two-step worst case of unconstrained gradient descent changes when the two steps
+are exchanged~\cite[Section~4.2.1]{daccache2019performance}.  The lower bounds in~(b)
+and for $(\frac95,\frac65)$ in~(c) are values of that instance.  Neither thesis treats
+proximal or projected steps or the sum rule.  Our additions are the statement and the
+proof for $n$ steps (and without the restriction to stepsizes in $[0,2]$); the use of
+the instance against the sum rule, which gives the conclusion that the sum rule is not
+characterised by the multiset of stepsizes; and the upper bound for
+$(\frac65,\frac95)$.  We compared with the theses from the extracted text of their PDF
+files (Section~\ref{sec:discussion}).
+
+By the reduction of Section~\ref{sec:setup} the statements hold for general $L$ with
+stepsizes $\alpha_t/L$ and gaps multiplied by $L$.  Since $h=0$ in (a), the instance is
+at the same time one of plain gradient descent and of projected gradient descent with
+$C=\E$.  The instance of (a) is not extremal in general: at
+$(\frac95,\frac65)$ the numerical PEP value is about $0.0978$, larger than
+$8/85\approx0.0941$.
+
+\begin{proof}
+\emph{(a).}  By homogeneity take $R=1$.  Let $t=\alpha_0-1>0$, $c=t/(2T+1)$, and let $f$
+be the one-sided Huber function $f(x)=x^2/2$ for $x\ge-c$, $f(x)=-cx-c^2/2$ for
+$x\le-c$, with $h=0$ and $x_0=1$.  Then $f'(x)=\max\{x,-c\}$ is nondecreasing and
+$1$-Lipschitz, and $f\ge0=f(0)$, so $x_\st=0$.  Since $f'(1)=1$, $x_1=1-\alpha_0=-t\le-c$.
+As long as $x_j\le-c$ for $1\le j\le i$, the gradient is $-c$ and
+$x_{i+1}=-t+c(\alpha_1+\dots+\alpha_i)\le-t+cT=-t(T+1)/(2T+1)\le-c$; by induction
+$x_n=-t(T+1)/(2T+1)$, and
+\[
+  f(x_n)=-cx_n-\frac{c^2}{2}=\frac{t^2(T+1)}{(2T+1)^2}-\frac{t^2}{2(2T+1)^2}
+  =\frac{t^2}{2(2T+1)} .
+\]
+The sum-rule value is $1/(4(1+t+T))$, and
+$\frac{t^2}{4T+2}-\frac{1}{4(1+t+T)}=\frac{2t^2(1+t+T)-(2T+1)}{4(2T+1)(1+t+T)}$.  If
+$t\ge1$ the numerator is at least $2(2+T)-(2T+1)=3>0$.
+
+\emph{(b).}  Apply (a) with $t=1$, $T=2\sqrt2$:
+$1/(8\sqrt2+2)=(4\sqrt2-1)/62$, and
+$\frac{4\sqrt2-1}{62}-\frac{\sqrt2-1}{8}=\frac{27-15\sqrt2}{248}>0$ since $27^2>2\cdot15^2$.
+
+\emph{(c).}  The last step violates admissibility: $\frac95+\frac12>2$; the first step
+exceeds $1$, so the condition of~\cite[Theorem~2.7]{drori2014contributions} fails as
+well.  For the reversed
+schedule apply (a) with $t=\frac45$, $T=\frac65$: the gap is $\frac{16/25}{34/5}=\frac{8}{85}$.
+For $(\frac65,\frac95)$ the equality instance is immediate (soft-thresholding by
+$\alpha/6$: $x_1=\frac45$, $x_2=\frac12$, gap $\frac1{12}$).  The upper bound is a
+certificate of the form~\eqref{eq:cert} in the seven vectors
+$d,g_0,g_1,g_2,g_\st,s_1,s_2$ with $\tau=\frac1{12}$ and thirteen positive rational
+multipliers, on $\Qf01,\Qf02,\Qf10,\Qf12,\Qf20,\Qf21,\Qf\st0,\Qf\st1,\Qf\st2$ and
+$\Qh12,\Qh21,\Qh\st1,\Qh\st2$ (Table~\ref{tab:twostepmult}).  The residual is a
+quadratic form with a rational symmetric $7\times7$ matrix, which is positive
+semidefinite: it annihilates two explicit vectors and its compression to a complementary
+five-dimensional coordinate subspace has positive leading principal minors.  The details
+are in Appendix~\ref{app:twostep} (identity~\eqref{eq:twostepcert},
+matrix~\eqref{eq:twostepS}, kernel~\eqref{eq:twostepkernel},
+minors~\eqref{eq:twostepminors}), and the exact computations for (b) and for the
+reversed schedule in Appendix~\ref{app:order}; all are computations in exact rational
+arithmetic.  This certificate has no claimed structure.
+\end{proof}
+
+\begin{remark}[the two-step bound for an arbitrary comparison point]\label{rem:twostepany}
+The support of the certificate for $(\frac65,\frac95)$ contains no inequality
+$\Qh{i}{\st}$, so, as for the silver certificates, the inclusion
+$-g_\st\in\partial h(x_\st)$ is not used: the same identity gives
+$F(x_2)-F(u)\le\frac1{12}\norm{x_0-u}^2$ for every $u$ with $h(u)<+\infty$, that is,
+$F(x_2)\le F_{2S}(x_0)$ with $S=\alpha_0+\alpha_1=3$.  We checked this by expanding
+the identity again with $s_\st$ replaced by an independent vector (exact computation,
+script \texttt{comparison\_point\_check.py}); it has not been reviewed independently.
+\end{remark}
+
+A two-step example in which the arrangement satisfying the sum rule is admissible cannot
+be obtained from part~(a): if $(a,b)$ is admissible then $b\le\frac32$, and the condition
+of (a) fails for the reversal $(b,a)$.  Whether reversals of admissible two-step
+schedules always satisfy the sum rule is open.
+
+\paragraph{How far Drori's dual point reaches.}
+Remark~\ref{rem:drori} in Appendix~\ref{app:drori} separates what is
+in~\cite[Section~2.8]{drori2014contributions} from our own computations with its dual
+point, which were not reviewed independently.  In short: attached to subgradient
+inequalities, the multipliers of the thesis give the sum rule for proximal steps
+wherever its slack matrix $\hat S$ is positive semidefinite, and in exact arithmetic
+this is the case at some schedules that are neither admissible nor covered by its
+Theorem~2.7; that the sum rule holds for some non-admissible schedules is therefore not
+a finding of the present paper.  At $(\frac65,\frac95)$ and at the two silver schedules
+$\hat S$ is not positive semidefinite (exact arithmetic), so the results proved here
+are not obtained from that dual point.
+
+% =====================================================================================
+\section{Formal verification and reproducibility}\label{sec:lean}
+
+\paragraph{Material.}
+The repository \repourl{} contains the Lean project, the certificate data files, the
+exact verifiers, the scripts that generate the tables and the Lean statements of
+Appendix~\ref{app:proofs}, and the experiment code.  The Lean project is pinned to the toolchain
+\texttt{leanprover/lean4:v4.37.0-rc1}, a release candidate, and to Mathlib commit
+\texttt{31ce06eaadf4a200c0e1407c5f10953cf606b8f8}; we have not rebuilt on a stable
+release.  The file \texttt{CHECKSUMS.txt} lists SHA-256 checksums of the certificate
+data files and of the Lean source files.  One command,
+\texttt{python verify/run\_all.py}, runs $16$ steps: the exact verifiers, the regeneration of the two generated Lean files
+and of the generated tables with a comparison against the stored ones, and the check of
+the checksums (Appendix~\ref{app:exp-repro}).  The build procedure in
+the README was run from a fresh clone of the repository.  The Lean statements of the
+main theorems are reproduced verbatim in Appendix~\ref{app:leanstatements}.
+
+\paragraph{Structure.}
+The development has three layers: a \emph{function layer}, which defines gradients,
+subgradients, prox points and minimisers by their defining properties and proves
+Lemmas~\ref{lem:interp}--\ref{lem:prox} from Mathlib; a \emph{certificate layer}, in
+which each identity~\eqref{eq:cert} is a theorem about arbitrary vectors and real
+numbers (for the silver certificates $\sqrt2$ is a real $r>0$ with $r^2=2$); and an
+\emph{instance layer} with the extremal instances and the exact-value statements,
+expressed as ``greatest element of the set of gaps'', which connects the identities to
+the method and rules out unsatisfiable hypotheses.
+
+
+\paragraph{Differences between the formal and the written statements.}\label{sec:leandiff}
+Table~\ref{tab:lean} in Appendix~\ref{app:leanstatements} lists, result by result, the
+Lean theorems and what they cover.  Common to all formal statements:
+(1)~\emph{existence is assumed}: the theorems have the form ``if $x_1,\dots,x_n$ are prox
+points (and $x_\st$ is a minimiser), then \ldots''; correspondingly lower semicontinuity
+of $h$ and completeness of $\E$ are not assumed (Remark~\ref{rem:weak}).
+(2)~Instead of an extended-valued $h$, Lean uses a real-valued $h$ and a set $D$ on which
+it is convex; this covers indicators and finite $h$.
+(3)~Bounds are stated with $\norm{x_0-x_\st}^2$; no supremum is defined, and exactness
+is the statement that a number is the greatest element of the set of gaps of instances
+with $\norm{x_0-x_\st}=R$ and $D=\E$.
+(4)~The scaling in $L$ is not formalised as a bijection of classes; upper bounds and
+instances are scaled separately.
+Specific to single results: the exact-value statements of
+\PropDimOneName~\ref{prop:dimone} and of the silver results are formalised on $\E=\R$
+only; of part~(d) of \PropDimOneName~\ref{prop:dimone} only the inequality
+$\Wone(313/200)<\frac16$ is formalised; in Corollary~\ref{cor:beststep} the monotonicity
+on each side is not; and Proposition~\ref{prop:order}, the outer instances and
+part~(iii) of Corollary~\ref{cor:projected}, the envelope form of
+Remark~\ref{rem:anypoint} and the other remarks are not formalised.
+
+\paragraph{Axioms and checks.}
+None of the files contains \texttt{sorry}, a user-declared \texttt{axiom} or
+\texttt{native\_decide}.  For the $18$ main theorems (listed in Section~4 of the
+repository README) and, in addition, for every other theorem named there and every
+definition printed in Appendix~\ref{app:leanstatements}, $50$ declarations in all,
+\texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}.  The generated file of the seven-step certificate switches off the
+default elaboration limit of Lean (\texttt{maxHeartbeats~0}) for two declarations; no
+other file changes it.  Independently of Lean, all identities were checked in exact
+or symbolic arithmetic by separate programs.  As a check against vacuity, changing a single multiplier or square coefficient of
+the three-step certificate makes the Lean proof fail, and perturbing any one of the $43$
+multipliers of the seven-step certificate is detected by the exact-arithmetic check; the
+square coefficients of the seven-step certificate were not perturbed.  Lean does not
+cover the comparisons with earlier bounds or
+Sections~\ref{sec:numerics}--\ref{sec:discussion}.
+
+% =====================================================================================
+\section{Numerical consistency checks}\label{sec:numerics}
+
+No result of Section~\ref{sec:main} rests on numerical computation.  This section
+reports floating-point solutions of the performance-estimation semidefinite program
+(SDP) as a consistency check.  The settings, the rules, their history (the rules for
+combining solver settings were completed after a first run, so the reported run is
+confirmatory) and the full list of unfavourable and anomalous results are in
+Appendix~\ref{app:experiments}.
+
+\paragraph{Method.}
+We solve the PEP for $n$ steps of~\eqref{eq:pgd} in primal (Gram-matrix) and dual
+(multiplier) form, normalised to $L=R=1$, with the solvers
+CLARABEL~\cite{goulart2024clarabel} and SCS~\cite{odonoghue2016conic} (through
+CVXPY~\cite{diamond2016cvxpy}), and recompute feasibility residuals independently.  Let
+$c$ be a closed-form value attained by an explicit instance.  A point is
+\emph{numerically consistent with $c$} if the dual value does not exceed $c$ by more
+than $10^{-6}$ (relative), with dual residual at most $10^{-8}$ and relative
+primal--dual gap at most $10^{-6}$; this is a floating-point label and a heuristic.  A
+point is \emph{violated} if a primal instance with objective at least $c(1+10^{-5})$ was
+found; every such instance in the reported run passes a verification of all
+interpolation inequalities in exact arithmetic, so a violation is an exact statement at
+the stepsizes used in that verification (the nominal rationals for grid points, a dyadic
+rounding otherwise).  Everything else is \emph{undetermined}.  An exact result takes
+precedence over a floating-point label.  The classification code applies this only
+above the threshold $10^{-5}$, and we did not change its labels afterwards: seven points
+carry an exactly verified counterexample with a smaller excess without being labelled
+violated, namely the six undetermined nodes below and one point labelled consistent
+(Appendix~\ref{app:exp-rules}).
+
+\begin{figure}[t]
+\centering
+\figorplaceholder[0.45\linewidth]{fig1_onestep.pdf}
+\caption{One-step worst case as a function of the stepsize ($L=R=1$).  Solid: the three
+pieces of $W$, eq.~\eqref{eq:W}.  Dashed: the lower bound of~\cite{condat2026exact},
+which is the exact value on the real line (\PropDimOneName~\ref{prop:dimone}).
+Circles: numerical SDP values in arbitrary
+dimension at $97$ stepsizes (confirmatory run).  Crosses: largest value found by a
+search over one-dimensional instances.  Inset: the interval around $[\frac32,\abreak]$.}
+\label{fig:onestep}
+\end{figure}
+
+\paragraph{One step (Figure~\ref{fig:onestep}).}
+At $97$ stepsizes in $(0,2)$ all points are numerically consistent with $W(\alpha)$; the
+relative deviation of the dual value lies in $[-5.9\times10^{-8},+5.7\times10^{-8}]$, and
+no candidate counterexample was found.  With the default solver setting alone, $39$ of the
+$97$ points miss the residual threshold and are decided by a tighter setting or by the
+second solver.  On the real line the problem is nonconvex; a direct search over
+one-dimensional instances at $68$ stepsizes found values agreeing with $\Wone(\alpha)$
+within $[-5.5\times10^{-11},+1.35\times10^{-9}]$ and nothing larger.  This search is not
+a global certification.
+
+\paragraph{Silver schedules.}
+For $k=1,\dots,5$ the SDP values are numerically consistent with $1/(4\rho^k-4)$
+(Table~\ref{tab:silvernum} in Appendix~\ref{app:experiments}).  For $k=2,3$ this is a
+consistency check of \ThmSilverName~\ref{thm:silver} and
+\ThmSilverSevenName~\ref{thm:silver7}; for $k=4,5$ it reproduces the observation
+of~\cite{bok2025accelerating} and nothing more, on weaker evidence: the interior-point
+solver meets the conditions only after a diagonal rescaling built from the conjectured
+extremal instance, and for $k\ge3$ no exactly verified primal instance was recovered.
+
+
+\paragraph{The sum rule beyond admissibility.}
+In an exploratory experiment (Figure~\ref{fig:sumrule} in Appendix~\ref{app:experiments}) we classified the nodes of an adaptively refined grid of two-step schedules
+$(\alpha_0,\alpha_1)\in[0.05,3.0]\times[0.05,2.2]$ and of three-step schedules $(a,b,a)$
+with $(a,b)\in[0.05,2.0]\times[0.05,2.6]$.  Of $21628$ two-step nodes, $9915$ are
+numerically consistent with the sum rule, $11708$ violated and $5$ undetermined; of $9092$
+three-step nodes, $4819$, $4272$ and $1$.  Three observations, none of them a theorem:
+(i)~$3746$ two-step and $3799$ three-step nodes that are not admissible are numerically
+consistent with the sum rule, and no admissible node is violated; for some of the
+former the sum rule is certified by the dual point of Drori's thesis
+(Remark~\ref{rem:drori}), and we did not determine for which;
+(ii)~among $3741$ pairs of two-step schedules and their reversals, $143$ have different
+labels, and in all of them the arrangement with the larger step last is the consistent
+one, in line with Proposition~\ref{prop:order};
+(iii)~the region is not simple: closed-form boundary curves that we fitted to the
+two-step data misclassify $253$ of $21623$ decided nodes.
+For about half of the violated two-step nodes and two thirds of the three-step ones the
+verified instance was found only through an auxiliary search procedure.  The map is
+exploratory and supports no theorem.
+
+% =====================================================================================
+\section{Discussion and open problems}\label{sec:discussion}
+
+\paragraph{The silver schedule for general $k$.}
+Whether $LR^2/(4\rho^k-4)$ is the exact worst case for every $k$, as the numerical
+observation of~\cite{bok2025accelerating} suggests, remains open for $k\ge4$.  We tried
+to find an induction over $k$ in the style of the composition calculus
+of~\cite{grimmer2024composing} and did not succeed: in floating-point explorations,
+which exclude nothing rigorously, seven candidate invariants either failed already at
+$k\le2$ or held without being closed under composition.  For $h=0$ we have a derivation
+of $f(x_n)-f(u)\le\norm{x_0-u}^2/(4S)$ for every $u$ and every $k$
+from~\cite[Proposition~6 and Lemma~6 of arXiv version~2]{grimmer2024composing}; we have
+not checked that the cited proposition applies to functions without a minimiser, and
+the argument is neither formalised nor independently checked, so we state it as an
+observation only (for $u=x_\st$ the smaller constant $1/(4S+2)$ is known,
+Table~\ref{tab:silvernum}).
+
+\paragraph{Which schedules satisfy the sum rule.}
+Two sufficient conditions were known before this paper, admissibility for proximal
+steps~\cite{condat2026exact} and the condition
+of~\cite[Theorem~2.7]{drori2014contributions} for projected gradient descent; the dual
+point of the latter certifies the sum rule for proximal steps on a larger set of
+schedules, which does not contain all admissible ones (Remark~\ref{rem:drori}).  We add
+the two silver schedules and $(\frac65,\frac95)$, which satisfy neither condition and at
+which that dual point is infeasible (exact computation, Remark~\ref{rem:drori}(d)), the
+failure of the sum rule whenever the first step is at least $2/L$, and its dependence
+on the order of the steps.  Figure~\ref{fig:sumrule} suggests a region that is larger
+still, but the closed forms we fitted to it are not sufficient.  Identifying the exact
+region, even for two steps, is open; the feasible set of Drori's dual point is a
+natural place to start.
+
+\paragraph{Other open problems.}
+The exact worst case of $n\ge2$ steps with a constant stepsize in $(3/(2L),2/L)$ is
+open, as are the questions whether further dimension thresholds occur for more steps
+and whether the sum rule holds for more schedules on the real line.  Our results bound
+the final iterate only.
+
+\paragraph{Limitations.}
+\begin{itemize}
+\item \emph{Scope.}  The exact results concern one step, two specific schedules of three
+  and seven steps, and one two-step schedule; they give no general rate and no
+  composition theorem.  The silver contribution is two cases of a known observation.
+\item \emph{Literature search and novelty statements.}  The statements ``we are not
+  aware of'' rest on a search of the titles of the arXiv listings in optimisation from
+  June to 26~November 2026, on keyword queries, and on the citation lists of the closest
+  works in one database, carried out between 26 and 29~November 2026.  The search covers
+  titles and abstracts rather than full texts and does not systematically cover other
+  venues.  Three theses that matter for this paper are not on arXiv and were missed by
+  it: Drori's thesis~\cite{drori2014contributions}, which we found through citations
+  (in~\cite{taylor2018exact,grimmer2024provably,bok2025accelerating}), and
+  the two master's theses~\cite{daccache2019performance,eloi2022worst}, cited
+  in~\cite{grimmer2024provably,bok2025accelerating,bok2026optimized}, whose overlap with
+  Proposition~\ref{prop:order}(a) we noticed only at a late stage.  We read these two
+  from the text extracted from their PDF files, in which fraction bars are lost, so the
+  formulas we compared with were reconstructed from the context.
+\item \emph{Sources.}  The first piece of $W$ and the sum rule on the admissible class
+  are quoted from the preprint~\cite{condat2026exact}, of which a single version exists;
+  apart from the identity behind its Lemma~3.2 (Remark~\ref{rem:cr}) we did not check
+  its proofs.  The attribution for $\alpha\le1/L$ to~\cite{teboulle2023elementary} is
+  second-hand, and the two accounts of that article that we read differ in the range of
+  stepsizes ($\alpha\le1/L$ in~\cite{condat2026exact}, $\alpha=1/L$
+  in~\cite{bok2025accelerating}).
+\item \emph{Results checked only internally.}  The computations of
+  Remarks~\ref{rem:ba}, \ref{rem:twostepany} and~\ref{rem:drori}, the comparison-point
+  statement at the end of Remark~\ref{rem:cr}, and the explanations of
+  Section~\ref{sec:geometry} were not reviewed independently.
+\item \emph{Formalisation and certificates.}  The exceptions are listed in
+  Section~\ref{sec:lean}; the toolchain is a release candidate.  The certificates are not unique and not claimed to be minimal; the
+  seven-step multipliers come from a rounding procedure and an exact linear solve, and
+  several of them carry no evident meaning.  The quadratic identities of the two silver certificates
+  have been verified by machine only.
+\item \emph{Numerical evidence.}  The floating-point labels of
+  Section~\ref{sec:numerics} are heuristic, and the reported run is confirmatory (the
+  rule for combining solver settings was fixed after a first run).  The labels of seven
+  points disagree with exactly verified counterexamples of small excess and were left
+  as the code produced them; one sanity check fails at the tolerance first implemented
+  ($10^{-8}$) and passes at $10^{-7}$; for $k=4,5$ the unscaled interior-point solver
+  does not meet the conditions; and the sum-rule experiment relies on an auxiliary
+  search for half or more of its violated nodes.  Appendix~\ref{app:experiments} lists
+  all such items.
+\end{itemize}
+
+\label{endmain}
+% =====================================================================================
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% =====================================================================================
+\appendix
+
+\section{Complete proofs}\label{app:proofs}
+\IfFileExists{appendix_proofs.tex}{\input{appendix_proofs}}{%
+\emph{Placeholder: file \texttt{appendix\_proofs.tex} not found.}}
+
+\newcommand{\Wl}{W\textsubscript{1}}
+\begin{table}[ht]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.44\linewidth}@{}}
+\toprule
+Result & Main Lean theorems & Scope, and difference from the written statement\\
+\midrule
+Lemmas~\ref{lem:interp}--\ref{lem:prox} &
+  \lean{smooth\_convex\_interp}, \lean{subgrad\_of\_minimizer},
+  \lean{subgrad\_of\_isProxWithin}, \lean{isProxWithin\_of\_subgrad} &
+  function level, general $L$; $h$ real-valued on a domain $D$\\
+Thm.~\ref{thm:onestep} &
+  \lean{cert\_regime1}--\lean{3}, \lean{one\_step\_le\_W\_general\_L};
+  \lean{lower\_short\_real}, \lean{lower\_mid}, \lean{lower\_long\_real};
+  \lean{one\_step\_exact\_general\_L}, \lean{\ldots\_of\_two\_le\_finrank},
+  \lean{\ldots\_of\_one\_lt\_rank} &
+  all $\alpha>0$, general $L$, $R$; greatest gap equals $L\,W(\alpha L)R^2$ for
+  $\dim\E\ge2$ including infinite dimension (the \texttt{finrank} version excludes it);
+  the set of gaps ranges over instances with $h$ finite and continuous and
+  $\norm{x_0-x_\st}=R$\\
+Cor.~\ref{cor:beststep} &
+  \lean{W\_three\_halves}, \lean{W\_lt\_of\_ne}, \lean{W\_continuousOn} &
+  unique minimiser $\frac32$, value $\frac16$; strict monotonicity on each side and
+  tangency at $\abreak$ not formalised\\
+\PropDimOneName~\ref{prop:dimone}(a)--(c) &
+  \lean{one\_step\_le\_\Wl}, \lean{one\_step\_exact\_real\_general\_L},
+  \lean{\Wl\_lt\_W}, \lean{W\_not\_attained\_real} &
+  all $\alpha>0$, general $L$; stated for $\E=\R$, not for an abstract one-dimensional
+  space\\
+\PropDimOneName~\ref{prop:dimone}(d) &
+  \lean{\Wl\_lt\_one\_sixth} &
+  only $\Wone(313/200)<\frac16$; existence and uniqueness of $\alpha_1$ and ``$\alpha_1$
+  is the unique minimiser'' not formalised\\
+Cor.~\ref{cor:projected} &
+  \lean{ProjInstance.gap\_le}, \lean{lower\_mid\_projected},
+  \lean{W\_attained\_projected\_mid} &
+  upper bound; both middle-regime instances in any space with an orthonormal pair,
+  general $R$; the two outer projected instances, part (iii), and $x_0\notin C$ for the
+  first instance not formalised\\
+Prop.~\ref{prop:silvercert} &
+  \lean{silver3\_identity}, \lean{cert\_silver3}; \lean{silver7\_identity},
+  \lean{cert\_silver7} &
+  identities and signs, algebraic level\\
+\ThmSilverName~\ref{thm:silver}, \ref{thm:silver7}; Rem.~\ref{rem:anypoint} &
+  \lean{silver3\_rate\_prox\_general\_L}, \lean{silver3\_exact\_general\_L};
+  \lean{silver7\_rate\_prox\_general\_L}, \lean{silver7\_exact\_general\_L} &
+  upper bounds for any comparison point, any inner product space, general $L$;
+  attainment and greatest-gap statements on $\E=\R$ only, with the instance $f=0$,
+  $h=a|x|$; the envelope form is not formalised\\
+Prop.~\ref{prop:order}; Rem.~\ref{rem:cr}, \ref{rem:ba}, \ref{rem:twostepany}, \ref{rem:drori}; (P1)--(P5) &
+  --- & not formalised (scripts only)\\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between the written results and the Lean development.  In Lean
+identifiers, \lean{\Wl} stands for the Unicode name of $\Wone$.  Differences common to
+all rows are listed in the text.}
+\label{tab:lean}
+\end{table}
+
+\section{The certificate identities for the silver schedules}\label{app:silvercert}
+
+This appendix states the identities behind \ThmSilverName~\ref{thm:silver} and
+\ThmSilverSevenName~\ref{thm:silver7} and lists the certificate for three steps; the
+certificate for seven steps is in Appendix~\ref{app:silver7}.  For
+$i\in\{0,\dots,n,\st\}$ let $g_i=\nabla f(x_i)$, $f_i=f(x_i)$, $h_i=h(x_i)$,
+$s_{i+1}=(x_i-x_{i+1})/\alpha_i-g_i$ and $d=x_0-x_\st$, where for an arbitrary
+comparison point $u$ plays the role of $x_\st$.  Every difference of points is a linear
+combination of the $2n+3$ vectors $d,g_0,\dots,g_n,g_\st,s_1,\dots,s_n$.  For three
+steps the certificate uses $15$ of the $32$ available inequalities, with the multipliers
+of Table~\ref{tab:silvermult}, and seven squares; for seven steps it uses $43$ of the
+$128$ inequalities ($21$ smooth, $22$ subgradient), with the multipliers of
+Table~\ref{tab:silver7mult}, and $15$ squares obtained by an exact $LDL^{\!\top}$
+elimination (Appendix~\ref{app:silver7sos}).  The squares carry no information beyond
+the multipliers, from which they can be recomputed.
+
+\begin{table}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lll@{\qquad\qquad}lll@{}}
+\toprule
+ & $\lambda_{ij}$ & $\approx$ & & $\mu_{ij}$ & $\approx$\\
+\midrule
+$\Qf01$ & $(2-\sqrt2)/4$ & $0.146447$ & $\Qh12$ & $(\sqrt2-1)/4$ & $0.103553$\\
+$\Qf12$ & $(\sqrt2-1)/2$ & $0.207107$ & $\Qh21$ & $(\sqrt2-1)/4$ & $0.103553$\\
+$\Qf13$ & $(\sqrt2-1)/2$ & $0.207107$ & $\Qh13$ & $(2-\sqrt2)/4$ & $0.146447$\\
+$\Qf23$ & $1/2$ & $0.5$ & $\Qh23$ & $\sqrt2/4$ & $0.353553$\\
+$\Qf\st0$ & $(2-\sqrt2)/4$ & $0.146447$ & $\Qh\st1$ & $(2-\sqrt2)/4$ & $0.146447$\\
+$\Qf\st1$ & $(5\sqrt2-6)/4$ & $0.267767$ & $\Qh\st2$ & $\sqrt2/4$ & $0.353553$\\
+$\Qf\st2$ & $(2-\sqrt2)/2$ & $0.292893$ & $\Qh\st3$ & $1/2$ & $0.5$\\
+$\Qf\st3$ & $(2-\sqrt2)/2$ & $0.292893$ & & & \\
+\bottomrule
+\end{tabular}
+\caption{Multipliers of the certificate for the three-step silver schedule ($L=1$).  All
+other multipliers are zero.  Decimal values are for orientation only.}
+\label{tab:silvermult}
+\end{table}
+
+\begin{proposition}[certificate identities]\label{prop:silvercert}
+Let $n=3$, $\tau=(\sqrt2-1)/8$, with $\lambda_{ij},\mu_{ij}$ as in
+Table~\ref{tab:silvermult} and the squares listed below; or let $n=7$,
+$\tau=(5\sqrt2-6)/56$, with $\lambda_{ij},\mu_{ij}$ as in Table~\ref{tab:silver7mult} and
+the squares of Appendix~\ref{app:silver7sos}.  For arbitrary vectors
+$d,g_0,\dots,g_n,g_\st,s_1,\dots,s_n$ in a real inner product space and arbitrary real
+numbers $f_0,\dots,f_n,f_\st,h_1,\dots,h_n,h_\st$, with the differences of points defined
+from them through the step relations,
+\[
+  \tau\norm{d}^2-(f_n+h_n-f_\st-h_\st)
+  =\sum\lambda_{ij}\Qf{i}{j}+\sum\mu_{ij}\Qh{i}{j}+\sum_{k}c_k\norm{\ell_k}^2
+\]
+\textup{(}with the normalisation $\frac18c_k$ below for $n=3$\textup{)}.
+\end{proposition}
+
+\begin{proof}
+Both sides are affine in the function values and quadratic in the vectors.  The balances
+of the function values can be read off the tables: the net coefficient is $0$ at
+$f_0,\dots,f_{n-1}$ and $h_1,\dots,h_{n-1}$, $-1$ at $f_n$ and $h_n$, and $+1$ at $f_\st$
+and $h_\st$.  The quadratic part consists of $45$ (for $n=3$) and $153$ (for $n=7$) scalar
+equalities in $\Q(\sqrt2)$, one for each inner product of two of the vectors.  These are
+verified by exact arithmetic over $\Q(\sqrt2)$ and in Lean (theorems
+\lean{silver3\_identity} and \lean{silver7\_identity}, where $\sqrt2$ is a real number
+$r$ with $r^2=2$); we have not expanded them by hand.  The same holds for the positivity
+of the square coefficients for $n=7$.  Both checkers read the same certificate data
+file; see Section~\ref{sec:lean}.
+\end{proof}
+
+For $n=3$ the seven linear forms are
+\begin{align*}
+\ell_1&=s_1+g_2+g_3-\tfrac{\sqrt2}{4}\,d+\bigl(1+\tfrac{\sqrt2}{2}\bigr)s_3+\tfrac12 g_0
+        +\bigl(\sqrt2-\tfrac12\bigr)g_1+\tfrac{\sqrt2}{2}\,s_2,\\
+\ell_2&=g_2-\tfrac14 d+\bigl(\tfrac12+\tfrac{\sqrt2}{4}\bigr)g_3
+        +\bigl(\tfrac12+\tfrac{\sqrt2}{2}\bigr)s_3-\tfrac12 g_\st+\tfrac{\sqrt2}{4}\,g_0
+        +\tfrac{\sqrt2}{2}\,g_1+\bigl(\tfrac12+\tfrac{\sqrt2}{2}\bigr)s_2,\\
+\ell_3&=d-\sqrt2\,g_3-(2+2\sqrt2)s_3-(2+2\sqrt2)g_\st-\sqrt2\,g_0-2g_1-(2+2\sqrt2)s_2,\\
+\ell_4&=g_3-\tfrac{2+\sqrt2}{3}\,g_\st+\tfrac{\sqrt2-1}{3}\,g_1,\\
+\ell_5&=s_3-s_2,\\
+\ell_6&=g_\st-\bigl(\tfrac32-\tfrac{3\sqrt2}{4}\bigr)g_0
+        +\bigl(\tfrac12-\tfrac{3\sqrt2}{4}\bigr)g_1,\\
+\ell_7&=g_0-g_1,
+\end{align*}
+entering the identity as $\frac18\sum_{k=1}^7c_k\norm{\ell_k}^2$ with coefficients
+\[
+\begin{array}{c|ccccccc}
+k & 1 & 2 & 3 & 4 & 5 & 6 & 7\\\hline
+c_k & 4(\sqrt2-1) & 4(2-\sqrt2) & (3\sqrt2-4)/4 & 3(3-2\sqrt2) & 4(\sqrt2-1) & 4/3 &
+(3-2\sqrt2)/2\\
+\approx & 1.6569 & 2.3431 & 0.0607 & 0.5147 & 1.6569 & 1.3333 & 0.0858
+\end{array}
+\]
+All $c_k$ are positive: $3\sqrt2>4$ because $18>16$, and $3>2\sqrt2$ because $9>8$.  The
+multipliers of Table~\ref{tab:silvermult} are positive because $\sqrt2>1$, $2>\sqrt2$ and
+$5\sqrt2>6$ (as $50>36$).  The forms $\ell_k$ and coefficients $c_k$ are the output of a
+symmetric Gaussian elimination ($LDL^{\!\top}$) of the residual form with pivot order
+$s_1,g_2,d,g_3,s_3,g_\st,g_0$, after which the remaining $2\times2$ block vanishes.
+
+\paragraph{Features shared by the certificates for $k=1,2,3$.}
+We compared, in exact arithmetic, the Regime~1 certificate at $\alpha=\sqrt2$ and the
+two silver certificates.  Let $x_p$, $p=2^{k-1}-1$, be the point from which the longest
+step of level $k$ is taken.
+(P1)~Eight of the ten nonzero multipliers of level~$3$ on pairs of points after $x_p$
+equal the eight multipliers of level~$2$ on pairs of iterates.
+(P2)~The smooth comparison row of level $k-1$ reappears split between the comparison
+point and $x_p$ in a fixed proportion ($\theta_2=2-\sqrt2$, $\theta_3=(10-\sqrt2)/14$),
+and (P3)~the nonsmooth one split three ways, between the comparison point, $x_p$ and
+$x_{p+1}$.
+(P4)~$\lambda_{01}=\lambda_{\st0}=\alpha_0/(2\sum_t\alpha_t)$.
+(P5)~No inequality $\Qh{i}{\st}$ is used, and the residual form has corank two.
+Two of these features were imposed by us: the eight equalities of (P1) were imposed in
+the search for the seven-step certificate and found to be feasible, and that search
+admitted no inequality $\Qf{i}{\st}$ or $\Qh{i}{\st}$ (for $k=2,3$ the absence of
+$\Qh{i}{\st}$ is in any case forced by complementary slackness); (P2)--(P4) and the
+corank came out of the exact solve.  These are statements about three certificates,
+which are not unique, and not about general $k$: a second exact seven-step certificate,
+with $37$ multipliers, satisfies none of (P1)--(P3), and we have not turned the
+observations into a construction for $k=4$.
+
+\begin{remark}[relation to the reduction of Bok and Altschuler]\label{rem:ba}
+The follow-up~\cite{bok2026optimized} (Theorems~3.4 and~5.1 of the journal version,
+Theorems~2.6 and~4.2 of the arXiv version) derives composite certificates from
+unconstrained ones whose sum-of-squares part is a single square, keeping the smooth
+multipliers.  For $k=2$ our smooth multipliers are also optimal for unconstrained
+gradient descent with the same stepsizes, but the associated sum-of-squares part has
+rank four (exact arithmetic), so our certificate is not an output of the reduction.  In
+floating-point computations with the input certificate of~\cite{bok2026optimized} and
+$154$ other rank-one inputs, the constants the template allowed lay between $0.05998$
+and $0.06007$, against the exact $0.0517767$; this finite sample does not show that no
+input reaches the exact constant.
+\end{remark}
+
+\section{The dual point of Drori's thesis}\label{app:drori}
+
+\begin{remark}[the dual point of Drori's thesis]\label{rem:drori}
+This remark separates what is in~\cite[Section~2.8]{drori2014contributions} from our
+own computations with its dual point, for $L=1$.  The exact statements in (c) and (d)
+are reproduced by the scripts named; none of (b)--(e) was reviewed independently.
+
+\textup{(a)}~\emph{Attributed to Drori.}  Theorem~2.7 of the thesis proves the sum rule
+for projected gradient descent under its condition on the stepsizes, by an explicit
+dual point (multipliers and a slack matrix $\hat S$) and an identity that writes
+$\hat S$ as a combination of squares.  The verification of that identity is left to the
+reader there; we confirmed it symbolically for $n\le4$, with the stepsizes as free
+positive symbols, and have no proof for general $n$.
+
+\textup{(b)}~\emph{A direct extension of that certificate \textup{(}our
+computation\textup{)}.}  The multipliers are attached to the projection inequalities at
+$x_1,\dots,x_n$.  If these are replaced by the subgradient inequalities $\Qh{i}{i+1}$
+and $\Qh{\st}{i+1}$ with the same weights, the values of $h$ cancel except for
+$h(x_\st)-h(x_n)$, the value $h(x_0)$ does not occur, and the quadratic part is
+unchanged.  Hence, at every schedule at which $\hat S\succeq0$, the same multipliers
+give the sum rule for proximal gradient descent with an arbitrary starting point.
+
+\textup{(c)}~\emph{Exact: where $\hat S\succeq0$ beyond the stated condition.}  The
+condition of Theorem~2.7 is sufficient for $\hat S\succeq0$ but not necessary.  In
+exact rational arithmetic, $\hat S\succeq0$ at $(1,\frac85)$, $(1,1,1,1,\frac85)$,
+$(\frac25,\frac9{10},\frac85)$ and $(\frac12,\frac7{10},\frac95,\frac7{10})$, which
+are neither admissible nor covered by that condition.  By~(b), the sum rule holds for
+these schedules with multipliers available since 2014: that it holds for some
+non-admissible schedules is not a finding of the present paper.  For one step the
+multipliers are those of the first row of Table~\ref{tab:mult}, and $\hat S\succeq0$ at
+$\alpha=\frac32$ but not at $\alpha=\frac{151}{100}$, while the theorem is stated for
+$\alpha\le1$ (script \texttt{drori\_check.py}).
+
+\textup{(d)}~\emph{Exact: where the dual point is infeasible.}  $\hat S$ is not positive
+semidefinite at $(\frac65,\frac95)$, at the admissible schedule $(\frac85,\frac32)$, or
+at the two silver schedules.  For $(\sqrt2,2,\sqrt2)$ the vector $v$ with entries
+$+1,-1$ at the coordinates of $x_1,x_2$ and $+1,-1$ at those of $g_1,g_2$ (zero
+elsewhere) gives $v^\top\hat Sv=(9\sqrt2-13)/7<0$; for the seven-step schedule the
+analogous vector at $x_3,x_4,g_3,g_4$ gives $v^\top\hat Sv=(54-60\sqrt2)/119<0$
+(script \texttt{drori\_silver\_exact.py}).  Thus this particular dual point does not
+prove \ThmSilverName~\ref{thm:silver}, \ThmSilverSevenName~\ref{thm:silver7} or
+Proposition~\ref{prop:order}(c).  We did not test other multipliers on the same
+support.
+
+\textup{(e)}~\emph{Numerical only.}  Bisection in floating point between the two exact
+one-step values of~(c) places the loss of positive semidefiniteness at
+$\alpha=\frac32$, in agreement with~\eqref{eq:sos1}; the identity of~(a) was also
+checked in floating point on random schedules with $n\le6$.  We know no closed-form
+description of the set of schedules with $\hat S\succeq0$.
+\end{remark}
+
+
+\section{Experimental details}\label{app:experiments}
+\begin{figure}[ht]
+\centering
+\figorplaceholder[0.95\linewidth]{fig2_sumrule.pdf}
+\caption{The sum rule~\eqref{eq:sumrule} for two steps (a) and for symmetric three-step
+schedules $(a,b,a)$ (b).  Shaded: numerically consistent with the sum-rule value
+(floating-point evidence).  White: violated; every grid node in the white region
+carries a counterexample verified in exact rational arithmetic (the statement is exact
+at the nodes, not between them).  Dark band: undetermined or mixed cells.  Hatched: the
+admissible region of~\cite{condat2026exact}.  Dashed: boundary of the necessary
+condition
+$\max_{\lambda\in[0,1]}2\lambda\sum_t\alpha_t\prod_t(1-\alpha_t\lambda)^2\le1$ obtained
+from quadratics.  Star: the three-step silver schedule, where the sum rule is proved
+(\ThmSilverName~\ref{thm:silver}).  Dash-dotted line in (b): boundary of the set where
+the support of the three-step silver certificate still attains the sum-rule value
+numerically.  The labels come from the confirmatory run, with the minimiser as
+comparison point, and from code that has no independent second model for three steps.
+The map is exploratory and supports no theorem.}
+\label{fig:sumrule}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\linewidth}{!}{%
+\begin{minipage}{1.42\linewidth}\centering
+\IfFileExists{tables/table1_silver.tex}{\input{tables/table1_silver}}{%
+\emph{Placeholder: file \texttt{tables/table1\_silver.tex} not found.}}
+\end{minipage}}
+\caption{Silver stepsizes ($L=R=1$, $n=2^k-1$ steps): upper bound that follows
+from~\cite{bok2025accelerating} (``B--A''), value of their lower-bound instance, and
+numerical SDP values from the confirmatory run, printed to the digits supported by the
+primal--dual interval and the residuals.  The unconstrained-GD columns concern a
+different function class ($h=0$) and are a structural comparison; the closed form
+$1/(4\rho^k-2)$ is the upper bound of~\cite[Theorem~5.2 of the arXiv
+version]{wang2024relaxed}, whose tightness is stated there with the details omitted,
+and it is quoted as the exact rate in~\cite[Appendix~A.2]{bok2025accelerating}.  For
+$k\ge4$ the value $1/(4\rho^k-4)$ is supported by numerical evidence only, and that
+observation is due to~\cite{bok2025accelerating}.}
+\label{tab:silvernum}
+\end{table}
+
+\IfFileExists{appendix_experiments.tex}{\input{appendix_experiments}}{%
+\emph{Placeholder: file \texttt{appendix\_experiments.tex} not found.}}
+
+\end{document}
