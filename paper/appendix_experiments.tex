@@ -70,7 +70,7 @@ problem with $L\ne1$, $R\ne1$ entered directly.
 (through CVXPY); experiment E3 uses a separate implementation that assembles the conic
 problem for the solver directly; for one and two steps a third, hand-written model that
 does not call the common constraint generator is compared with the first (E0.5).  No
-third-party PEP software was used; the baselines are our own implementations.  No
+third-party PEP software was used; the baselines were implemented for this study.  No
 external data set is used: all problem instances are synthetic and defined in the text.
 
 \subsection{Software, hardware and solver settings}\label{app:exp-env}
@@ -156,11 +156,11 @@ An exact statement takes precedence over a floating-point label: a proof
 (Proposition~\ref{prop:order}, the silver results) over any label, and an exactly
 verified counterexample over ``numerically consistent'' or ``undetermined'', whichever
 solver stage produced that label.  The classification code implements a weaker rule,
-which we report as it is: a witness changes the label to ``violated'' only if its
+which is reported as it is: a witness changes the label to ``violated'' only if its
 objective is at least $c(1+10^{-5})$, and a witness of that size at a point whose
 arbitrated stage says ``consistent'' would be reported as a conflict (this did not
 occur).  Exactly verified witnesses with a smaller excess therefore do not appear in the
-labels, and we did not change any label afterwards.  In E3 there are seven such points.
+labels, and no label was changed afterwards.  In E3 there are seven such points.
 The six nodes labelled undetermined (five for two steps, one for three steps) each carry
 an exactly verified counterexample at the nominal rational stepsizes, with relative
 excess between $4.2\cdot10^{-6}$ and $9.7\cdot10^{-6}$: by the precedence rule the sum
@@ -299,8 +299,7 @@ by the primal--dual interval.  That closed form is the upper bound
 of~\cite[Theorem~5.2 of the arXiv version]{wang2024relaxed}; its tightness is stated
 there with the details omitted, and it is quoted as the exact rate
 in~\cite[Appendix~A.2]{bok2025accelerating}.
-The observation that the values for $k\ge3$ agree numerically with $1/(4\rho^k-4)$ is not
-ours: it is reported in~\cite[Appendix~A.2]{bok2025accelerating}.  The value is proved
+The observation that the values for $k\ge3$ agree numerically with $1/(4\rho^k-4)$ is not new: it is reported in~\cite[Appendix~A.2]{bok2025accelerating}.  The value is proved
 for $k=2$ (\ThmSilverName~\ref{thm:silver}) and $k=3$ (\SilverSevenRef); for $k=4,5$ it
 remains numerical evidence only.
 
@@ -444,7 +443,7 @@ The following items are reported as they stand.
   solve, $39$ of the $97$ points are undetermined because $\lambda_{\min}(S)$ lies
   between $-1.0\cdot10^{-8}$ and $-2.9\cdot10^{-8}$, just beyond the residual line; their
   dual values are not above $W$.  With the tight setting $7$ points remain undetermined.
-  Contrary to our expectation, SCS had the smallest residuals, and the tight CLARABEL
+  Contrary to expectation, SCS had the smallest residuals, and the tight CLARABEL
   setting mostly returned an inaccurate status.  The arbitration rule gives a
   deterministic treatment but does not remove the phenomenon: the labels of $3$ points in
   E1(a), $3$ in E0.4 and $1$ in E0.6 rest on SCS alone.  In E0.4 the default solve is
@@ -529,7 +528,7 @@ offsets in E3 were taken along coordinate directions, not along the normal of th
 boundary; of the ten reversed two-step pairs of E0.6 only eight are effective because of
 a selection mistake; the comparison of the E3 code with the reference implementation
 ($14$ schedules, differences between $10^{-10}$ and $1.2\cdot10^{-6}$) was not stored;
-exact arithmetic in $\Q(\sqrt2)$ uses a small class of our own, compared with a
+exact arithmetic in $\Q(\sqrt2)$ uses a small purpose-written class, compared with a
 computer-algebra system on $200$ cases; and the first run of E3 used a different Python
 environment with the same package versions.  The complete lists are in the result
 reports in the repository.

@@ -1,7 +1,8 @@
 # Exact worst-case rates of proximal gradient descent: certificates, verification scripts and Lean 4 proofs
 
-This repository accompanies the paper *The exact one-step rate of proximal gradient descent
-depends on the dimension* by Junqian Li (sources and PDF in `paper/`). It contains everything the proofs in
+This repository accompanies the paper *Exact Worst-Case Rates of Proximal Gradient Descent with Long
+Stepsizes: A Dimension-Dependent One-Step Rate and Two Silver Schedules* by Junqian Li (University of
+Michigan, Ann Arbor; sources and PDF in `paper/`). It contains everything the proofs in
 the paper depend on that is not printed in full there:
 
 - `certificates/` - the dual certificates (multipliers and sums of squares) as JSON data files;

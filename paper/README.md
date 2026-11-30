@@ -2,7 +2,7 @@
 
 LaTeX sources and PDF of the paper
 
-> Junqian Li, *The exact one-step rate of proximal gradient descent depends on the dimension*.
+> Junqian Li (University of Michigan, Ann Arbor), *Exact Worst-Case Rates of Proximal Gradient Descent with Long Stepsizes: A Dimension-Dependent One-Step Rate and Two Silver Schedules*.
 
 - `main.pdf` — compiled paper.
 - `main.tex`, `appendix_proofs.tex`, `appendix_experiments.tex`, `references.bib` — sources

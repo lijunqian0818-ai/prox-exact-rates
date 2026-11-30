@@ -1,6 +1,6 @@
 # Use of AI systems
 
-Paper: *The exact one-step rate of proximal gradient descent depends on the dimension* (Junqian Li).
+Paper: *Exact Worst-Case Rates of Proximal Gradient Descent with Long Stepsizes: A Dimension-Dependent One-Step Rate and Two Silver Schedules* (Junqian Li, University of Michigan, Ann Arbor).
 
 This statement is the same as the paragraph "Use of AI systems" in the introduction of the paper.
 
