@@ -8,8 +8,13 @@ Legend wording (2026-11-29, labels only, data unchanged): the classes `holds` / 
 result files are printed as "numerically consistent with the sum rule" / "violated (exact
 witness)".  "Numerically consistent" is floating-point evidence, not a proof; "violated" means
 that every corner node of the cell carries a witness that passed the exact rational check.
+Labels (2026-11-29): the figure is drawn from the FINAL labels, in which an exactly verified witness makes a
+node "violated" whatever its excess (final_cells_<family>.csv, written by final_labels.py).  With the final
+labels no grid node is undetermined, so the dark band consists of mixed cells only.  `--raw` draws the labels
+of the classifier instead (<family>_cells.csv; witness threshold 1e-5) and writes fig2_sumrule_rawlabels.*.
+The version of the figure drawn from the raw labels before this change is kept as fig2_sumrule_v4.*.
 
-Usage: python experiments/src/E3_sumrule/plot.py
+Usage: python experiments/src/E3_sumrule/plot.py [--raw]
 """
 import csv
 import os
@@ -33,6 +38,7 @@ OUT = os.path.join(ROOT, "experiments", "results", os.environ.get("PEP_RESULTS_V
 FIG = os.path.join(ROOT, "experiments", "figures")
 C_HOLD, C_FAIL, C_UND = "#BFE3F5", "#FFFFFF", "#4D4D4D"
 C_CR, C_QUAD, C_SUP = "#0072B2", "#D55E00", "#009E73"
+RAW = "--raw" in sys.argv
 
 
 def rd(name):
@@ -45,7 +51,7 @@ def raster(family):
     nx, ny = 8 * cfg["nx"], 8 * cfg["ny"]
     img = np.zeros((ny, nx), dtype=np.uint8)
     code = {"fails": 0, "holds": 1, "unresolved": 2}
-    for c in rd("%s_cells.csv" % family):
+    for c in rd(("%s_cells.csv" if RAW else "final_cells_%s.csv") % family):
         if c["leaf"] == "1":
             i0, j0, s = int(c["i0"]), int(c["j0"]), int(c["size"])
             img[j0:j0 + s, i0:i0 + s] = code[c["cls"]]
@@ -123,7 +129,8 @@ def main():
     handles = [
         Patch(fc=C_HOLD, ec="0.4", lw=0.6, label="numerically consistent with the sum rule"),
         Patch(fc=C_FAIL, ec="0.4", lw=0.6, label="violated (exact witness)"),
-        Patch(fc=C_UND, ec="0.4", lw=0.6, label="undetermined / mixed cells (thin band)"),
+        Patch(fc=C_UND, ec="0.4", lw=0.6, label=("undetermined / mixed cells (thin band)" if RAW else
+                                                 "mixed cells: corner labels differ (thin band)")),
         Patch(fc="none", ec=C_CR, lw=1.6, hatch="////",
               label="admissible (Condat–Richtárik)"),
         Line2D([], [], color=C_QUAD, lw=1.6, ls="dashed",
@@ -142,8 +149,9 @@ def main():
     fig.tight_layout(rect=(0, 0.2, 1, 0.965))
     os.makedirs(FIG, exist_ok=True)
     for ext_ in ("pdf", "png"):
-        fig.savefig(os.path.join(FIG, "fig2_sumrule.%s" % ext_), dpi=300)
-    print("wrote", os.path.join(FIG, "fig2_sumrule.pdf"))
+        fig.savefig(os.path.join(FIG, "fig2_sumrule%s.%s" % ("_rawlabels" if RAW else "", ext_)), dpi=300)
+    print("wrote", os.path.join(FIG, "fig2_sumrule%s.pdf" % ("_rawlabels" if RAW else "")),
+          "(raw labels)" if RAW else "(final labels)")
 
 
 if __name__ == "__main__":

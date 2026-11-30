@@ -1,0 +1,487 @@
+{
+ "rule": "label_final = fails if an exactly verified witness exists (no threshold on the excess), otherwise the raw label; raw tables unchanged",
+ "two_nodes": {
+  "n": 21628,
+  "raw": {
+   "holds": 9915,
+   "fails": 11708,
+   "undetermined": 5
+  },
+  "final": {
+   "holds": 9915,
+   "fails": 11713
+  },
+  "overridden": 5,
+  "overridden_nodes": [
+   {
+    "i": "146",
+    "j": "513",
+    "steps": [
+     "0.50625",
+     "1.653125"
+    ],
+    "label_raw": "undetermined",
+    "wit_from": "main(S1+S2)",
+    "rel_excess": "9.043941705755201e-06"
+   },
+   {
+    "i": "260",
+    "j": "543",
+    "steps": [
+     "0.8625",
+     "1.746875"
+    ],
+    "label_raw": "undetermined",
+    "wit_from": "main(S1+S2)",
+    "rel_excess": "7.483738699138828e-06"
+   },
+   {
+    "i": "268",
+    "j": "545",
+    "steps": [
+     "0.8875",
+     "1.753125"
+    ],
+    "label_raw": "undetermined",
+    "wit_from": "main(S1+S2)",
+    "rel_excess": "7.3948182389348095e-06"
+   },
+   {
+    "i": "517",
+    "j": "248",
+    "steps": [
+     "1.665625",
+     "0.825"
+    ],
+    "label_raw": "undetermined",
+    "wit_from": "main(S1+S2)",
+    "rel_excess": "5.887116878638233e-06"
+   },
+   {
+    "i": "537",
+    "j": "448",
+    "steps": [
+     "1.728125",
+     "1.45"
+    ],
+    "label_raw": "undetermined",
+    "wit_from": "main(S1+S2)",
+    "rel_excess": "4.219077487041425e-06"
+   }
+  ],
+  "overridden_admissible_CR": 0,
+  "overridden_quad_ok": 5,
+  "overridden_level0": 0,
+  "final_fails_without_exact_witness": 0,
+  "final_fails_admissible_CR": 0,
+  "final_fails_witness_from": {
+   "default": 5867,
+   "margin": 5732,
+   "main(S1+S2)": 5,
+   "tight": 109
+  },
+  "final_fails_step_kind": {
+   "nominal": 11713
+  },
+  "final_fails_min_rel_excess": 4.219077487041425e-06,
+  "leaf_cells_raw": {
+   "holds": 8650,
+   "fails": 10346,
+   "unresolved": 1292
+  },
+  "leaf_cells_final": {
+   "holds": 8650,
+   "fails": 10351,
+   "unresolved": 1287
+  },
+  "leaf_cells_changed": [
+   {
+    "level": "3",
+    "x0": "0.503125",
+    "x1": "0.50625",
+    "y0": "1.653125",
+    "y1": "1.65625",
+    "raw": "unresolved",
+    "final": "fails"
+   },
+   {
+    "level": "3",
+    "x0": "0.859375",
+    "x1": "0.8625",
+    "y0": "1.746875",
+    "y1": "1.75",
+    "raw": "unresolved",
+    "final": "fails"
+   },
+   {
+    "level": "3",
+    "x0": "0.884375",
+    "x1": "0.8875",
+    "y0": "1.753125",
+    "y1": "1.75625",
+    "raw": "unresolved",
+    "final": "fails"
+   },
+   {
+    "level": "3",
+    "x0": "1.665625",
+    "x1": "1.66875",
+    "y0": "0.821875",
+    "y1": "0.825",
+    "raw": "unresolved",
+    "final": "fails"
+   },
+   {
+    "level": "3",
+    "x0": "1.728125",
+    "x1": "1.73125",
+    "y0": "1.446875",
+    "y1": "1.45",
+    "raw": "unresolved",
+    "final": "fails"
+   }
+  ],
+  "area_raw": {
+   "leaves": {
+    "holds": 8650,
+    "fails": 10346,
+    "unresolved": 1292
+   },
+   "A_holds": 0.4163428138549468,
+   "A_fails": 0.5816678779069767,
+   "A_unresolved": 0.0019893082380764682,
+   "A_CR5_in": 0.36496261578636185,
+   "A_CR5_mixed": 0.006827084154513205,
+   "CR5_share_of_holds_point": 0.876591605862361,
+   "CR5_share_of_holds_range": [
+    0.872423121514934,
+    0.8929893529287767
+   ]
+  },
+  "area_final": {
+   "leaves": {
+    "holds": 8650,
+    "fails": 10351,
+    "unresolved": 1287
+   },
+   "A_holds": 0.4163428138549468,
+   "A_fails": 0.5816755764682696,
+   "A_unresolved": 0.0019816096767836027,
+   "A_CR5_in": 0.36496261578636185,
+   "A_CR5_mixed": 0.006827084154513205,
+   "CR5_share_of_holds_point": 0.876591605862361,
+   "CR5_share_of_holds_range": [
+    0.8724391770032021,
+    0.8929893529287767
+   ]
+  },
+  "area_shrunk20_raw": {
+   "leaves": {
+    "holds": 6881,
+    "fails": 7250,
+    "unresolved": 1084
+   },
+   "A_holds": 0.47727163372708936,
+   "A_fails": 0.5201252902357594,
+   "A_unresolved": 0.0026030760371501768,
+   "A_CR5_in": 0.4013989440653333,
+   "A_CR5_mixed": 0.009181015501823018,
+   "CR5_share_of_holds_point": 0.8410282859904028,
+   "CR5_share_of_holds_range": [
+    0.8364661356347346,
+    0.8602647434981056
+   ]
+  },
+  "area_shrunk20_final": {
+   "leaves": {
+    "holds": 6881,
+    "fails": 7255,
+    "unresolved": 1079
+   },
+   "A_holds": 0.47727163372708936,
+   "A_fails": 0.5201373192377795,
+   "A_unresolved": 0.0025910470351300746,
+   "A_CR5_in": 0.4013989440653333,
+   "A_CR5_mixed": 0.009181015501823018,
+   "CR5_share_of_holds_point": 0.8410282859904028,
+   "CR5_share_of_holds_range": [
+    0.8364871038267584,
+    0.8602647434981056
+   ]
+  },
+  "fit_raw": {
+   "decided_nodes": 21623,
+   "guess_holds_but_fails": 253,
+   "guess_fails_but_holds": 0
+  },
+  "fit_final": {
+   "decided_nodes": 21628,
+   "guess_holds_but_fails": 253,
+   "guess_fails_but_holds": 0
+  },
+  "probes_mismatch_with_final_cells": 0
+ },
+ "aba_nodes": {
+  "n": 9092,
+  "raw": {
+   "holds": 4819,
+   "fails": 4272,
+   "undetermined": 1
+  },
+  "final": {
+   "holds": 4819,
+   "fails": 4273
+  },
+  "overridden": 1,
+  "overridden_nodes": [
+   {
+    "i": "160",
+    "j": "339",
+    "steps": [
+     "1.05",
+     "2.16875",
+     "1.05"
+    ],
+    "label_raw": "undetermined",
+    "wit_from": "main(S1+S2)",
+    "rel_excess": "9.743379771367817e-06"
+   }
+  ],
+  "overridden_admissible_CR": 0,
+  "overridden_quad_ok": 1,
+  "overridden_level0": 0,
+  "final_fails_without_exact_witness": 0,
+  "final_fails_admissible_CR": 0,
+  "final_fails_witness_from": {
+   "margin": 2879,
+   "default": 1308,
+   "tight": 85,
+   "main(S1+S2)": 1
+  },
+  "final_fails_step_kind": {
+   "nominal": 4273
+  },
+  "final_fails_min_rel_excess": 9.743379771367817e-06,
+  "leaf_cells_raw": {
+   "holds": 4038,
+   "fails": 3451,
+   "unresolved": 803
+  },
+  "leaf_cells_final": {
+   "holds": 4038,
+   "fails": 3452,
+   "unresolved": 802
+  },
+  "leaf_cells_changed": [
+   {
+    "level": "3",
+    "x0": "1.04375",
+    "x1": "1.05",
+    "y0": "2.16875",
+    "y1": "2.175",
+    "raw": "unresolved",
+    "final": "fails"
+   }
+  ],
+  "area_raw": {
+   "leaves": {
+    "holds": 4038,
+    "fails": 3451,
+    "unresolved": 803
+   },
+   "A_holds": 0.646540346907994,
+   "A_fails": 0.34715152086475615,
+   "A_unresolved": 0.0063081322272498744,
+   "A_CR5_in": 0.4588832327802916,
+   "A_CR5_mixed": 0.031399258421317244,
+   "CR5_share_of_holds_point": 0.709751889383004,
+   "CR5_share_of_holds_range": [
+    0.702893929366464,
+    0.758316930329761
+   ]
+  },
+  "area_final": {
+   "leaves": {
+    "holds": 4038,
+    "fails": 3452,
+    "unresolved": 802
+   },
+   "A_holds": 0.646540346907994,
+   "A_fails": 0.34715937657114126,
+   "A_unresolved": 0.006300276520864756,
+   "A_CR5_in": 0.4588832327802916,
+   "A_CR5_mixed": 0.031399258421317244,
+   "CR5_share_of_holds_point": 0.709751889383004,
+   "CR5_share_of_holds_range": [
+    0.7029023873700423,
+    0.758316930329761
+   ]
+  },
+  "area_shrunk20_raw": {
+   "leaves": {
+    "holds": 3417,
+    "fails": 2357,
+    "unresolved": 640
+   },
+   "A_holds": 0.8030736433195089,
+   "A_fails": 0.18910992882729993,
+   "A_unresolved": 0.007816427853192552,
+   "A_CR5_in": 0.5255389014580187,
+   "A_CR5_mixed": 0.043952677224736045,
+   "CR5_share_of_holds_point": 0.6544093506614176,
+   "CR5_share_of_holds_range": [
+    0.6481012903487514,
+    0.70913991938368
+   ]
+  },
+  "area_shrunk20_final": {
+   "leaves": {
+    "holds": 3417,
+    "fails": 2358,
+    "unresolved": 639
+   },
+   "A_holds": 0.8030736433195089,
+   "A_fails": 0.18912220336852667,
+   "A_unresolved": 0.007804153311965806,
+   "A_CR5_in": 0.5255389014580187,
+   "A_CR5_mixed": 0.043952677224736045,
+   "CR5_share_of_holds_point": 0.6544093506614176,
+   "CR5_share_of_holds_range": [
+    0.6481111008849882,
+    0.70913991938368
+   ]
+  },
+  "fit_raw": {
+   "decided_nodes": 9091,
+   "guess_holds_but_fails": 1202,
+   "guess_fails_but_holds": 1
+  },
+  "fit_final": {
+   "decided_nodes": 9092,
+   "guess_holds_but_fails": 1202,
+   "guess_fails_but_holds": 1
+  },
+  "probes_mismatch_with_final_cells": 0
+ },
+ "two_probes": {
+  "n": 3000,
+  "raw": {
+   "fails": 1753,
+   "holds": 1247
+  },
+  "final": {
+   "fails": 1753,
+   "holds": 1247
+  },
+  "overridden": 0,
+  "final_fails_without_exact_witness": 0
+ },
+ "aba_probes": {
+  "n": 3000,
+  "raw": {
+   "holds": 1937,
+   "fails": 1063
+  },
+  "final": {
+   "holds": 1937,
+   "fails": 1063
+  },
+  "overridden": 0,
+  "final_fails_without_exact_witness": 0
+ },
+ "two_slices": {
+  "n": 4403,
+  "raw": {
+   "holds": 2340,
+   "fails": 2063
+  },
+  "final": {
+   "holds": 2340,
+   "fails": 2063
+  },
+  "overridden": 0,
+  "final_fails_without_exact_witness": 0
+ },
+ "aba_slices": {
+  "n": 3755,
+  "raw": {
+   "holds": 2248,
+   "fails": 1507
+  },
+  "final": {
+   "holds": 2248,
+   "fails": 1507
+  },
+  "overridden": 0,
+  "final_fails_without_exact_witness": 0
+ },
+ "asym": {
+  "n": 725,
+  "raw": {
+   "holds": 490,
+   "fails": 235
+  },
+  "final": {
+   "holds": 490,
+   "fails": 235
+  },
+  "overridden": 0,
+  "final_fails_without_exact_witness": 0
+ },
+ "breakpoints": {
+  "n": 192,
+  "raw": {
+   "holds": 95,
+   "fails": 93,
+   "undetermined": 4
+  },
+  "final": {
+   "holds": 94,
+   "fails": 94,
+   "undetermined": 4
+  },
+  "overridden": 1,
+  "final_fails_without_exact_witness": 0
+ },
+ "order": {
+  "n": 50,
+  "raw": {
+   "holds": 36,
+   "fails": 14
+  },
+  "final": {
+   "holds": 36,
+   "fails": 14
+  },
+  "overridden": 0,
+  "final_fails_without_exact_witness": 0
+ },
+ "special": {
+  "n": 5,
+  "raw": {
+   "holds": 4,
+   "fails": 1
+  },
+  "final": {
+   "holds": 4,
+   "fails": 1
+  },
+  "overridden": 0,
+  "final_fails_without_exact_witness": 0
+ },
+ "firstround_resolved": {
+  "n": 926,
+  "raw": {
+   "holds": 716,
+   "fails": 210
+  },
+  "final": {
+   "holds": 716,
+   "fails": 210
+  },
+  "overridden": 0,
+  "final_fails_without_exact_witness": 0
+ },
+ "overridden_total": 7,
+ "errors": []
+}

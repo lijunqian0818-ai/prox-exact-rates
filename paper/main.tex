@@ -227,12 +227,18 @@ Statements about novelty are to the best of our knowledge
 \item \textbf{The sum rule depends on the order of the steps
   (Proposition~\ref{prop:order}).}
   Every schedule with $\alpha_0\ge2/L$ violates the sum rule, by a one-dimensional
-  smooth instance which, for two and three steps, appears in two master's theses on
-  unconstrained gradient descent~\cite{daccache2019performance,eloi2022worst}; we state
-  and prove it for $n$ steps.  Applied to the sum rule, it shows that
-  $(2,\sqrt2,\sqrt2)/L$ violates it while $(\sqrt2,2,\sqrt2)/L$ satisfies it, and that
-  $(\frac95,\frac65)/L$ violates it while $(\frac65,\frac95)/L$ satisfies it, the
-  latter by a certificate given here.  Hence no condition on the multiset of stepsizes
+  smooth instance.  For two and three steps with stepsizes in $[0,2/L]$ this instance
+  is not ours: Eloi's master's thesis on unconstrained gradient
+  descent~\cite{eloi2022worst} gives it and proves that it attains its value, which
+  is a proved lower bound, and the value appears earlier in the master's thesis of
+  Daccache~\cite{daccache2019performance} as a branch of a numerically fitted
+  conjecture, together with the numerical observation that the two-step worst case of
+  unconstrained gradient descent depends on the order of the steps
+  (Section~\ref{sec:order}).  We state and prove the instance for $n$ steps and apply
+  it to the sum rule: $(2,\sqrt2,\sqrt2)/L$ violates it while $(\sqrt2,2,\sqrt2)/L$
+  satisfies it, and $(\frac95,\frac65)/L$ violates it while $(\frac65,\frac95)/L$
+  satisfies it, the latter by a certificate given here; the two lower bounds are
+  values of Eloi's functions.  Hence no condition on the multiset of stepsizes
   characterises the sum rule.  That the sum rule can hold for non-admissible schedules
   is not new (Remark~\ref{rem:drori}); the schedules treated here satisfy neither
   sufficient condition.
@@ -276,9 +282,11 @@ Silver schedule, $n=2^k-1$ &
   $k\ge4$: open\\
 Other schedules &
   listed as open \cite{condat2026exact}; covered in part
-  by~\cite[Thm.~2.7]{drori2014contributions}; for $h=0$ and two or three steps, the
-  instance with a long first step \cite{daccache2019performance,eloi2022worst} &
-  sum rule fails if $\alpha_0\ge2$ ($n$ steps); it depends on the order of the steps;
+  by~\cite[Thm.~2.7]{drori2014contributions}; for $h=0$ and two or three steps in $[0,2]$: proved lower bound by the instance with
+  a long first step \cite{eloi2022worst}; its value as a conjectured branch, and the
+  dependence on the order observed numerically \cite{daccache2019performance} &
+  the instance for $n$ steps, hence the sum rule fails if $\alpha_0\ge2$; it is not
+  determined by the multiset of stepsizes;
   it holds for $(\frac65,\frac95)$, which satisfies neither sufficient condition
   (Proposition~\ref{prop:order}); no characterisation\\
 \bottomrule
@@ -327,10 +335,14 @@ in dimension at least two.
 Two master's theses study the worst case of unconstrained gradient descent with two and
 three arbitrary stepsizes in $[0,2/L]$: Daccache~\cite{daccache2019performance} fits
 piecewise closed forms to numerical PEP values, states them as conjectures (one branch
-is proved), and observes that the two-step worst case changes when the two steps are
-exchanged; Eloi~\cite{eloi2022worst} exhibits functions attaining conjectured
-branches.  Their relation to Proposition~\ref{prop:order} is stated in
-Section~\ref{sec:order}.  Grimmer~\cite{grimmer2024provably} showed with
+is proved on $[0,1/L]^2$~\cite[Theorem~5.5, p.~72]{daccache2019performance}), and
+observes numerically that the two-step worst case changes when the two steps are
+exchanged~\cite[Section~4.2.1, pp.~29--30]{daccache2019performance};
+Eloi~\cite{eloi2022worst} gives explicit functions for conjectured branches and proves
+that each attains the value of its branch, so that these values are proved lower
+bounds~\cite[Section~8.1, p.~77]{eloi2022worst}.  Their relation to
+Proposition~\ref{prop:order}, part of which is contained in these theses, is stated
+in Section~\ref{sec:order}.  Grimmer~\cite{grimmer2024provably} showed with
 computer-assisted certificates that periodic long steps yield provably faster gradient
 descent; the closing discussion of that paper reports numerical PEP scans of two-step
 and symmetric three-step patterns for projected and proximal gradient descent, with a
@@ -1111,26 +1123,46 @@ characterises the schedules for which the sum rule holds.
 
 \paragraph{What is and is not new here.}
 The instance of part~(a) is a one-sided Huber function.  For two and three steps it is
-not new: the same instance appears, with its verification, in the master's thesis of
-Eloi~\cite[eqs.~(5.4) and~(6.7)]{eloi2022worst} on unconstrained gradient descent with
-stepsizes in $[0,2]$, and its value appears earlier, as a branch of a conjectured worst
-case fitted to numerical PEP solutions, in the master's thesis of
-Daccache~\cite[eqs.~(4.8) and~(4.27)]{daccache2019performance}, who also observes that
-the two-step worst case of unconstrained gradient descent changes when the two steps
-are exchanged~\cite[Section~4.2.1]{daccache2019performance}.  The lower bounds in~(b)
-and for $(\frac95,\frac65)$ in~(c) are values of that instance.  Neither thesis treats
-proximal or projected steps or the sum rule.  The additions here are the statement and the
-proof for $n$ steps (and without the restriction to stepsizes in $[0,2]$); the use of
-the instance against the sum rule, which gives the conclusion that the sum rule is not
-characterised by the multiset of stepsizes; and the upper bound for
+not new.  Eloi~\cite[Section~5.1.3, eq.~(5.4), pp.~37--39, and Section~6.1.5, eq.~(6.7),
+pp.~60--62]{eloi2022worst} gives exactly this function for unconstrained gradient
+descent with normalised stepsizes $(h_1,h_2)$ and $(h_1,h_2,h_3)$ in $[0,2]$, in the
+regimes he calls $(B,S)$ and $(B,S,S)$, and proves by direct computation of the iterates
+that it attains $\frac{LR^2}{2}\,\frac{(h_1-1)^2}{1+2h_2}$ and
+$\frac{LR^2}{2}\,\frac{(h_1-1)^2}{1+2h_2+2h_3}$, which is the value in~(a) for $n=2$
+and $n=3$; he states that these functions give rigorous lower
+bounds~\cite[Section~8.1, p.~77]{eloi2022worst}.  For $n=2,3$ and stepsizes in $[0,2]$
+the lower bound of~(a) is therefore his, with a proof.  The two values appear earlier
+in the thesis of Daccache~\cite[eq.~(4.8), p.~30; Conjecture~4.3, eq.~(4.13), p.~33;
+eq.~(4.27), p.~43]{daccache2019performance} as branches of a worst-case bound
+conjectured from numerical PEP solutions; on the pages we examined they come without an
+attaining function and without a proof (Eloi mentions the beginning of a proof
+in~\cite[Section~5.2]{daccache2019performance}, which we did not examine page by page).
+Daccache's template~(4.40) for $N$
+steps~\cite[Section~4.4.1, p.~49]{daccache2019performance}, with its three index sets
+chosen as $\emptyset$, $\{1\}$ and $\{2,\dots,N\}$, contains the value of~(a) for
+general $n$; this choice is our substitution, it is neither stated nor tested
+numerically in the thesis, and Daccache notes that the template does not give the
+complete bound.  Daccache also observes numerically that the two-step worst case of
+unconstrained gradient descent changes when the two steps are
+exchanged~\cite[Section~4.2.1, pp.~29--30, and Section~6.1,
+p.~79]{daccache2019performance}.  The lower bounds in~(b) and for $(\frac95,\frac65)$
+in~(c) are values of Eloi's functions~(6.7) and~(5.4) at these stepsizes.  Neither
+thesis contains an explicit instance or a proof for general $n$, and neither treats
+proximal or projected steps or the sum rule (the Limitations paragraph of
+Section~\ref{sec:discussion} states how the theses were checked).  The additions here
+are the statement and the proof for $n$ steps, without the restriction to stepsizes in
+$[0,2]$; the use of the instance against the sum rule, which gives the conclusion that
+the sum rule is not characterised by the multiset of stepsizes; and the upper bound for
 $(\frac65,\frac95)$.
 
 By the reduction of Section~\ref{sec:setup} the statements hold for general $L$ with
 stepsizes $\alpha_t/L$ and gaps multiplied by $L$.  Since $h=0$ in (a), the instance is
 at the same time one of plain gradient descent and of projected gradient descent with
 $C=\E$.  The instance of (a) is not extremal in general: at
-$(\frac95,\frac65)$ the numerical PEP value is about $0.0978$, larger than
-$8/85\approx0.0941$.
+$(\frac95,\frac65)$ the numerical PEP value for the proximal method is about $0.0978$, larger than
+$8/85\approx0.0941$.  For unconstrained gradient descent, the table of numerical PEP
+values in~\cite[Table~4.1, p.~26]{daccache2019performance} lists $0.1882$ for twice the
+worst case at $(1.8,1.2)$, which agrees with $2\cdot8/85$ to the four digits given.
 
 \begin{proof}
 \emph{(a).}  By homogeneity take $R=1$.  Let $t=\alpha_0-1>0$, $c=t/(2T+1)$, and let $f$
@@ -1269,9 +1301,12 @@ Sections~\ref{sec:numerics}--\ref{sec:discussion}.
 
 No result of Section~\ref{sec:main} rests on numerical computation.  This section
 reports floating-point solutions of the performance-estimation semidefinite program
-(SDP) as a consistency check.  The settings, the rules, their history (the rules for
-combining solver settings were completed after a first run, so the reported run is
-confirmatory) and the full list of unfavourable and anomalous results are in
+(SDP) as a consistency check.  All numbers come from a \emph{rerun under revised rules}:
+the rule for combining solver settings, one tolerance and the back-up search for
+counterexamples were fixed after inspecting a first run, and all experiments were then
+run again.  The rerun checks that the revised procedure is reproducible; it is not an
+independent validation of the numerical results.  The settings, the rules, their
+history and the full list of unfavourable and anomalous results are in
 Appendix~\ref{app:experiments}.
 
 \paragraph{Method.}
@@ -1283,16 +1318,24 @@ $c$ be a closed-form value attained by an explicit instance.  A point is
 \emph{numerically consistent with $c$} if the dual value does not exceed $c$ by more
 than $10^{-6}$ (relative), with dual residual at most $10^{-8}$ and relative
 primal--dual gap at most $10^{-6}$; this is a floating-point label and a heuristic.  A
-point is \emph{violated} if a primal instance with objective at least $c(1+10^{-5})$ was
-found; every such instance in the reported run passes a verification of all
-interpolation inequalities in exact arithmetic, so a violation is an exact statement at
-the stepsizes used in that verification (the nominal rationals for grid points, a dyadic
-rounding otherwise).  Everything else is \emph{undetermined}.  An exact result takes
-precedence over a floating-point label.  The classification code applies this only
-above the threshold $10^{-5}$, and its labels were not changed afterwards: seven points
-carry an exactly verified counterexample with a smaller excess without being labelled
-violated, namely the six undetermined nodes below and one point labelled consistent
-(Appendix~\ref{app:exp-rules}).
+point is \emph{violated} if a primal instance with objective greater than $c$ was found
+that passes a verification of all interpolation inequalities in exact rational
+arithmetic; a violation is therefore an exact statement at the stepsizes used in that
+verification (the nominal rationals for grid points, the binary value of the
+floating-point stepsize otherwise).  A node is thus labelled violated whenever an
+exactly verified primal witness exists, irrespective of the size of the excess.
+Everything else is \emph{undetermined}.  An exact result takes precedence over a
+floating-point label.  The classification code searched for such instances only where a
+solve exceeded $c$ by more than $10^{-6}$, and assigned the label ``violated'' only
+above an excess of $10^{-5}$.  The labels reported here are \emph{final labels}, which
+differ from its output at seven points where an exactly verified instance with a smaller
+excess exists: six grid nodes of the sum-rule experiment below, which the code labels
+undetermined, and one off-grid point near the boundary, which it labels consistent and
+which is violated at the recorded dyadic stepsizes (Appendix~\ref{app:exp-rules}).  The
+rule for the final labels was adopted after the run.  The output of the code is kept
+unchanged in the repository, next to the final labels.  Only for these seven points
+were the witness data stored and verified again; for all other violated points the
+exact verification was carried out during the run and is documented by its records.
 
 \begin{figure}[t]
 \centering
@@ -1301,7 +1344,7 @@ violated, namely the six undetermined nodes below and one point labelled consist
 pieces of $W$, eq.~\eqref{eq:W}.  Dashed: the lower bound of~\cite{condat2026exact},
 which is the exact value on the real line (\PropDimOneName~\ref{prop:dimone}).
 Circles: numerical SDP values in arbitrary
-dimension at $97$ stepsizes (confirmatory run).  Crosses: largest value found by a
+dimension at $97$ stepsizes (rerun under the revised rules, Section~\ref{sec:numerics}).  Crosses: largest value found by a
 search over one-dimensional instances.  Inset: the interval around $[\frac32,\abreak]$.}
 \label{fig:onestep}
 \end{figure}
@@ -1331,8 +1374,11 @@ An exploratory experiment (Figure~\ref{fig:sumrule} in Appendix~\ref{app:experim
 classifies the nodes of an adaptively refined grid of two-step schedules
 $(\alpha_0,\alpha_1)\in[0.05,3.0]\times[0.05,2.2]$ and of three-step schedules $(a,b,a)$
 with $(a,b)\in[0.05,2.0]\times[0.05,2.6]$.  Of $21628$ two-step nodes, $9915$ are
-numerically consistent with the sum rule, $11708$ violated and $5$ undetermined; of $9092$
-three-step nodes, $4819$, $4272$ and $1$.  Three observations, none of them a theorem:
+numerically consistent with the sum rule and $11713$ are violated; of $9092$ three-step
+nodes, $4819$ and $4273$ (final labels).  No node is undetermined; the labels of the
+classification code are $9915$ / $11708$ / $5$ and $4819$ / $4272$ / $1$, the six
+undetermined nodes being those relabelled above.  Three observations, none of them a
+theorem:
 (i)~$3746$ two-step and $3799$ three-step nodes that are not admissible are numerically
 consistent with the sum rule, and no admissible node is violated; for some of the
 former the sum rule is certified by the dual point of Drori's thesis
@@ -1341,7 +1387,7 @@ former the sum rule is certified by the dual point of Drori's thesis
 labels, and in all of them the arrangement with the larger step last is the consistent
 one, in line with Proposition~\ref{prop:order};
 (iii)~the region is not simple: closed-form boundary curves fitted to the
-two-step data misclassify $253$ of $21623$ decided nodes.
+two-step data misclassify $253$ of the $21628$ nodes.
 For about half of the violated two-step nodes and two thirds of the three-step ones the
 verified instance was found only through an auxiliary search procedure.  The map is
 exploratory and supports no theorem.
@@ -1371,8 +1417,13 @@ point of the latter certifies the sum rule for proximal steps on a larger set of
 schedules, which does not contain all admissible ones (Remark~\ref{rem:drori}).  This paper adds
 the two silver schedules and $(\frac65,\frac95)$, which satisfy neither condition and at
 which that dual point is infeasible (exact computation, Remark~\ref{rem:drori}(d)), the
-failure of the sum rule whenever the first step is at least $2/L$, and its dependence
-on the order of the steps.  Figure~\ref{fig:sumrule} suggests a region that is larger
+failure of the sum rule whenever the first step is at least $2/L$, and the fact that
+it is not determined by the multiset of stepsizes.  For two and three steps the lower
+bounds behind the last two statements are those of Eloi~\cite{eloi2022worst}, and
+that the worst case of unconstrained gradient descent depends on the order of two
+steps was observed numerically by Daccache~\cite{daccache2019performance}
+(Section~\ref{sec:order}); what is added is the $n$-step statement, the connection
+with the sum rule and the upper bound at $(\frac65,\frac95)$.  Figure~\ref{fig:sumrule} suggests a region that is larger
 still, but the closed forms fitted to it are not sufficient.  Identifying the exact
 region, even for two steps, is open; the feasible set of Drori's dual point is a
 natural place to start.
@@ -1391,11 +1442,13 @@ the final iterate only.
 \item \emph{Novelty statements.}  The statements that a result is new are to the best
   of our knowledge.  Several of the closest
   works~\cite{condat2026exact,zhao2026twodimensional,beretta2026sharp} are recent
-  preprints, and concurrent work cannot be excluded.  The comparison of
-  Proposition~\ref{prop:order}(a) with the two master's
-  theses~\cite{daccache2019performance,eloi2022worst} is based on the text extracted
-  from their PDF files, in which fraction bars are lost; the formulas compared were
-  reconstructed from the context.
+  preprints, and concurrent work cannot be excluded.  The two master's
+  theses~\cite{daccache2019performance,eloi2022worst} were compared with
+  Proposition~\ref{prop:order} on the pages cited, which were read as page images by an
+  AI system and not by a person; their remaining chapters were searched as text only.
+  The statements that neither thesis treats proximal or projected steps or contains
+  the $n$-step instance, and that Daccache gives no proof of the branches concerned,
+  rest on that search and on the summaries in the theses themselves.
 \item \emph{Sources.}  The first piece of $W$ and the sum rule on the admissible class
   are quoted from the preprint~\cite{condat2026exact}.  That preprint has not been peer
   reviewed; of its proofs, only the identity behind its Lemma~3.2 was re-derived
@@ -1413,10 +1466,15 @@ the final iterate only.
   several of them carry no evident meaning.  The quadratic identities of the two silver certificates
   have been verified by machine only.
 \item \emph{Numerical evidence.}  The floating-point labels of
-  Section~\ref{sec:numerics} are heuristic, and the reported run is confirmatory (the
-  rule for combining solver settings was fixed after a first run).  The labels of seven
-  points disagree with exactly verified counterexamples of small excess and were left
-  as the code produced them; one sanity check fails at the tolerance first implemented
+  Section~\ref{sec:numerics} are heuristic.  The reported run is a rerun under rules
+  that were revised after inspecting a first run; it shows that the revised procedure
+  is reproducible and is not an independent validation.  At seven points the reported
+  labels were changed, after the run, from the output of the classification code to
+  ``violated'' because an exactly verified counterexample of small excess exists; one
+  of them had been labelled numerically consistent, so that label does not exclude
+  violations of relative size about $10^{-6}$, which the code does not search for.
+  The witness data of the other violated points were not stored, and their exact
+  verification is documented by the records of the run only.  One sanity check fails at the tolerance first implemented
   ($10^{-8}$) and passes at $10^{-7}$; for $k=4,5$ the unscaled interior-point solver
   does not meet the conditions; and the sum-rule experiment relies on an auxiliary
   search for half or more of its violated nodes.  Appendix~\ref{app:experiments} lists
@@ -1684,14 +1742,19 @@ description of the set of schedules with $\hat S\succeq0$ is known.
 schedules $(a,b,a)$ (b).  Shaded: numerically consistent with the sum-rule value
 (floating-point evidence).  White: violated; every grid node in the white region
 carries a counterexample verified in exact rational arithmetic (the statement is exact
-at the nodes, not between them).  Dark band: undetermined or mixed cells.  Hatched: the
+at the nodes, not between them).  Dark band: cells whose corner nodes carry different
+labels.  Hatched: the
 admissible region of~\cite{condat2026exact}.  Dashed: boundary of the necessary
 condition
 $\max_{\lambda\in[0,1]}2\lambda\sum_t\alpha_t\prod_t(1-\alpha_t\lambda)^2\le1$ obtained
 from quadratics.  Star: the three-step silver schedule, where the sum rule is proved
 (\ThmSilverName~\ref{thm:silver}).  Diamond in (a): the schedule $(\frac32,\frac32)$.  Dash-dotted line in (b): boundary of the set where
 the support of the three-step silver certificate still attains the sum-rule value
-numerically.  The labels come from the confirmatory run, with the minimiser as
+numerically.  Labels are the final labels of Section~\ref{app:exp-rules}, in which an
+exactly verified counterexample makes a node violated whatever its excess; with respect
+to the output of the classification code this changes six cells of the finest level,
+which is not visible at this scale.  The labels come from the rerun under the revised
+rules (Section~\ref{sec:numerics}), with the minimiser as
 comparison point, and from code that has no independent second model for three steps.
 The map is exploratory and supports no theorem.}
 \label{fig:sumrule}
@@ -1707,7 +1770,7 @@ The map is exploratory and supports no theorem.}
 \end{minipage}}
 \caption{Silver stepsizes ($L=R=1$, $n=2^k-1$ steps): upper bound that follows
 from~\cite{bok2025accelerating} (``B--A''), value of their lower-bound instance, and
-numerical SDP values from the confirmatory run, printed to the digits supported by the
+numerical SDP values from the rerun under the revised rules (Section~\ref{sec:numerics}), printed to the digits supported by the
 primal--dual interval and the residuals.  The unconstrained-GD columns concern a
 different function class ($h=0$) and are a structural comparison; the closed form
 $1/(4\rho^k-2)$ is the upper bound of~\cite[Theorem~5.2 of the arXiv

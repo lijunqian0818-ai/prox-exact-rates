@@ -39,7 +39,7 @@ All Lean names are in the namespace `ProxExactRates`.
 | **Two-step schedule `(6/5, 9/5)`** satisfies the sum rule (rational certificate) | Proposition "order sensitivity", part (c); appendix "The certificate for the schedule (6/5, 9/5)" | `twostep_certificate.json` | `order_counterexample.py`, part C (C3-C13); `gen_cert_tables.py` (independent rebuild of the matrix) | not formalised |
 | Remark on the dual point of Drori's thesis: it is **not** feasible at the two silver schedules (explicit vectors `v` with `v^T S v < 0`, exact in `Q(sqrt 2)`) | Remark "the dual point of Drori's thesis" | - | `drori_silver_exact.py` (exact); `drori_check.py` (the other statements of that remark; partly floating point, needs `cvxpy`; not run by `run_all.py`) | not formalised |
 | Which certificates use the optimality of the comparison point: first one-step piece and the two-step certificate `(6/5, 9/5)` do not (they hold for every comparison point of `dom h`); second and third one-step pieces do, through `Q^h_{1*}`; exact constant without optimality `max{1/(4a), (a-1)^2/(2a(2-a))}` on `(0,2)` | discussion of the one-step certificates; remark after the two-step certificate | `twostep_certificate.json` | `comparison_point_check.py` | not formalised |
-| Numerical validation (PEP semidefinite programs) | Section "Numerical validation"; appendix "Experimental details" | - | `experiments/src/` | - |
+| Numerical consistency checks (PEP semidefinite programs) | Section "Numerical consistency checks"; appendix "Experimental details" | - | `experiments/src/` | - |
 
 Generators of the paper's machine-written fragments: `verify/gen_cert_tables.py` (certificate
 tables, from the JSON files) and `verify/gen_lean_statements.py` (the verbatim Lean statements
@@ -208,7 +208,9 @@ python experiments/src/E3_sumrule/boundary.py
 python experiments/src/E3_sumrule/audit_scs.py --cap 1000000
 python experiments/src/E3_sumrule/witness_study.py
 python experiments/src/E3_sumrule/analyze.py
-python experiments/src/E3_sumrule/plot.py
+python experiments/src/E3_sumrule/override_witnesses.py   # re-solves the 7 overridden points, stores their witnesses
+python experiments/src/E3_sumrule/final_labels.py         # final labels (exact evidence first); needs the *_nodes.csv tables
+python experiments/src/E3_sumrule/plot.py                 # figure 2 from the final labels (--raw: classifier labels)
 python experiments/src/E3_sumrule/explore_fit.py
 ```
 
@@ -222,6 +224,24 @@ Not everything under `experiments/results/` is included: 17 raw tables larger th
 (135 MB in total) are omitted and listed, with sizes and SHA-256, in
 `experiments/results/OMITTED.md`; the commands above regenerate them. Three working reports
 written while the experiments were run are also not included (same file).
+
+**Two sets of labels in experiment E3.** The tables written by `run_e3.py` and `boundary.py`
+(`*_nodes.csv`, `*_cells.csv`, `breakpoints.csv`, ..., column `label`) are the unmodified output of
+the classifier, which labels a point `fails` ("violated") only if a counterexample with objective at
+least `c (1 + 1e-5)` was found. The paper reports the *final labels* of
+`experiments/results/v3/E3_sumrule/final_labels_{two,aba,points}.csv` (written by `final_labels.py`;
+columns `label_raw`, `label_final`, `overridden`): a point is `fails` whenever a counterexample that
+passes the exact rational check exists, whatever its excess, and keeps the classifier's label
+otherwise. The two sets differ at 7 of the 46,776 points: six grid nodes (five two-step, one
+three-step) go from `undetermined` to `fails`, and one off-grid point of `breakpoints.csv` goes from
+`holds` to `fails`. The witnesses of these 7 points are stored in
+`experiments/results/v3/E3_sumrule/override_witnesses/` and can be re-checked in exact arithmetic,
+without any solver, by `python experiments/src/E3_sumrule/override_witnesses.py --check-only`
+(standard library only). `final_cells_{two,aba}.csv` are the grid cells classified from the final
+node labels; figure 2 is drawn from them. The earlier figure drawn from the classifier's labels is
+kept as `experiments/figures/fig2_sumrule_v4.*`. The witness data of the other violated points were
+not stored; their exact check was run during the reported run and is recorded in the column
+`wit_v2` of the raw tables.
 
 What was edited in the result files, as opposed to produced by the scripts: in two log files an
 absolute path of the authors' machine was replaced by `<repo>`; in five files of
@@ -246,13 +266,14 @@ Names that occur in the result files and scripts:
 
 | Name | Meaning |
 |---|---|
-| `results/v3/`, `PEP_RESULTS_VERSION=v3`, columns `label_v3`, `v3_stage`, `v3_reason`, `v3_p`, `v3_d`, `pass_line_v3_1e7` | the reported run and its labelling rule (the "arbitration rule" of the paper's appendix "Experimental details": the label is decided by the first admissible solver stage) |
+| `results/v3/`, `PEP_RESULTS_VERSION=v3`, columns `label_v3`, `v3_stage`, `v3_reason`, `v3_p`, `v3_d`, `pass_line_v3_1e7` | the reported run (a rerun under rules revised after inspecting a first run; it checks that the revised procedure is reproducible and is not an independent validation) and its labelling rule (the "arbitration rule" of the paper's appendix "Experimental details": the label is decided by the first admissible solver stage) |
 | `results/E0_core/` ... `results/E3_sumrule/` (no `v3`) | the first run, made before the arbitration rule was fixed; kept unmodified for comparison |
 | stages `S1`, `S2`, `S3`; prefixes `def_`, `tight_`, `scs_`; values `default`, `tight`, `scs` | the three solves of one point: CLARABEL with default settings, CLARABEL with tightened settings, SCS |
 | `arbitrated_stage`, `arb_stage`, `gd_arbitrated_stage`, `adm_def`, `adm_tight`, `adm_scs` | which stage decided the label; whether a stage was admissible |
 | labels `holds`, `fails`, `undetermined` | "numerically consistent", "violated", "undetermined" in the paper |
 | `label_tight`, `label_scs`, `label_def`; in the files of E0-E2 also `label` | label that a single stage alone would give (in E0-E2, `label` is the one of the default settings) |
-| `label`, `subclass` in the files of `results/v3/E3_sumrule/` | the final label of the reported run |
+| `label`, `subclass` in the raw tables of `results/v3/E3_sumrule/` | the label given by the classifier of the reported run (witness threshold `1e-5`) |
+| `label_raw`, `label_final`, `overridden` in `final_labels_*.csv`; `cls_raw`, `cls` in `final_cells_*.csv` | classifier label and the label reported in the paper (exact evidence first); see section 3.3 |
 | `label_any`, `label_union`, `label_old`, `label_old_rule_dual_only`, `label_rawdual_only` | labels under the rules of the first run and under two simpler rules, kept for comparison only |
 | `wit_*`, `V1`, `V2`, `V3` | witness (finite counterexample) recovery and its three levels of checking |
 | `fb_*`, `margin_*`, `diag_margin_*` | the back-up witness procedure ("margin SDP") |

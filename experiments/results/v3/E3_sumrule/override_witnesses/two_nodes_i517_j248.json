@@ -1,0 +1,186 @@
+{
+ "id": "two_nodes_i517_j248",
+ "table": "two_nodes",
+ "family": "two",
+ "kind": "refine_pass3",
+ "tag": "",
+ "i": "517",
+ "j": "248",
+ "n": 2,
+ "steps_float_repr": [
+  "1.665625",
+  "0.825"
+ ],
+ "steps_exact": [
+  "533/320",
+  "33/40"
+ ],
+ "steps_kind": [
+  "nominal",
+  "nominal"
+ ],
+ "step_rounding_abs": [
+  "0",
+  "0"
+ ],
+ "raw_label": "undetermined",
+ "raw_subclass": "gap",
+ "raw_arb_stage": "default",
+ "raw_arb_delta_d": "5.910807396810809e-06",
+ "raw_wit_obj": "0.10037700247095394",
+ "raw_wit_v2_delta": "5.887116878638233e-06",
+ "raw_fb_status": "",
+ "c_exact": "80/797",
+ "witnesses": {
+  "default": {
+   "delta_p": 5.875515380322423e-06,
+   "delta_d": 5.910807396810809e-06,
+   "attempted": true,
+   "found": true,
+   "why": "",
+   "rank": 4,
+   "eta": 1e-12,
+   "obj_float": 0.1003769976669433,
+   "v2_of_witness_py": true,
+   "exact_feasible": true,
+   "exact_passes": true,
+   "exact_obj": "115726799178090237/1152921504606846976",
+   "exact_excess": "538576390160809/918878439171657039872",
+   "exact_rel_excess": "5.839256922617e-06",
+   "exact_min_slack_f": "9.999e-13",
+   "exact_min_slack_h": "1.000e-12",
+   "exact_norm2_d_minus_1": "-2.000e-12",
+   "n_ineq": 18,
+   "reproduces_recorded_obj": false,
+   "data": {
+    "d": [
+     "0x1.14d94fb195c3bp-20",
+     "-0x1.1c1c90e9c929fp-2",
+     "0x1.ee7a1fa8d9901p-18",
+     "-0x1.ebe605401a7b3p-1"
+    ],
+    "g": [
+     [
+      "-0x1.64f2a5a949c9bp-19",
+      "0x1.5daca5139ce6ap-2",
+      "0x1.c6c7f419cb124p-3",
+      "-0x1.2ac59f27a3208p-1"
+     ],
+     [
+      "-0x1.4fe14c3e4d5f3p-16",
+      "-0x1.97b8612e2e53fp-3",
+      "0x1.c6779df35e7e4p-3",
+      "0x1.9183989e27933p-3"
+     ],
+     [
+      "0x1.ee23fbe697e69p-17",
+      "-0x1.97b86032cfb4ap-3",
+      "0x1.c6779db6133cbp-3",
+      "0x1.918396fdab619p-3"
+     ]
+    ],
+    "gstar": [
+     "0x1.79b3e6b1bf420p-19",
+     "-0x1.2bbef0183e8c0p-6",
+     "0x1.c6927cc9bea16p-3",
+     "-0x1.08cb155a6b34cp-4"
+    ],
+    "s": [
+     [
+      "-0x1.3a9b8ee4700bdp-16",
+      "-0x1.321de6ca63964p-5",
+      "-0x1.c691b4d673b7ep-3",
+      "-0x1.069bfdc6596f1p-3"
+     ],
+     [
+      "0x1.c8c8d23d781c7p-17",
+      "-0x1.3229f6b6b46abp-5",
+      "-0x1.c691b41fb7178p-3",
+      "-0x1.06a6828e1843cp-3"
+     ]
+    ],
+    "f": [
+     "0x1.10f0a749c59c6p-2",
+     "0x1.32c4af963ae82p-3",
+     "0x1.9994acccabdbcp-4"
+    ],
+    "h": [
+     "0x1.0a128b857fc34p-11",
+     "0x1.903c5754eb3d0p-12"
+    ]
+   }
+  },
+  "tight": {
+   "delta_p": 5.889645958688168e-06,
+   "delta_d": 5.891607268661106e-06,
+   "attempted": true,
+   "found": true,
+   "why": "",
+   "rank": 3,
+   "eta": 1e-12,
+   "obj_float": 0.10037700247095394,
+   "v2_of_witness_py": true,
+   "exact_feasible": true,
+   "exact_passes": true,
+   "exact_obj": "231453609433474829/2305843009213693952",
+   "exact_excess": "1085981383922553/1837756878343314079744",
+   "exact_rel_excess": "5.887116878638e-06",
+   "exact_min_slack_f": "1.000e-12",
+   "exact_min_slack_h": "1.000e-12",
+   "exact_norm2_d_minus_1": "-2.000e-12",
+   "n_ineq": 18,
+   "reproduces_recorded_obj": true,
+   "data": {
+    "d": [
+     "-0x1.1c772d8dabc31p-2",
+     "-0x1.b9fb8a82f6661p-11",
+     "-0x1.ebd8e1171b5a4p-1"
+    ],
+    "g": [
+     [
+      "0x1.5cb7bcd43152fp-2",
+      "0x1.ca4c97ed0442fp-3",
+      "-0x1.2b4a4f704ba83p-1"
+     ],
+     [
+      "-0x1.98c05572eaf21p-3",
+      "0x1.c69c688f94b74p-3",
+      "0x1.928b80c059063p-3"
+     ],
+     [
+      "-0x1.98c055677daaep-3",
+      "0x1.c69c68756a4a3p-3",
+      "0x1.928b80abc2907p-3"
+     ]
+    ],
+    "gstar": [
+     "-0x1.36edbe1fdf8b0p-6",
+     "0x1.c7d81f88a4e4cp-3",
+     "-0x1.08af37949de79p-4"
+    ],
+    "s": [
+     [
+      "-0x1.2d615a92fce97p-5",
+      "-0x1.c830d9f773f21p-3",
+      "-0x1.069574ab8d154p-3"
+     ],
+     [
+      "-0x1.2d67709bd4c49p-5",
+      "-0x1.c830da753c93ep-3",
+      "-0x1.069ab82751016p-3"
+     ]
+    ],
+    "f": [
+     "0x1.115d8b3396fc3p-2",
+     "0x1.33242efcb3ce1p-3",
+     "0x1.9a0db9c2b5f60p-4"
+    ],
+    "h": [
+     "0x1.73dc9e0e0e580p-12",
+     "0x1.1730ab6bdd868p-12"
+    ]
+   }
+  }
+ },
+ "margin_sdp_triggered": false
+}

@@ -360,9 +360,11 @@ For the upper bound the rescaling is used in the other direction
 $L$ and stepsize $\alpha$, then $(f/L,h/L,x_0,x_\st)$ satisfies them with constant $1$ and
 stepsize $\alpha L$, the proximal-gradient point is the same, and the gap is
 divided by $L$; the bound $W(\alpha L)\norm{x_0-x_\st}^2$ for the rescaled instance is the
-bound $L\,W(\alpha L)\norm{x_0-x_\st}^2$ for the original one.  The two maps are inverse
-to each other and do not change the space $\E$, so every restriction on $\dim\E$ carries
-over unchanged.
+bound $L\,W(\alpha L)\norm{x_0-x_\st}^2$ for the original one.  Neither map changes
+the space $\E$, so every restriction on $\dim\E$ carries over unchanged.  (The two maps are
+not inverse to each other for general $R$: the first also rescales space by $R$, and its
+inverse is $f(x)=f_{L,R}(Rx)/(LR^2)$, $x_0\mapsto x_0/R$; for the upper bound only the
+rescaling in $L$ is needed, because the bound is homogeneous in $\norm{x_0-x_\st}$.)
 
 \paragraph{Embedding, $\dim\E\ge2$.}
 Let $V\subseteq\E$ be a subspace of dimension one or two; it is closed because it is

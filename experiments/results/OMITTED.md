@@ -20,7 +20,6 @@ SHA-256 of each omitted file as produced on the authors' machine:
 | `results/v3/E3_sumrule/aba_nodes.csv` | 11750120 | `263bf6b12bdcbd0032c7ce8a5c3e9d3feb554351a9b655d5e22042e594d8108a` |
 | `results/v3/E3_sumrule/aba_probes.csv` | 3874342 | `e56c9f963ae90d1e91bf4c15b204b5a07d3e406ece7573eb915b4ba5eff27b64` |
 | `results/v3/E3_sumrule/aba_slices.csv` | 4836300 | `3abf507d1504865ca47a6a989e937a51a00da55510bd2c1506cbd4b636c7b65c` |
-| `results/v3/E3_sumrule/aba_support_grid.csv` | 2752256 | `82fe3537d1f0b248639b54ededf45d5c949ab709848fcf267ce5c1b11def8c56` |
 | `results/v3/E3_sumrule/audit_scs.csv` | 7613824 | `43da819634e0b77234831826e211b14bfc0ca5aceb033b29c297796b753bd745` |
 | `results/v3/E3_sumrule/audit_scs_warmstart_run.csv` | 7620559 | `ae807603d29e162ee5ae65dc8d8915ad936abb675db973047ed1f19e55fd47d9` |
 | `results/v3/E3_sumrule/two_nodes.csv` | 26504441 | `5f2cd9bf67df7f4e41dce55b3562653effb42b6f67f86a54dc2b115133fb6134` |

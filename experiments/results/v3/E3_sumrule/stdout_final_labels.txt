@@ -1,0 +1,37 @@
+E3 final labels (exact evidence first); raw tables are not modified
+
+table                   points | raw holds/fails/undet.       | final holds/fails/undet.     | overridden
+two_nodes                21628 | 9915 / 11708 / 5             | 9915 / 11713 / 0             | 5
+aba_nodes                 9092 | 4819 / 4272 / 1              | 4819 / 4273 / 0              | 1
+two_probes                3000 | 1247 / 1753 / 0              | 1247 / 1753 / 0              | 0
+aba_probes                3000 | 1937 / 1063 / 0              | 1937 / 1063 / 0              | 0
+two_slices                4403 | 2340 / 2063 / 0              | 2340 / 2063 / 0              | 0
+aba_slices                3755 | 2248 / 1507 / 0              | 2248 / 1507 / 0              | 0
+asym                       725 | 490 / 235 / 0                | 490 / 235 / 0                | 0
+breakpoints                192 | 95 / 93 / 4                  | 94 / 94 / 4                  | 1
+order                       50 | 36 / 14 / 0                  | 36 / 14 / 0                  | 0
+special                      5 | 4 / 1 / 0                    | 4 / 1 / 0                    | 0
+firstround_resolved        926 | 716 / 210 / 0                | 716 / 210 / 0                | 0
+
+overridden points (exact check repeated here on the stored witness):
+  two_nodes            two_nodes_i146_j513.json           raw=undetermined -> fails  steps=['0.50625', '1.653125']  [nominal]  rel. excess 9.043941705755201e-06  from main(S1+S2)
+  two_nodes            two_nodes_i260_j543.json           raw=undetermined -> fails  steps=['0.8625', '1.746875']  [nominal]  rel. excess 7.483738699138828e-06  from main(S1+S2)
+  two_nodes            two_nodes_i268_j545.json           raw=undetermined -> fails  steps=['0.8875', '1.753125']  [nominal]  rel. excess 7.3948182389348095e-06  from main(S1+S2)
+  two_nodes            two_nodes_i517_j248.json           raw=undetermined -> fails  steps=['1.665625', '0.825']  [nominal]  rel. excess 5.887116878638233e-06  from main(S1+S2)
+  two_nodes            two_nodes_i537_j448.json           raw=undetermined -> fails  steps=['1.728125', '1.45']  [nominal]  rel. excess 4.219077487041425e-06  from main(S1+S2)
+  aba_nodes            aba_nodes_i160_j339.json           raw=undetermined -> fails  steps=['1.05', '2.16875', '1.05']  [nominal]  rel. excess 9.743379771367817e-06  from main(S1+S2)
+  breakpoints          breakpoints_row183.json            raw=holds        -> fails  steps=['1.5467895944254306', '2.0', '1.5467895944254306']  [dyadic+nominal]  rel. excess 1.0003547650410327e-06  from main(S2)
+
+two: leaf cells raw {'holds': 8650, 'fails': 10346, 'unresolved': 1292} -> final {'holds': 8650, 'fails': 10351, 'unresolved': 1287}; changed leaf cells: 5
+   area raw   consistent 0.416343 violated 0.581668 unresolved 0.001989 | admissible share of consistent area 0.8766, range [0.8724, 0.8930]
+   area final consistent 0.416343 violated 0.581676 unresolved 0.001982 | admissible share of consistent area 0.8766, range [0.8724, 0.8930]
+   fit curves vs labels: raw {'decided_nodes': 21623, 'guess_holds_but_fails': 253, 'guess_fails_but_holds': 0}; final {'decided_nodes': 21628, 'guess_holds_but_fails': 253, 'guess_fails_but_holds': 0}
+   probes disagreeing with the final class of their leaf cell: 0
+
+aba: leaf cells raw {'holds': 4038, 'fails': 3451, 'unresolved': 803} -> final {'holds': 4038, 'fails': 3452, 'unresolved': 802}; changed leaf cells: 1
+   area raw   consistent 0.646540 violated 0.347152 unresolved 0.006308 | admissible share of consistent area 0.7098, range [0.7029, 0.7583]
+   area final consistent 0.646540 violated 0.347159 unresolved 0.006300 | admissible share of consistent area 0.7098, range [0.7029, 0.7583]
+   fit curves vs labels: raw {'decided_nodes': 9091, 'guess_holds_but_fails': 1202, 'guess_fails_but_holds': 1}; final {'decided_nodes': 9092, 'guess_holds_but_fails': 1202, 'guess_fails_but_holds': 1}
+   probes disagreeing with the final class of their leaf cell: 0
+
+wrote final_labels_{two,aba,points}.csv, final_cells_{two,aba}.csv, final_labels_summary.json

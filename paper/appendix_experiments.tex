@@ -36,7 +36,8 @@ of Section~\ref{sec:main} and Appendix~\ref{app:proofs}, not on the experiments.
 A parameter point is called \emph{numerically consistent} with a closed-form value $c$
 (for instance, with the sum rule~\eqref{eq:sumrule}) if, within the tolerances of
 Section~\ref{app:exp-rules}, no value larger than $c$ was found; \emph{violated} if a
-verified finite counterexample was found; and \emph{undetermined} otherwise.
+finite counterexample was found that passes the exact check; and \emph{undetermined}
+otherwise.  The reported labels are the final labels of Section~\ref{app:exp-rules}.
 ``Numerically consistent'' never means ``proved'' or ``equality verified''.  In the
 result files the three classes are named \texttt{holds}, \texttt{fails} and
 \texttt{undetermined}.
@@ -135,12 +136,14 @@ $\delta_d=(d-c)/c$ and $\delta_p=(p-c)/c$, were fixed before any run.
 \item \emph{V3}: for a few representative points, explicit functions are constructed
   from the data and the method is run on them.
 \end{itemize}
-A point is \emph{numerically consistent} if $\delta_d\le10^{-6}$, the dual residuals
-pass, and $|d-p|/d\le10^{-6}$; \emph{violated} if a witness with objective at least
-$c(1+10^{-5})$ passes the floating-point check V1 (the exact check V2 is run on every
-such witness, and in the reported run all of them pass it); \emph{undetermined}
-otherwise.  Undetermined points are counted and
-plotted separately and are never merged into another class or removed.  A value
+The classification code labels a point \emph{numerically consistent} if
+$\delta_d\le10^{-6}$, the dual residuals pass, and $|d-p|/d\le10^{-6}$; \emph{violated}
+if a witness with objective at least $c(1+10^{-5})$ passes the floating-point check V1
+(the exact check V2 is run on every witness, and in the reported run every witness of
+that size passes it); \emph{undetermined} otherwise.  The labels reported in this paper
+are obtained from these by the precedence rule below.  Undetermined points are counted
+separately and are never merged into the class of numerically consistent points or
+removed; they change class only under that rule.  A value
 $\delta_d<-10^{-6}$ with passing residuals is treated as a code or solver error.
 
 \paragraph{Refuting an upper bound requires a primal witness.}
@@ -148,29 +151,52 @@ Every negative numerical statement (that a closed form is exceeded for some sche
 requires a V2 witness.  A dual value that is too high without a witness is
 \emph{undetermined}.  The thresholds $10^{-6}$ and $10^{-5}$ are reporting thresholds;
 near the boundary of a region $\delta$ tends to zero continuously, so a band of
-undetermined points is unavoidable.
+undetermined points is unavoidable in the output of the code.
 
-\paragraph{Precedence.}
+\paragraph{Precedence and final labels.}
 An exact statement takes precedence over a floating-point label: a proof
 (Proposition~\ref{prop:order}, the silver results) over any label, and an exactly
 verified counterexample over ``numerically consistent'' or ``undetermined'', whichever
-solver stage produced that label.  The classification code implements a weaker rule,
-which is reported as it is: a witness changes the label to ``violated'' only if its
-objective is at least $c(1+10^{-5})$, and a witness of that size at a point whose
-arbitrated stage says ``consistent'' would be reported as a conflict (this did not
-occur).  Exactly verified witnesses with a smaller excess therefore do not appear in the
-labels, and no label was changed afterwards.  In E3 there are seven such points.
-The six nodes labelled undetermined (five for two steps, one for three steps) each carry
-an exactly verified counterexample at the nominal rational stepsizes, with relative
-excess between $4.2\cdot10^{-6}$ and $9.7\cdot10^{-6}$: by the precedence rule the sum
-rule is violated there, and the tables and Figure~\ref{fig:sumrule} keep the label
-``undetermined'' only because they reproduce the output of the code.  One of the $192$
-offset points near the boundary, $(a,b,a)$ with $b=2$ and $a\approx1.5467896$, is
-labelled numerically consistent ($\delta_d=9.4\cdot10^{-7}$) although an exactly verified
-counterexample with relative excess $1.0\cdot10^{-6}$ exists at the dyadic rounding of
-its stepsizes; it should be read as violated.  No such case occurs in E0--E2, and no
-point labelled ``violated'' lacks an exact witness.  The numerical labels at
-$(2,\sqrt2,\sqrt2)$, $(\frac95,\frac65)$ and $(\frac65,\frac95)$ agree with the proofs.
+solver stage produced that label.  The classification code implements a weaker rule: a
+witness changes the label to ``violated'' only if its objective is at least
+$c(1+10^{-5})$, and a witness of that size at a point whose arbitrated stage says
+``consistent'' would be reported as a conflict (this did not occur).  All counts, tables
+and Figure~\ref{fig:sumrule} therefore use \emph{final labels}, defined after the run
+and with knowledge of its labels: a point is violated whenever a witness that passes the
+exact check V2 exists, irrespective of the size of its excess, and keeps the label of
+the code otherwise.  The output of the code is kept unchanged.  The files
+\texttt{final\_labels\_*.csv} in the directory
+\texttt{experiments/results/v3/E3\_sumrule/} of the repository contain both sets of
+labels, in the columns \texttt{label\_raw} (output of the code) and
+\texttt{label\_final}; the full node tables of the code exceed the size limit of the
+repository and are regenerated by \texttt{run\_e3.py}.
+
+The two sets of labels differ at seven of the $46776$ points of E3.  Six are grid nodes
+that the code labels undetermined: the two-step nodes $(0.50625,1.653125)$,
+$(0.8625,1.746875)$, $(0.8875,1.753125)$, $(1.665625,0.825)$, $(1.728125,1.45)$ and the
+three-step node $(1.05,2.16875,1.05)$.  Each carries a counterexample verified exactly at
+the nominal rational stepsizes, with relative excess between $4.2\cdot10^{-6}$ and
+$9.7\cdot10^{-6}$.  The seventh is one of the $192$ offset points near the boundary,
+$(a,2,a)$ with $a=3483060520537465/2^{51}\approx1.5467896$, which the code labels
+numerically consistent ($\delta_d=9.4\cdot10^{-7}$ at stage S1); it is violated at the
+recorded dyadic stepsizes, by a counterexample with relative excess $1.0\cdot10^{-6}$
+verified exactly at these stepsizes.  All seven witnesses come from the main procedure,
+not from the margin SDP; their data are stored in the repository (directory
+\texttt{override\_witnesses/}) and were verified again by a second, separately written
+exact checker.  With the final labels no grid node is undetermined.
+
+Two restrictions apply.  First, only for these seven points were the witness data
+stored and verified again.  For all other points labelled violated ($11708$ and $4272$
+grid nodes, and the violated points of the further point sets) the witness data were not
+stored; their exact check was carried out during the reported run and is recorded in the
+result tables of that run (column \texttt{wit\_v2}, true at every such point), and it was
+not repeated.  Second, the seventh point shows that ``numerically consistent'' within
+the tolerance $10^{-6}$ does not exclude a violation of that size: the witness search is
+started only where a solve exceeds $c$ by more than $10^{-6}$, so smaller violations are
+not looked for, and the final labels use only witnesses that the procedure had computed.
+No such case occurs in E0--E2, and no point labelled ``violated'' lacks an exact
+witness.  The numerical labels at $(2,\sqrt2,\sqrt2)$, $(\frac95,\frac65)$ and
+$(\frac65,\frac95)$ agree with the proofs.
 
 \subsection{Witness recovery}\label{app:exp-witness}
 
@@ -198,7 +224,7 @@ the resulting $G$ to the main procedure.  The margin problem is only used to \em
 a starting point.  The witness is a finite set of data, and V1/V2 check the conditions of
 the original problem, with no margin; its validity does not depend on how it was found.
 A side effect is that points relying on this procedure need a true excess of about
-$2\cdot10^{-5}$, so the undetermined band is slightly wider than $(10^{-6},10^{-5})$.
+$2\cdot10^{-5}$, so the band of undetermined points in the output of the code is slightly wider than $(10^{-6},10^{-5})$.
 The back-up procedure is used only when the main procedure, applied to the primal
 solutions of the solved stages in the order S1, S2, S3, has produced no witness, and the
 method is recorded for every point.
@@ -222,18 +248,24 @@ stage cannot overturn an earlier admissible one.  In E3 the dual point of a stag
 smallest-valued admissible candidate among the dual-form solution, the conic dual
 variables of the primal form, and polished versions of both, so the test is somewhat wider
 than in E0--E2; and in E3 stage S3 is solved only if S1 and S2 are inadmissible and the
-witness search has not produced a violation.
+witness search has not produced a violation.  This paragraph describes the labels of the
+classification code; the final labels are obtained from them by the precedence rule of
+Section~\ref{app:exp-rules}.
 
 \paragraph{When this rule was fixed.}
 The thresholds, evidence levels, grids, comparison domains and seeds were fixed before the
 first run.  The arbitration rule, the tolerance $10^{-7}$ of one check (E0.2 below), the
-use of the margin SDP as back-up procedure and the second confirmation for $k=4,5$ were
-fixed only after a first run had shown that the solvers disagree at the level of the
-residual threshold; all experiments were then run again, so the reported run is
-confirmatory with respect to these rules, not blind.  The results of the first run are
+use of the margin SDP as back-up procedure and the additional checks for $k=4,5$ were
+fixed only after a first run had been inspected and had shown that the solvers disagree
+at the level of the residual threshold; all experiments were then run again.  The
+reported run is this \emph{rerun under the revised rules}.  It is not blind: the rules
+were chosen with knowledge of the values of the first run, so the rerun checks that the
+revised procedure is reproducible and is not an independent validation of the numerical
+results.  The rule for the final labels (Section~\ref{app:exp-rules}) was adopted later
+still, after the rerun.  The results of the first run are
 kept, and Table~\ref{tab:exp-compare} lists every difference.
 
-\paragraph{Second confirmation for $k=4,5$.}
+\paragraph{Additional checks for $k=4,5$.}
 For the silver schedule with $k=4,5$, where only SCS is admissible, two further checks
 are made: (A) the exact lower-bound instance (verified in $\Q(\sqrt2)$, objective exactly
 $c$) combined with a CLARABEL dual point with passing residuals; (B) a diagonal rescaling
@@ -310,7 +342,7 @@ remains numerical evidence only.
 \begin{tabular}{@{}c>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.10\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}@{}}
 \toprule
 $k$ & S1 (CLARABEL default) & S2 (CLARABEL tight) & S3 (SCS) & arbitrated stage &
-second confirmation (A) / (B) & status of the value\\
+additional checks (A) / (B) & status of the value\\
 \midrule
 1 & inadmissible, $\lambda_{\min}(S)=-1.41\cdot10^{-8}$ &
     admissible, $\delta_d=-3.4\cdot10^{-10}$ & admissible & S2, consistent & met / met &
@@ -328,10 +360,10 @@ second confirmation (A) / (B) & status of the value\\
 \bottomrule
 \end{tabular}
 \caption{Silver schedules: admissibility of each solver stage, the arbitrated stage, the
-second confirmation, and the status of the value $1/(4\rho^k-4)$ ($k=1$:
+additional checks, and the status of the value $1/(4\rho^k-4)$ ($k=1$:
 Theorem~\ref{thm:onestep}, known from~\cite{condat2026exact}; $k=2$:
 \ThmSilverName~\ref{thm:silver}; $k=3$: \SilverSevenRef).  ``Consistent'' means
-numerically consistent with that value.  For $k=4,5$, confirmation~(B) has relative gaps
+numerically consistent with that value.  For $k=4,5$, check~(B) has relative gaps
 $8.1\cdot10^{-8}$ and $7.5\cdot10^{-8}$ and $\delta_p=-1.1\cdot10^{-7}$ and
 $-1.4\cdot10^{-7}$.}
 \label{tab:exp-silver}
@@ -342,7 +374,8 @@ Two families are mapped on domains fixed in advance: two steps $(\alpha_0,\alpha
 $[0.05,3.0]\times[0.05,2.2]$, and three steps $(a,b,a)$ on $[0.05,2.0]\times[0.05,2.6]$,
 on an adaptively refined grid ($21628$ and $9092$ nodes; finest cells of side
 $3.125\cdot10^{-3}$ and $6.25\cdot10^{-3}$), comparing the SDP value with the sum-rule
-value $1/(4\sum_t\alpha_t)$.  Table~\ref{tab:exp-e3} gives the counts.  All violated
+value $1/(4\sum_t\alpha_t)$.  Table~\ref{tab:exp-e3} gives the counts by final label
+(Section~\ref{app:exp-rules}).  All violated
 nodes carry V2 witnesses.  No node satisfies the admissibility condition
 of~\cite{condat2026exact} without being numerically consistent with the sum rule, and no
 numerically consistent node violates the necessary condition obtained from quadratics.
@@ -352,7 +385,7 @@ $125$ of $125$ numerically consistent, none admissible; $600$ asymmetric random 
 (seeds $1000,1001,1002$), $365$ numerically consistent and $235$ violated; the silver
 point itself is numerically consistent with $\delta_d=1.0\cdot10^{-9}$ (and the sum rule
 is proved there).  The share of the numerically consistent area covered by the admissible
-region is $87.7\%$ (range $[87.2\%,89.3\%]$ from the unresolved cells) for two steps and
+region is $87.7\%$ (range $[87.2\%,89.3\%]$ from the unresolved cells, those whose corner nodes carry different labels) for two steps and
 $71.0\%$ ($[70.3\%,75.8\%]$) for three steps; on the sub-domains obtained by shrinking
 each side by $20\%$ the shares are $84.1\%$ and $65.4\%$.  These shares depend on the
 comparison domain and are not intrinsic quantities.  E3 is exploratory evidence: it does
@@ -371,22 +404,30 @@ consistent nodes outside the admissible region are covered by that dual point.
  & Two steps & Three steps $(a,b,a)$\\
 \midrule
 nodes & $21628$ & $9092$\\
-numerically consistent with the sum rule / violated / undetermined & $9915$ / $11708$ / $5$ &
+final labels: numerically consistent with the sum rule / violated / undetermined &
+  $9915$ / $11713$ / $0$ & $4819$ / $4273$ / $0$\\
+labels of the classification code, same order & $9915$ / $11708$ / $5$ &
   $4819$ / $4272$ / $1$\\
-label changes against the first run, node by node & $0$ & $0$\\
+labels of the code: changes against the first run, node by node & $0$ & $0$\\
 arbitrated stage S1 / S2 / none (violated by witness) & $21404$ / $213$ / $11$ &
   $9079$ / $8$ / $5$\\
-witness from main procedure on S1 / on S2 / margin SDP & $5867$ / $109$ / $5732$ &
-  $1308$ / $85$ / $2879$\\
+recorded witness of the violated nodes: main procedure on S1 / on S2 / margin SDP &
+  $5867$ / $114$ / $5732$ & $1308$ / $86$ / $2879$\\
 numerically consistent nodes outside the admissible region & $3746$ & $3799$\\
 area consistent / violated / unresolved & $0.4163$ / $0.5817$ / $0.0020$ &
   $0.6465$ / $0.3472$ / $0.0063$\\
 \bottomrule
 \end{tabular}
-\caption{E3: counts of nodes by numerical label.  Areas are fractions of the comparison
-domain.  The six undetermined nodes carry exactly verified counterexamples with excess
-below the reporting threshold; see the paragraph on precedence in
-Section~\ref{app:exp-rules}.}
+\caption{E3: counts of nodes by final label (exact evidence first;
+Section~\ref{app:exp-rules}).  The six nodes that the classification code labels
+undetermined carry exactly verified counterexamples with excess below its threshold
+$10^{-5}$ and are counted as violated.  The row on label changes compares the labels of
+the code in the two runs.  The row on witnesses counts, for each node violated under the
+final labels, the witness recorded in the result files; at the six relabelled nodes this
+is the witness obtained from the S2 solution (the S1 solution yields an exactly verified
+witness there as well, with a slightly smaller excess).  Areas are fractions of the
+comparison domain; ``unresolved'' is the area of the cells whose corner nodes carry
+different labels.}
 \label{tab:exp-e3}
 \end{table}
 
@@ -396,7 +437,7 @@ Section~\ref{app:exp-rules}.}
 \renewcommand{\arraystretch}{1.3}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.40\linewidth}>{\raggedright\arraybackslash}p{0.35\linewidth}@{}}
 \toprule
-Item & First run & Reported run (arbitration rule)\\
+Item & First run & Reported run (rerun under the revised rules)\\
 \midrule
 E0.2, quadratic item & fails the original absolute tolerance $10^{-8}$; passes a
   relative tolerance $10^{-6}$ & passes at $10^{-7}$; still fails at $10^{-8}$\\
@@ -409,10 +450,11 @@ E1(a), $97$ stepsizes & consistent: $58$ (default CLARABEL), $90$ (tight CLARABE
 E1(b) & passes; no witness for the optimal data at $55$ of $68$ stepsizes & unchanged\\
 E2, $k=1$ & undetermined under the default solve, consistent under the others &
   consistent (stage S2)\\
-E2, $k=4,5$ & only SCS meets all conditions & consistent (stage S3); second confirmation
+E2, $k=4,5$ & only SCS meets all conditions & consistent (stage S3); additional checks
   (A) and (B) met\\
 E3 labels & union of the evidence of two settings, with margin-SDP witnesses &
-  arbitration rule; identical labels at every node\\
+  arbitration rule; identical labels of the code at every node.  The final labels
+  differ from the labels of the code at six nodes (Section~\ref{app:exp-rules})\\
 \bottomrule
 \end{tabular}
 \caption{Differences between the first run and the reported run.  The numerical values
@@ -426,9 +468,12 @@ consistent with the closed form.}
 
 The following items are reported as they stand.
 \begin{enumerate}
-\item \emph{The reported labels are confirmatory.}  The $97$ of $97$ in E1(a), the labels
+\item \emph{The reported run is a rerun under revised rules, not an independent
+  validation.}  The $97$ of $97$ in E1(a), the labels
   of E2 and the pass of the quadratic item of E0.2 were obtained under rules fixed after
-  the values of a first run were known (Section~\ref{app:exp-arbitration}).
+  the values of a first run were known (Section~\ref{app:exp-arbitration}).  That the
+  rerun reproduces the intended labels shows that the revised procedure is reproducible;
+  it does not test the rules on data that played no part in choosing them.
 \item \emph{E0.2, quadratic item: fails at the original tolerance.}  For the schedule
   $(1.8)$ the primal value of the full problem is below the value attained by the
   quadratic instance by $1.648\cdot10^{-8}$ ($p=0.3199999835$ against $0.32$).  Against
@@ -454,7 +499,7 @@ The following items are reported as they stand.
   violation $3.9\cdot10^{-7}$, $\lambda_{\min}(G)=-9.3\cdot10^{-8}$ in the first run), no
   witness could be recovered, and the margin SDP returns $t=-5.1\cdot10^{-9}\le0$, which
   means that this route found no witness, not that none exists.  The judgement that this
-  is solver inaccuracy has not been verified independently.  The second confirmation~(B)
+  is solver inaccuracy has not been verified independently.  The additional check~(B)
   is met after a rescaling that uses the gradient norm of the explicit extremal instance.
   For $k=3,4,5$ the main procedure yields no feasible witness at all, so on the primal
   side ``no counterexample'' means only that none was recovered.
@@ -465,8 +510,8 @@ The following items are reported as they stand.
   of threads of the linear algebra was not fixed; this is a conjecture).  The differences
   are of relative order $10^{-8}$ and do not affect any label; the solves for $k=5$
   should be regarded as reproducible to relative $10^{-7}$ only.
-\item \emph{Share of witnesses from the back-up procedure.}  In E3, $5732$ of the $11708$
-  witnesses for two steps ($49\%$) and $2879$ of $4272$ for three steps ($67\%$) come
+\item \emph{Share of witnesses from the back-up procedure.}  In E3, $5732$ of the $11713$
+  witnesses for two steps ($49\%$) and $2879$ of $4273$ for three steps ($67\%$) come
   from the margin SDP.  Without it these nodes would be undetermined.  Each of these
   witnesses passed the exact check.  In E0.6, four of the five schedules that were
   undetermined in the first run obtained their witness in this way.
@@ -482,15 +527,25 @@ The following items are reported as they stand.
   but that SCS point is infeasible (violation $1.1\cdot10^{-2}$) and is not a witness; the
   CLARABEL evidence at the node is $\delta_d=-1.4\cdot10^{-8}$.  No feasible SCS point
   contradicts a label, and the cross-check does not take part in the classification.
-\item \emph{Undetermined points and band in E3.}  Six nodes are undetermined, with
-  $4.2\cdot10^{-6}<\delta_d<9.8\cdot10^{-6}$.  The unresolved band has area $0.0020$ and
-  $0.0063$; after bisection its width has median $6.1\cdot10^{-6}$ and $1.1\cdot10^{-5}$
-  and reaches $2.0\cdot10^{-4}$ and $2.7\cdot10^{-4}$ on the upper arc of the region.  Of
-  the $192$ offset points near the boundary, four are undetermined.  The six undetermined
-  nodes carry exactly verified counterexamples with excess below the reporting
-  threshold, and one offset point labelled numerically consistent carries one at the
-  dyadic rounding of its stepsizes (paragraph on precedence,
-  Section~\ref{app:exp-rules}).
+\item \emph{Threshold of the classifier, final labels and unresolved band in E3.}  The
+  classification code labels a point violated only if a witness exceeds $c$ by a relative
+  $10^{-5}$.  Its output contains six undetermined nodes (five for two steps, one for
+  three steps; $4.2\cdot10^{-6}<\delta_d<9.8\cdot10^{-6}$), each of which carries a
+  counterexample verified exactly at the nominal stepsizes, and, among the $192$ offset
+  points near the boundary, one point labelled numerically consistent that is violated at
+  the recorded dyadic stepsizes (relative excess $1.0\cdot10^{-6}$).  The paper reports
+  final labels in which these seven points are violated (paragraph on precedence,
+  Section~\ref{app:exp-rules}); this rule was adopted after the run and after the labels
+  were known.  Both sets of labels are in the files \texttt{final\_labels\_*.csv} of
+  \texttt{experiments/results/v3/E3\_sumrule/} (columns \texttt{label\_raw} and
+  \texttt{label\_final}), and the seven witnesses in \texttt{override\_witnesses/}; the
+  witness data of the other violated points were not stored.  Of the $192$ offset
+  points, $94$ are numerically consistent, $94$ violated and four undetermined (no
+  witness); under the labels of the code the numbers are $95$, $93$ and four.  No grid
+  node is undetermined, but the band of cells whose corner nodes carry different labels
+  remains: it has area $0.0020$ and $0.0063$.  Bisection, carried out on the labels of
+  the code, reduces its width to a median of $6.1\cdot10^{-6}$ and $1.1\cdot10^{-5}$,
+  with maxima of $2.0\cdot10^{-4}$ and $2.7\cdot10^{-4}$ on the upper arc of the region.
 \item \emph{The order of the steps matters.}  $(\sqrt2,2,\sqrt2)$ and $(\sqrt2,\sqrt2,2)$
   are numerically consistent with the sum rule, whereas $(2,\sqrt2,\sqrt2)$ is violated
   with a V2 witness ($\delta=0.45$); $(1.2,1.8)$ is numerically consistent and
@@ -515,7 +570,7 @@ The following items are reported as they stand.
   solves, $143$ were discarded for residuals or solver failure.
 \item \emph{Not done.}  A candidate sufficient condition fixed in advance and tested on
   new points; a classification of the shape of the witnesses; an independent model for
-  $n=3$ (the code of E3 is separate from the code validated in E0, whose independent
+  $n=3$ (the code of E3 is separate from the code checked in E0, whose independent
   check covers $n=1,2$ only); experiments with one step and $\alpha\ge2$; an application
   example; an exploration of constant stepsizes over $N$ steps.
 \end{enumerate}
@@ -546,7 +601,7 @@ for which a mean and standard deviation would be meaningless.
 
 \paragraph{Running time.}
 E0: $10.0$\,s.  E1(a): $3.3$\,s.  E1(b): $97.6$\,s, of which SLSQP $49.9$\,s on six
-processes.  E2: $63.4$\,s, of which $k=5$ takes $60.2$\,s; second confirmation $62.3$\,s.
+processes.  E2: $63.4$\,s, of which $k=5$ takes $60.2$\,s; additional checks $62.3$\,s.
 E3: main run $66.5$\,s on eight processes, bisection and offsets $14.8$\,s, SCS
 cross-check $32.2$\,s.  The remaining steps of E3 (representative witnesses, summaries,
 plots) take less than a minute each and were not timed individually.  The total is about
@@ -573,6 +628,8 @@ python experiments/src/E3_sumrule/boundary.py
 python experiments/src/E3_sumrule/audit_scs.py --cap 1000000
 python experiments/src/E3_sumrule/witness_study.py
 python experiments/src/E3_sumrule/analyze.py
+python experiments/src/E3_sumrule/override_witnesses.py
+python experiments/src/E3_sumrule/final_labels.py
 python experiments/src/E3_sumrule/plot.py
 python experiments/src/E3_sumrule/explore_fit.py
 \end{verbatim}
