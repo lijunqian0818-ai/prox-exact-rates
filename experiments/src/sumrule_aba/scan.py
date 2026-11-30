@@ -1,11 +1,15 @@
 """Numerical scan of the three-step family (a, b, a) for proximal gradient descent (L = 1, R = 1).
 
-For each grid point the performance-estimation SDP (dual form, theory/checks/thmB_search.py)
+This is an early exploratory scan, made before experiment E3.  Its figure is not used in the paper;
+E3 re-evaluates its grid (stage `firstround` of E3_sumrule/run_e3.py reads grid.csv).
+It uses the dual-SDP helper module `verify/thmB_search.py`; its output grid.csv is included.
+
+For each grid point the performance-estimation SDP (dual form)
 is solved and compared with the "sum rule" value 1/(4(2a+b)).  A second solve restricts the
-multipliers to the 15-element support of the Theorem B certificate, to see where a certificate
+multipliers to the 15-element support of the three-step silver certificate, to see where a certificate
 of the same shape can exist.  NUMERICAL EVIDENCE ONLY -- nothing here is a proof.
 
-Usage (from the project root):
+Usage (from the repository root):
     python experiments/src/sumrule_aba/scan.py            # full grid (a few minutes, CPU)
     python experiments/src/sumrule_aba/scan.py --smoke    # 3 x 3 grid
 """

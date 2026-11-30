@@ -1,7 +1,7 @@
 import ProxExactRates.OneStepLower
 
 /-!
-# Theorem A: the exact worst case of one proximal gradient step (`L = 1`)
+# The one-step theorem: the exact worst case of one proximal gradient step (`L = 1`)
 
 `W α` is the three-piece function
 
@@ -9,14 +9,14 @@ import ProxExactRates.OneStepLower
 * `1 / (8α(2-α))`       for `3/2 ≤ α ≤ 1 + 1/√2`,
 * `(α-1)² / 2`          for `1 + 1/√2 ≤ α`.
 
-Main results:
+Main results ((i) and (ii) are the two parts of the theorem as stated in the paper):
 
-* `one_step_le_W`            : (a) upper bound `F x₁ - F x_* ≤ W α * ‖x₀ - x_*‖²` (any domain `D`).
-* `W_attained`, `W_attained_real`, `W_attained_euclid` : (b) equality is attained.
-* `one_step_exact`           : (a)+(b) as `IsGreatest` over all finite-valued instances with
+* `one_step_le_W`            : (i) upper bound `F x₁ - F x_* ≤ W α * ‖x₀ - x_*‖²` (any domain `D`).
+* `W_attained`, `W_attained_real`, `W_attained_euclid` : (ii) equality is attained.
+* `one_step_exact`           : (i)+(ii) as `IsGreatest` over all finite-valued instances with
                                `‖x₀ - x_*‖ = R`, in any space containing an orthonormal pair.
-* `W_continuousOn`, `W_continuousAt_three_halves`, `W_branches_agree` : (c).
-* `W_three_halves`, `W_min`, `W_lt_of_ne` : (d) `α = 3/2` is the unique minimiser of `W`.
+* `W_continuousOn`, `W_continuousAt_three_halves`, `W_branches_agree` : continuity of `W`.
+* `W_three_halves`, `W_min`, `W_lt_of_ne` : best stepsize, `α = 3/2` is the unique minimiser of `W`.
 * `one_step_le_W_general_L`  : upper bound for general `L > 0`: `L * W (α L) * ‖x₀ - x_*‖²`.
 -/
 
@@ -25,7 +25,7 @@ open scoped RealInnerProductSpace
 
 namespace ProxExactRates
 
-/-- The exact one-step worst-case constant of Theorem A (for `L = 1`). -/
+/-- The exact one-step worst-case constant of the one-step theorem (for `L = 1`). -/
 noncomputable def W (α : ℝ) : ℝ :=
   if α ≤ 3 / 2 then 1 / (4 * α)
   else if α ≤ 1 + 1 / Real.sqrt 2 then 1 / (8 * α * (2 - α))
@@ -95,7 +95,7 @@ theorem W_pos {α : ℝ} (hα : 0 < α) : 0 < W α := by
       have : 0 < α - 1 := by linarith
       positivity
 
-/-- (d) `α = 3/2` strictly minimises `W` on `(0, ∞)`. -/
+/-- Best stepsize: `α = 3/2` strictly minimises `W` on `(0, ∞)`. -/
 theorem W_lt_of_ne {α : ℝ} (hα : 0 < α) (hne : α ≠ 3 / 2) : W (3 / 2) < W α := by
   rw [W_three_halves]
   rcases lt_or_gt_of_ne hne with h | h
@@ -113,17 +113,17 @@ theorem W_lt_of_ne {α : ℝ} (hα : 0 < α) (hne : α ≠ 3 / 2) : W (3 / 2) < 
         pow_le_pow_left₀ h2.le (by linarith) 2
       linarith
 
-/-- (d) `W (3/2) ≤ W α` for every `α > 0` (in particular on `(0,2)`). -/
+/-- Best stepsize: `W (3/2) ≤ W α` for every `α > 0` (in particular on `(0,2)`). -/
 theorem W_min {α : ℝ} (hα : 0 < α) : W (3 / 2) ≤ W α := by
   rcases eq_or_ne α (3 / 2) with h | h
   · rw [h]
   · exact (W_lt_of_ne hα h).le
 
-/-- (d), as stated in Corollary A.1. -/
+/-- Best stepsize, restricted to `(0, 2)`, together with the value `W (3/2) = 1/6`. -/
 theorem W_min_on_Ioo : ∀ α ∈ Ioo (0 : ℝ) 2, W (3 / 2) ≤ W α ∧ W (3 / 2) = 1 / 6 :=
   fun _ hα => ⟨W_min hα.1, W_three_halves⟩
 
-/-- (c) `W` is continuous on `(0, 2)`. -/
+/-- `W` is continuous on `(0, 2)`. -/
 theorem W_continuousOn : ContinuousOn W (Ioo 0 2) := by
   rw [continuousOn_iff_continuous_domRestrict]
   have hW : (Ioo (0 : ℝ) 2).domRestrict W = fun x : Ioo (0 : ℝ) 2 =>
@@ -153,11 +153,11 @@ theorem W_continuousOn : ContinuousOn W (Ioo 0 2) := by
     rw [ite_eq_left (hx ▸ three_halves_lt_break.le), hx]
     norm_num
 
-/-- (c) `W` is continuous at `3/2`. -/
+/-- `W` is continuous at `3/2`. -/
 theorem W_continuousAt_three_halves : ContinuousAt W (3 / 2) :=
   W_continuousOn.continuousAt (Ioo_mem_nhds (by norm_num) (by norm_num))
 
-/-- (c) `W` is continuous at `1 + 1/√2`. -/
+/-- `W` is continuous at `1 + 1/√2`. -/
 theorem W_continuousAt_break : ContinuousAt W (1 + 1 / Real.sqrt 2) :=
   W_continuousOn.continuousAt
     (Ioo_mem_nhds (by linarith [three_halves_lt_break]) break_lt_two)
@@ -167,7 +167,7 @@ section Upper
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {f h : E → ℝ} {f' : E → E} {D : Set E} {α : ℝ} {x p xs : E}
 
-/-- **Theorem A (a), upper bound** (`L = 1`).  `f` convex with 1-Lipschitz gradient `f'`,
+/-- **One-step theorem (i), upper bound** (`L = 1`).  `f` convex with 1-Lipschitz gradient `f'`,
 `h` convex on the convex domain `D`, `xs` a minimiser of `f + h` over `D`,
 `p = prox_{αh}(x - α ∇f(x))`.  Then `F(p) - F(xs) ≤ W α * ‖x - xs‖²`.
 
@@ -242,9 +242,9 @@ theorem one_step_le_W_general_L {L : ℝ} (hLpos : 0 < L) (hα : 0 < α)
 
 end Upper
 
-/-! ### (b) Attainment -/
+/-! ### (ii) Attainment -/
 
-/-- **Theorem A (b) on the real line**: for `α ≤ 3/2` or `α ≥ 1 + 1/√2` the value
+/-- **One-step theorem (ii) on the real line**: for `α ≤ 3/2` or `α ≥ 1 + 1/√2` the value
 `W α * R²` is attained by a one-dimensional instance. -/
 theorem W_attained_real {α R : ℝ} (hα : 0 < α) (hR : 0 < R)
     (hreg : α ≤ 3 / 2 ∨ 1 + 1 / Real.sqrt 2 ≤ α) :
@@ -256,7 +256,7 @@ theorem W_attained_real {α R : ℝ} (hα : 0 < α) (hR : 0 < R)
   · obtain ⟨I, hn, hg⟩ := lower_long_real hα hR
     exact ⟨_, _, _, _, _, _, I, hn, by rw [W_long h1]; exact hg⟩
 
-/-- **Theorem A (b)**: in any real inner product space containing an orthonormal pair
+/-- **One-step theorem (ii)**: in any real inner product space containing an orthonormal pair
 `e1, e2`, for every `α > 0` and `R > 0` the value `W α * R²` is attained by an instance with
 finite-valued continuous `h` and `‖x₀ - x_*‖ = R`. -/
 theorem W_attained {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -273,7 +273,7 @@ theorem W_attained {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     · obtain ⟨I, hn, hg⟩ := lower_long he1 hα hR
       exact ⟨_, _, _, _, _, _, I, hn, by rw [W_long h2]; exact hg⟩
 
-/-- **Theorem A (b) on `ℝ²`** (`EuclideanSpace ℝ (Fin 2)`). -/
+/-- **One-step theorem (ii) on `ℝ²`** (`EuclideanSpace ℝ (Fin 2)`). -/
 theorem W_attained_euclid {α R : ℝ} (hα : 0 < α) (hR : 0 < R) :
     ∃ (f h : EuclideanSpace ℝ (Fin 2) → ℝ)
       (f' : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
@@ -290,7 +290,7 @@ def gapSet (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] (α R : 
   {v | ∃ (f h : E → ℝ) (f' : E → E) (x0 x1 xs : E), OneStepInstance α f h f' x0 x1 xs ∧
     ‖x0 - xs‖ = R ∧ f x1 + h x1 - (f xs + h xs) = v}
 
-/-- **Theorem A, exact value.**  In any real inner product space containing an orthonormal
+/-- **One-step theorem, exact value.**  In any real inner product space containing an orthonormal
 pair, for every `α > 0` and `R > 0`, the worst-case gap after one proximal gradient step is
 exactly `W α * R²`, and it is attained. -/
 theorem one_step_exact {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -302,13 +302,13 @@ theorem one_step_exact {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
   have := I.gap_le hα
   rwa [hn] at this
 
-/-- Theorem A, exact value on `ℝ²`. -/
+/-- One-step theorem, exact value on `ℝ²`. -/
 theorem one_step_exact_euclid {α R : ℝ} (hα : 0 < α) (hR : 0 < R) :
     IsGreatest (gapSet (EuclideanSpace ℝ (Fin 2)) α R) (W α * R ^ 2) :=
   one_step_exact (e1 := EuclideanSpace.single 0 1) (e2 := EuclideanSpace.single 1 1)
     (by simp) (by simp) (by simp [EuclideanSpace.inner_single_left]) hα hR
 
-/-- Theorem A, exact value on the real line, outside the open middle regime. -/
+/-- One-step theorem, exact value on the real line, outside the open middle regime. -/
 theorem one_step_exact_real {α R : ℝ} (hα : 0 < α) (hR : 0 < R)
     (hreg : α ≤ 3 / 2 ∨ 1 + 1 / Real.sqrt 2 ≤ α) :
     IsGreatest (gapSet ℝ α R) (W α * R ^ 2) := by

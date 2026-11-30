@@ -1,9 +1,9 @@
 import ProxExactRates.CertPilot
 
 /-!
-# One proximal gradient step, long stepsizes (regimes 2 and 3 of Theorem A, upper bounds)
+# One-step theorem, upper bounds for long stepsizes (regimes 2 and 3)
 
-Certificates taken from `theory/checks/thmA_certificate.json` (regimes 2 and 3), cleared of
+Certificates taken from `certificates/thmA_certificate.json` (regimes 2 and 3), cleared of
 denominators.  Unlike regime 1, these use the optimality of `x_*`
 (`-∇f(x_*) ∈ ∂h(x_*)`) and the inequality `h_slack(1,*)`.
 
@@ -167,7 +167,7 @@ theorem one_step_rate_long (hα : 3 / 2 ≤ α) (hα' : 0 ≤ 2 * α ^ 2 - 4 * �
     six_ineqs (by linarith) hconv hf hL hxs hsub hp
   exact cert_regime3 hα hα' hstep H01 Hs1 H0s Hs0 M1s Ms1
 
-/-- **Theorem A, upper bounds, with genuine prox and genuine minimiser** (`L = 1`).
+/-- **One-step theorem, upper bounds, with genuine prox and genuine minimiser** (`L = 1`).
 `xs` minimises `f + h` over the convex domain `D`, `p = prox_{αh}(x - α ∇f(x))`. -/
 theorem one_step_upper_bounds (hα : 0 < α)
     (hconv : ConvexOn ℝ univ f) (hf : ∀ x, HasGradAt f (f' x) x) (hL : GradLipschitz f' 1)

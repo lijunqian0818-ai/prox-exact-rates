@@ -1,6 +1,6 @@
 """Table 1 from experiments/results/E2_silver/silver.csv -> table1.csv, table1.tex.
 
-    experiments/.venv/Scripts/python experiments/src/E2_silver/make_table.py
+    python experiments/src/E2_silver/make_table.py
 
 Rule for the printed SDP values (fixed before the full run): among the three solves (default CLARABEL, tight
 CLARABEL, SCS) take the one with the smallest uncertainty
@@ -13,7 +13,7 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.abspath(os.path.join(HERE, "..", "..", "results", os.environ.get("PEP_RESULTS_VERSION", ""), "E2_silver"))
-# PLAN v3 14.6: no theorem name in tables / figures; the paper text decides it ("Sec. 4" is a placeholder number)
+# no theorem number in tables / figures: the status column only points to the section of the paper with the main results
 STATUS = {1: "known (Condat--Richt\\'arik)", 2: "proved in Sec.~4"}
 STATUS_TXT = {1: "known (Condat-Richtarik)", 2: "proved in Sec. 4"}
 
@@ -37,8 +37,8 @@ def unc(r, pre, gd=False):
 
 
 def best(r, gd=False):
-    """PLAN v3 14.1: printed values come from the ARBITRATED stage (first admissible of S1 -> S2 -> S3).
-    If no stage is admissible, fall back to the first-round rule (smallest uncertainty) and flag it."""
+    """Printed values come from the ARBITRATED stage (first admissible of S1 -> S2 -> S3).
+    If no stage is admissible, fall back to the rule of the first run (smallest uncertainty) and flag it."""
     stage = r.get("gd_v3_stage" if gd else "v3_stage", "")
     if stage:
         pre = {"default": "def"}.get(stage, stage)
@@ -103,7 +103,7 @@ def main():
         maxres = max(abs(fnum(r[pre + "_lam_min_S"])), fnum(r[pre + "_eq_res"]), fnum(r[pre + "_max_viol"]), abs(fnum(r[pre + "_lam_min_G"])))
         used.append(f"k={k}: {name[pre]}{'' if arb_ok else ' [no admissible stage; fallback]'} (prox-GD), "
                     f"{name[preg]}{'' if arb_ok_g else ' [no admissible stage; fallback]'} (GD)")
-        # PLAN v3 14.4: conclusion level of the second confirmation (only stated for k >= 3, wording fixed in the plan)
+        # conclusion level of the second confirmation (only stated for k >= 3; wording fixed before the run)
         mark = ""
         if k >= 3 and conf.get(k):
             lv = conf[k].get("level", "")
@@ -159,7 +159,7 @@ $\frac{1}{4\rho^k-2}$ & \shortstack{status of the\\exact value} \\
     latex = latex.replace("experiments/results/E2_silver/silver.csv",
                           "experiments/results/" + (os.environ.get("PEP_RESULTS_VERSION", "") + "/" if os.environ.get("PEP_RESULTS_VERSION") else "")
                           + "E2_silver/silver.csv")
-    latex = latex.replace("% requires", "% printed SDP values: arbitrated stage (PLAN v3 Sec. 14.1: first admissible of CLARABEL default -> "
+    latex = latex.replace("% requires", "% printed SDP values: arbitrated stage (first admissible of CLARABEL default -> "
                           "CLARABEL tight -> SCS) -- " + "; ".join(used) + chr(10) + "% requires")
     with open(os.path.join(RES, "table1.tex"), "w", encoding="utf-8") as fh:
         fh.write(latex)

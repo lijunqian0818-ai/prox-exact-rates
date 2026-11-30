@@ -1,7 +1,7 @@
 """Diagnostic for E0.6 points labelled undetermined:dual_high_no_witness: why does the witness LP fail?
 For the recovered vectors, report the smallest 'pair sums' Qf_ij+Qf_ji and Qh_ij+Qh_ji (these do not depend on
 the function values; a negative or zero value makes the LP with a positive margin infeasible).
-Run: experiments/.venv/Scripts/python experiments/src/E0_core/diag_no_witness.py"""
+Run: python experiments/src/E0_core/diag_no_witness.py"""
 import os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)

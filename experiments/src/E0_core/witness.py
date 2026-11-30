@@ -1,4 +1,4 @@
-"""Witness recovery and verification (PLAN.md 2.3): Gram solution -> finite data -> LP repair of
+"""Witness recovery and verification: Gram solution -> finite data -> LP repair of
 function values -> float check (V1) -> exact check over Q or Q(sqrt 2) (V2).  L = 1, R = 1 only.
 """
 from fractions import Fraction

@@ -50,8 +50,30 @@ Provenance scripts (not run by `run_all.py`): `verify/thmB_make_certificate.py`,
 silver certificate files - multipliers hard-coded in the script, squares by an exact
 `LDL^T` factorisation - and **overwrite** the JSON files in `certificates/`; they were not
 re-run for this release, so it has not been checked here that they reproduce the stored files
-byte for byte. The numerical search that found the multipliers is not part of this repository. `verify/thmA_numeric_check.py` and `verify/pep_prox_silver.py` are an
-optional floating-point cross-check (they need `cvxpy`).
+byte for byte. The numerical search that found the multipliers is not part of this repository.
+`verify/thmA_numeric_check.py` and `verify/pep_prox_silver.py` are an optional floating-point
+cross-check (they need `cvxpy`).
+
+### Naming
+
+File names and a few identifiers use working labels that predate the numbering of the paper.
+They correspond to the results of the paper as follows (numbers as in the version of the paper
+in `paper/`; the descriptive names are the stable reference):
+
+| Label in file names / identifiers | Result in the paper |
+|---|---|
+| `thmA` (`thmA_certificate.json`, `thmA_verify.py`, `thmA_common.py`, `thmA_numeric_check.py`; LaTeX fragments `thmA_M1..3.tex`) | Theorem 1, "exact worst case of one proximal-gradient step" (the one-step theorem), and Corollary 2 on the best single stepsize |
+| `thmA_dim1.py` | Proposition 3, "dimension one" |
+| `regime1`, `regime2`, `regime3` (keys of `thmA_certificate.json`; Lean names `cert_regime1..3`; "regime 1/2/3" in comments) | the three pieces of the one-step constant `W`: `alpha L <= 3/2`; `3/2 <= alpha L <= 1 + 1/sqrt 2`; `alpha L >= 1 + 1/sqrt 2` |
+| `proj` (`proj_verify.py`, Lean file `Projected.lean`) | Corollary 4, "projected gradient descent" |
+| `thmB` (`thmB_certificate.json`, `thmB_verify.py`, `thmB_rank2_check.py`, `thmB_to_lean.py`, `thmB_make_certificate.py`), `silver3` (Lean names, `silver3_M.tex`) | Proposition 5, "three-step silver schedule" |
+| `silver7` (`silver7_certificate*.json`, `silver7_*.py`, Lean names, `silver7_*.tex`) | Proposition 6, "seven-step silver schedule" |
+| `order_counterexample.py`, `twostep` (`twostep_certificate.json`, `twostep_*.tex`) | Proposition 7, "order sensitivity" (the two-step certificate is its part (c)) |
+| `CertPilot.lean` | the first piece (`alpha <= 3/2`) of the one-step upper bound; the file was the first one written, hence the name |
+
+The JSON field `"theorem"` of `thmA_certificate.json` and `thmB_certificate.json` holds the
+working labels `A` and `B` (the files are kept byte for byte; see `CHECKSUMS.txt`). Names used
+only in the experiment files are explained in Section 3.3.
 
 ## 2. Pinned versions
 
@@ -107,26 +129,28 @@ python verify/run_all.py            # add --verbose to see the output of every s
 Expected output (timings will differ):
 
 ```
-[PASS]  1/16  one step: three certificates, instances, breakpoints (alpha symbolic)  (43 checks reported PASS; 1.3s)
-[PASS]  2/16  one step on the real line (identities of the proof; numerical search)  (16 checks reported PASS; 26.7s)
-[PASS]  3/16  one step, all alpha > 0  (13 checks reported PASS; 0.9s)
+[PASS]  1/16  one step: three certificates, instances, breakpoints (alpha symbolic)  (43 checks reported PASS; 1.4s)
+[PASS]  2/16  one step on the real line (identities of the proof; numerical search)  (16 checks reported PASS; 31.6s)
+[PASS]  3/16  one step, all alpha > 0  (13 checks reported PASS; 1.0s)
 [PASS]  4/16  projected-gradient instances  (23 checks reported PASS; 0.9s)
-[PASS]  5/16  three-step silver certificate, exact in Q(sqrt 2)  (8 checks reported PASS; 2.0s)
+[PASS]  5/16  three-step silver certificate, exact in Q(sqrt 2)  (8 checks reported PASS; 2.1s)
 [PASS]  6/16  three-step silver: rank / kernel of the residual  (6 checks reported PASS; 0.7s)
-[PASS]  7/16  seven-step silver certificate (43 multipliers), exact in Q(sqrt 2)  (10 checks reported PASS; 4.0s)
-[PASS]  8/16  seven-step silver, second certificate (37 multipliers)  (10 checks reported PASS; 4.1s)
-[PASS]  9/16  order sensitivity: exact counterexamples; two-step rational certificate  (25 checks reported PASS; 0.7s)
-[PASS] 10/16  thmB_certificate.json -> CertSilver3.lean  (regenerated file is byte-identical to lean/ProxExactRates/CertSilver3.lean; 1.0s)
-[PASS] 11/16  silver7_certificate.json -> CertSilver7.lean  (regenerated file is byte-identical to lean/ProxExactRates/CertSilver7.lean; 39.2s)
-[PASS] 12/16  certificate tables of the appendix (gen_cert_tables.py)  (42 checks reported PASS; paper/generated/ unchanged; 1.1s)
+[PASS]  7/16  seven-step silver certificate (43 multipliers), exact in Q(sqrt 2)  (10 checks reported PASS; 4.2s)
+[PASS]  8/16  seven-step silver, second certificate (37 multipliers)  (10 checks reported PASS; 4.3s)
+[PASS]  9/16  order sensitivity: exact counterexamples; two-step rational certificate  (25 checks reported PASS; 0.8s)
+[PASS] 10/16  thmB_certificate.json -> CertSilver3.lean  (regenerated file is byte-identical to lean/ProxExactRates/CertSilver3.lean; 1.1s)
+[PASS] 11/16  silver7_certificate.json -> CertSilver7.lean  (regenerated file is byte-identical to lean/ProxExactRates/CertSilver7.lean; 40.8s)
+[PASS] 12/16  certificate tables of the appendix (gen_cert_tables.py)  (42 checks reported PASS; paper/generated/ unchanged; 1.2s)
 [PASS] 13/16  verbatim Lean statements of the appendix (gen_lean_statements.py)  (0 checks reported PASS; paper/generated/ unchanged; 0.1s)
 [PASS] 14/16  SHA-256 of certificates and Lean sources (CHECKSUMS.txt)  (21 files match CHECKSUMS.txt; 0.0s)
 [PASS] 15/16  Drori's dual point is infeasible at the silver schedules (exact, Q(sqrt 2))  (11 checks reported PASS; 0.2s)
-[PASS] 16/16  optimality of the comparison point: which certificates use it  (24 checks reported PASS; 1.3s)
+[PASS] 16/16  optimality of the comparison point: which certificates use it  (24 checks reported PASS; 1.4s)
 ALL: PASS  (16/16 steps)
 ```
 
-(This is the output of the run made in this directory on 2026-11-29, Python 3.14.10. The
+(This is the output of the run made in this directory on 2026-11-29, Python 3.14.10, after the
+last change to the files; the first line printed, which names the Python version and the
+directory, is omitted. The
 "checks reported" counts are counts of output lines and are informative only; step 13 prints a
 single self-check line.) Each script can also be run on its own, e.g.
 `python verify/silver7_verify.py`; it prints every check it performs.
@@ -196,65 +220,90 @@ in the paper's appendix, not bit for bit.
 
 Not everything under `experiments/results/` is included: 17 raw tables larger than 2 MB
 (135 MB in total) are omitted and listed, with sizes and SHA-256, in
-`experiments/results/OMITTED.md`; the commands above regenerate them. In two log files an
-absolute path of the authors' machine was replaced by `<repo>`; in the copies of
-`experiments/src/E1_onestep/run_dim1.py` and `experiments/src/sumrule_aba/scan.py` the path to
-the verification scripts was changed to `verify/`. Nothing else was edited. On 2026-11-29 the
+`experiments/results/OMITTED.md`; the commands above regenerate them. Three working reports
+written while the experiments were run are also not included (same file).
+
+What was edited in the result files, as opposed to produced by the scripts: in two log files an
+absolute path of the authors' machine was replaced by `<repo>`; in five files of
+`experiments/results/v3/` (`E2_confirm_stdout.txt`, `E2_silver/confirm_log.txt`,
+`E2_silver/smoke/confirm_log.txt`, `E2_silver/make_table_stdout.txt`, `E2_silver/table1.tex`) a
+reference to a section of an internal planning document was deleted from one line each, and
+the same words were deleted from the two print statements that produce these lines
+(`run_confirm.py`, `make_table.py`). No number was changed, and no CSV, JSON or NPZ file was
+edited. The comments and docstrings of the scripts were reworded on 2026-11-29 so that they refer
+to the paper instead of internal documents; apart from the two print statements just named, no
+executable line was changed, and the experiments were not re-run afterwards. On the same day the
 legends of `fig1_onestep` and `fig2_sumrule` were reworded (label strings in the two `plot.py`
-scripts only; no data file was recomputed or changed); the previous renderings are kept as
-`experiments/figures/fig1_onestep_v3.*` and `fig2_sumrule_v3.*`. Running the
-experiment scripts from this directory layout was tested only for `run_e0.py --smoke`.
+scripts only; no data file was recomputed or changed).
+
+Running the experiment scripts from this directory layout was tested only for
+`run_e0.py --smoke` (before the comments were reworded). `experiments/src/sumrule_aba/scan.py`
+is an early exploratory scan that is not in the list above; it uses the helper module
+`verify/thmB_search.py`. Its output `experiments/results/sumrule_aba/grid.csv` is included,
+because experiment E3 re-evaluates that grid (stage `firstround` of `run_e3.py`).
+
+Names that occur in the result files and scripts:
+
+| Name | Meaning |
+|---|---|
+| `results/v3/`, `PEP_RESULTS_VERSION=v3`, columns `label_v3`, `v3_stage`, `v3_reason`, `v3_p`, `v3_d`, `pass_line_v3_1e7` | the reported run and its labelling rule (the "arbitration rule" of the paper's appendix "Experimental details": the label is decided by the first admissible solver stage) |
+| `results/E0_core/` ... `results/E3_sumrule/` (no `v3`) | the first run, made before the arbitration rule was fixed; kept unmodified for comparison |
+| stages `S1`, `S2`, `S3`; prefixes `def_`, `tight_`, `scs_`; values `default`, `tight`, `scs` | the three solves of one point: CLARABEL with default settings, CLARABEL with tightened settings, SCS |
+| `arbitrated_stage`, `arb_stage`, `gd_arbitrated_stage`, `adm_def`, `adm_tight`, `adm_scs` | which stage decided the label; whether a stage was admissible |
+| labels `holds`, `fails`, `undetermined` | "numerically consistent", "violated", "undetermined" in the paper |
+| `label_tight`, `label_scs`, `label_def`; in the files of E0-E2 also `label` | label that a single stage alone would give (in E0-E2, `label` is the one of the default settings) |
+| `label`, `subclass` in the files of `results/v3/E3_sumrule/` | the final label of the reported run |
+| `label_any`, `label_union`, `label_old`, `label_old_rule_dual_only`, `label_rawdual_only` | labels under the rules of the first run and under two simpler rules, kept for comparison only |
+| `wit_*`, `V1`, `V2`, `V3` | witness (finite counterexample) recovery and its three levels of checking |
+| `fb_*`, `margin_*`, `diag_margin_*` | the back-up witness procedure ("margin SDP") |
+| `sup_*`, `solver_status_thmB_support` | dual problem restricted to the support of the three-step silver certificate |
+| `cr5`, `cr5_lhs` | condition (5) of Condat and Richtarik (arXiv:2611.32428) |
+| `firstround` (stage of `run_e3.py`, file `firstround_resolved.csv`) | re-evaluation of the grid of the early scan `sumrule_aba` |
+| `stdout_audit_warmstart_run.txt`, `summary_before_audit_fix.json` | output of the SCS cross-check before a defect of the script (warm start) was fixed; see the paper's appendix |
+| `status_exact_value` in `E2_silver/table1.csv`, last column of `table1.tex` | status of the closed form at the time the table was generated; the first-run file says "Theorem B" for the three-step silver result (Proposition 5 of the paper), and both files say "numerical evidence only" for `k = 3`, which was proved afterwards (Proposition 6) |
+| `experiments/figures/*_v2.*` | figures of the first run |
+| `experiments/figures/*_v3.*` | figures of the reported run with the legends as first rendered; the files without suffix are the same data with reworded legends and are the ones used in the paper |
 
 ## 4. Build log
 
-Commands run on 2026-11-29 in the Lean project whose source files are byte-identical to
-`lean/` (SHA-256 comparison of all 16 `.lean` files; the comparison is repeated by
-`run_all.py`, step 14, against `CHECKSUMS.txt`). Windows 11, toolchain as pinned above.
+Commands run on 2026-11-29 in a Lean project whose source files are byte-identical to
+`lean/` (comparison of all 16 `.lean` files, of `lakefile.toml`, `lean-toolchain` and
+`lake-manifest.json`; the SHA-256 of the `.lean` files are in `CHECKSUMS.txt` and are rechecked
+by `run_all.py`, step 14). Windows 11, toolchain as pinned above.
 
-`lake build` (whole project). All project modules were already compiled, so Lake replayed
-their stored results (and re-printed their warnings) instead of recompiling them; last lines:
+`lake build` (whole project), after the build directory of the project itself had been deleted,
+so that all 15 modules and the root module were compiled from source (Mathlib was taken from
+the compiled cache). The lines of the output that report a compiled module, and the last line:
 
 ```
-⚠ [18319/18323] Replayed ProxExactRates.Projected
-⚠ [18320/18323] Ran ProxExactRates.Projected:irArts
-⚠ [18321/18323] Replayed ProxExactRates
-⚠ [18322/18323] Ran ProxExactRates:irArts
+⚠ [18291/18323] Built ProxExactRates.Defs (3.7s)
+⚠ [18293/18323] Built ProxExactRates.SmoothConvex (4.6s)
+⚠ [18295/18323] Built ProxExactRates.Prox (3.8s)
+⚠ [18297/18323] Built ProxExactRates.CertPilot (4.6s)
+⚠ [18299/18323] Built ProxExactRates.CertOneStep (5.0s)
+⚠ [18301/18323] Built ProxExactRates.OneStepLower (5.1s)
+⚠ [18303/18323] Built ProxExactRates.CertSilver3 (6.3s)
+⚠ [18305/18323] Built ProxExactRates.OneStepExact (4.3s)
+⚠ [18307/18323] Built ProxExactRates.Silver3Lower (4.4s)
+⚠ [18309/18323] Built ProxExactRates.Projected (4.9s)
+⚠ [18311/18323] Built ProxExactRates.OneDim (5.5s)
+⚠ [18313/18323] Built ProxExactRates.GeneralL (4.2s)
+⚠ [18315/18323] Built ProxExactRates.OrthoPair (3.8s)
+⚠ [18317/18323] Built ProxExactRates.CertSilver7 (48s)
+⚠ [18319/18323] Built ProxExactRates.Silver7Lower (4.6s)
+⚠ [18321/18323] Built ProxExactRates (3.5s)
 Build completed successfully (18323 jobs).
 EXIT=0
 ```
 
-Because that run replayed stored results, each of the 15 source files was in addition
-re-elaborated from source with `lake env lean ProxExactRates/<File>.lean` (this checks the file
-against the compiled imports without writing anything; the `leanOptions` of `lakefile.toml`
-are not applied in this mode). All 15 exited with code 0 and no error:
-
-```
-Defs.lean exit=0 time=191s errors=0 warnings=1
-SmoothConvex.lean exit=0 time=6s errors=0 warnings=0
-Prox.lean exit=0 time=5s errors=0 warnings=0
-CertPilot.lean exit=0 time=6s errors=0 warnings=0
-CertOneStep.lean exit=0 time=6s errors=0 warnings=0
-OneStepLower.lean exit=0 time=6s errors=0 warnings=0
-OneStepExact.lean exit=0 time=6s errors=0 warnings=0
-OneDim.lean exit=0 time=6s errors=0 warnings=0
-GeneralL.lean exit=0 time=6s errors=0 warnings=2
-OrthoPair.lean exit=0 time=5s errors=0 warnings=0
-Projected.lean exit=0 time=6s errors=0 warnings=1
-CertSilver3.lean exit=0 time=6s errors=0 warnings=0
-Silver3Lower.lean exit=0 time=6s errors=0 warnings=0
-CertSilver7.lean exit=0 time=35s errors=0 warnings=0
-Silver7Lower.lean exit=0 time=6s errors=0 warnings=0
-```
-
-(The first time includes loading Mathlib from disk.)
-
-Warnings (no errors). The kinds of warning in the build output are: the note that the files
+The sign `⚠` means that the module was compiled with warnings; there were no errors. The kinds
+of warning in the build output are: the note that the files
 import `Mathlib` without using the module system; style linters (`show` used where `change`
 is meant, missing copyright header, numeric projections on `Subtype`, unused section variables,
 unused tactics); and the `maxHeartbeats` linter, see "Known limitations".
 
 `#print axioms` (file with `import ProxExactRates`, `open ProxExactRates`, run with
-`lake env lean`; re-run on 2026-11-29 for the complete list below, exit code 0). Every one of
+`lake env lean` after the build above; exit code 0). Every one of
 the 50 declarations queried reports exactly `[propext, Classical.choice, Quot.sound]`.
 
 (a) The 18 main theorems ("the 18 theorems that were queried" in the paper), actual output:
@@ -339,11 +388,16 @@ appendix are `one_step_exact_real_general_L`, `W_lt_of_ne`, `silver3_exact_gener
 These are the three standard axioms of Lean 4 / Mathlib. The sources contain no `sorry`, no
 user-declared `axiom` and no `native_decide` (text search over all `.lean` files).
 
-The procedure above was run from a fresh clone of this repository (commit `132c987`, 2026-11-29,
-Windows 11): `python verify/run_all.py` reported 16/16 steps PASS, and `lake exe cache get && lake build`
-in `lean/` ended with `Build completed successfully (18323 jobs)`. The project's own Lean files were
-compiled from source in the clone; the Mathlib cache files were already present in the machine's
+An earlier state of this repository (commit `132c987`, 2026-11-29, Windows 11) was also checked
+from a fresh clone: `python verify/run_all.py` reported 16/16 steps PASS, and
+`lake exe cache get && lake build` in `lean/` ended with
+`Build completed successfully (18323 jobs)`; the project's own Lean files were compiled from
+source in the clone, while the Mathlib cache files were already present in the machine's
 user-level cache, so the download of the Mathlib cache itself was not exercised from scratch.
+Since that commit, comments and docstrings of the Lean files and of the scripts have been
+reworded (no declaration, statement or proof was changed: with comments removed, each `.lean`
+file is identical to its version in that commit). The build and the outputs printed in this
+README are those of the current files; the fresh-clone check has not been repeated for them.
 
 ## 5. Known limitations: how the Lean statements differ from the statements in the paper
 
@@ -385,9 +439,8 @@ Where Lean proves less than the paper states
   `finrank` is 0 there); these are covered by the versions with `1 < Module.rank`.
 - **Projected gradient descent.** Only the two middle-regime instances and the upper bound are
   formalised; the two outer-regime projected instances and the strict infeasibility of the
-  starting point in the first instance are not. The module docstring of `Projected.lean`
-  mentions a theorem `lower_mid_projected_feasible`; no theorem of that name exists - the
-  feasible-start instance is the second component of `lower_mid_projected`.
+  starting point in the first instance are not. The feasible-start instance is the second
+  component of `lower_mid_projected`.
 - **Not formalised at all:** the order-sensitivity proposition (one-sided Huber instances),
   the two-step rational certificate for `(6/5, 9/5)`, the second seven-step certificate
   (`silver7_certificate_s37.json`), and everything numerical.
@@ -415,8 +468,18 @@ See `paper/ai_disclosure.md`.
 
 ## 7. License
 
-Code (Lean, Python): Apache-2.0; paper and figures: CC BY 4.0.
+Code and data (Lean sources, Python scripts, certificate files, result files): Apache License 2.0,
+see `LICENSE`. Contents of `paper/` (text, figures, tables): CC BY 4.0, see `LICENSE-paper.md`.
 
 ## 8. Citation
 
-See the paper.
+```bibtex
+@misc{li2026proxexactrates,
+  author       = {Junqian Li},
+  title        = {Exact Worst-Case Rates of Proximal Gradient Descent with Long Stepsizes:
+                  A Dimension-Dependent One-Step Rate and Two Silver Schedules},
+  year         = {2026},
+  howpublished = {\url{https://github.com/lijunqian0818-ai/prox-exact-rates}},
+  note         = {Paper, Lean 4 proofs, certificates and verification scripts}
+}
+```

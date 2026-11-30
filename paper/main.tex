@@ -54,12 +54,6 @@
 \newcommand{\abreak}{1+\tfrac{1}{\sqrt 2}}
 \newcommand{\lean}[1]{{\ttfamily\def\_{\textunderscore\allowbreak}#1}}
 
-% ---------- figures ----------
-\newcommand{\figorplaceholder}[2][0.7\linewidth]{%
-  \IfFileExists{figures/#2}{\includegraphics[width=#1]{figures/#2}}{%
-  \fbox{\parbox{#1}{\centering\vspace{1.5cm}Placeholder: figure file
-  \texttt{\detokenize{#2}} not available.\vspace{1.5cm}}}}}
-
 \title{Exact Worst-Case Rates of Proximal Gradient Descent\\
 with Long Stepsizes: A Dimension-Dependent One-Step Rate\\
 and Two Silver Schedules}
@@ -305,7 +299,7 @@ choice of problem; checked the Lean verification; and made the decisions on the
 direction of the work at each stage.  The author is responsible for the content of the
 paper.
 
-\paragraph{Material.}
+\paragraph{Code and data.}
 The Lean project, the certificate data files, the exact verifiers and the experiment
 code are available at \repourl.
 
@@ -964,7 +958,7 @@ $1/L<\alpha\le3/(2L)$ the upper bound is the special case $h=\iota_C$
 of~\cite{condat2026exact}.  For $\alpha>3/(2L)$ the corollary follows from
 Theorem~\ref{thm:onestep} and its instances and carries no novelty claim beyond that of
 the theorem.
-Complements are in Appendices~\ref{app:projected} and~\ref{app:allalpha}.
+Complements are in Appendices~\ref{app:allalpha} and~\ref{app:projected}.
 
 \subsection{The silver schedules with three and seven steps}\label{sec:silver}
 
@@ -1234,7 +1228,7 @@ the method and rules out unsatisfiable hypotheses.
 
 
 \paragraph{Differences between the formal and the written statements.}\label{sec:leandiff}
-Table~\ref{tab:lean} in Appendix~\ref{app:leanstatements} lists, result by result, the
+Table~\ref{tab:lean} lists, result by result, the
 Lean theorems and what they cover.  Common to all formal statements:
 (1)~\emph{existence is assumed}: the theorems have the form ``if $x_1,\dots,x_n$ are prox
 points (and $x_\st$ is a minimiser), then \ldots''; correspondingly lower semicontinuity
@@ -1302,7 +1296,7 @@ violated, namely the six undetermined nodes below and one point labelled consist
 
 \begin{figure}[t]
 \centering
-\figorplaceholder[0.45\linewidth]{fig1_onestep.pdf}
+\includegraphics[width=0.45\linewidth]{figures/fig1_onestep.pdf}
 \caption{One-step worst case as a function of the stepsize ($L=R=1$).  Solid: the three
 pieces of $W$, eq.~\eqref{eq:W}.  Dashed: the lower bound of~\cite{condat2026exact},
 which is the exact value on the real line (\PropDimOneName~\ref{prop:dimone}).
@@ -1409,7 +1403,7 @@ the final iterate only.
   of~\cite[Theorem~2.7]{drori2014contributions} rests was verified symbolically for
   $n\le4$ only (Remark~\ref{rem:drori}).
 \item \emph{Results not formalised.}  The computations of
-  Remarks~\ref{rem:ba}, \ref{rem:twostepany} and~\ref{rem:drori}, the comparison-point
+  Remarks~\ref{rem:twostepany}, \ref{rem:ba} and~\ref{rem:drori}, the comparison-point
   statement at the end of Remark~\ref{rem:cr}, and the explanations of
   Section~\ref{sec:geometry} are not formalised in Lean and have not been checked
   independently of this work.
@@ -1438,8 +1432,7 @@ the final iterate only.
 \appendix
 
 \section{Complete proofs}\label{app:proofs}
-\IfFileExists{appendix_proofs.tex}{\input{appendix_proofs}}{%
-\emph{Placeholder: file \texttt{appendix\_proofs.tex} not found.}}
+\input{appendix_proofs}
 
 \newcommand{\Wl}{W\textsubscript{1}}
 \begin{table}[ht]
@@ -1492,7 +1485,7 @@ Prop.~\ref{prop:silvercert} &
   upper bounds for any comparison point, any inner product space, general $L$;
   attainment and greatest-gap statements on $\E=\R$ only, with the instance $f=0$,
   $h=a|x|$; the envelope form is not formalised\\
-Prop.~\ref{prop:order}; Rem.~\ref{rem:cr}, \ref{rem:ba}, \ref{rem:twostepany}, \ref{rem:drori}; (P1)--(P5) &
+Prop.~\ref{prop:order}; Rem.~\ref{rem:cr}, \ref{rem:twostepany}, \ref{rem:ba}, \ref{rem:drori}; (P1)--(P5) &
   --- & not formalised (scripts only)\\
 \bottomrule
 \end{tabular}
@@ -1508,8 +1501,8 @@ This appendix states the identities behind \ThmSilverName~\ref{thm:silver} and
 \ThmSilverSevenName~\ref{thm:silver7} and lists the certificate for three steps; the
 certificate for seven steps is in Appendix~\ref{app:silver7}.  For
 $i\in\{0,\dots,n,\st\}$ let $g_i=\nabla f(x_i)$, $f_i=f(x_i)$, $h_i=h(x_i)$,
-$s_{i+1}=(x_i-x_{i+1})/\alpha_i-g_i$ and $d=x_0-x_\st$, where for an arbitrary
-comparison point $u$ plays the role of $x_\st$.  Every difference of points is a linear
+$s_{i+1}=(x_i-x_{i+1})/\alpha_i-g_i$ and $d=x_0-x_\st$; for an arbitrary
+comparison point, $u$ plays the role of $x_\st$.  Every difference of points is a linear
 combination of the $2n+3$ vectors $d,g_0,\dots,g_n,g_\st,s_1,\dots,s_n$.  For three
 steps the certificate uses $15$ of the $32$ available inequalities, with the multipliers
 of Table~\ref{tab:silvermult}, and seven squares; for seven steps it uses $43$ of the
@@ -1686,7 +1679,7 @@ description of the set of schedules with $\hat S\succeq0$ is known.
 \section{Experimental details}\label{app:experiments}
 \begin{figure}[ht]
 \centering
-\figorplaceholder[0.95\linewidth]{fig2_sumrule.pdf}
+\includegraphics[width=0.95\linewidth]{figures/fig2_sumrule.pdf}
 \caption{The sum rule~\eqref{eq:sumrule} for two steps (a) and for symmetric three-step
 schedules $(a,b,a)$ (b).  Shaded: numerically consistent with the sum-rule value
 (floating-point evidence).  White: violated; every grid node in the white region
@@ -1696,7 +1689,7 @@ admissible region of~\cite{condat2026exact}.  Dashed: boundary of the necessary
 condition
 $\max_{\lambda\in[0,1]}2\lambda\sum_t\alpha_t\prod_t(1-\alpha_t\lambda)^2\le1$ obtained
 from quadratics.  Star: the three-step silver schedule, where the sum rule is proved
-(\ThmSilverName~\ref{thm:silver}).  Dash-dotted line in (b): boundary of the set where
+(\ThmSilverName~\ref{thm:silver}).  Diamond in (a): the schedule $(\frac32,\frac32)$.  Dash-dotted line in (b): boundary of the set where
 the support of the three-step silver certificate still attains the sum-rule value
 numerically.  The labels come from the confirmatory run, with the minimiser as
 comparison point, and from code that has no independent second model for three steps.
@@ -1710,8 +1703,7 @@ The map is exploratory and supports no theorem.}
 \setlength{\tabcolsep}{3.5pt}
 \resizebox{\linewidth}{!}{%
 \begin{minipage}{1.42\linewidth}\centering
-\IfFileExists{tables/table1_silver.tex}{\input{tables/table1_silver}}{%
-\emph{Placeholder: file \texttt{tables/table1\_silver.tex} not found.}}
+\input{tables/table1_silver}
 \end{minipage}}
 \caption{Silver stepsizes ($L=R=1$, $n=2^k-1$ steps): upper bound that follows
 from~\cite{bok2025accelerating} (``B--A''), value of their lower-bound instance, and
@@ -1726,7 +1718,6 @@ observation is due to~\cite{bok2025accelerating}.}
 \label{tab:silvernum}
 \end{table}
 
-\IfFileExists{appendix_experiments.tex}{\input{appendix_experiments}}{%
-\emph{Placeholder: file \texttt{appendix\_experiments.tex} not found.}}
+\input{appendix_experiments}
 
 \end{document}

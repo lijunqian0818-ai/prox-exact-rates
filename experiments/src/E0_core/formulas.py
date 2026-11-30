@@ -25,7 +25,7 @@ ALPHA1 = _alpha1()
 
 
 def W(al):
-    """Theorem A: three-piece one-step worst case (L = R = 1)."""
+    """One-step theorem: three-piece one-step worst case (L = R = 1)."""
     if al <= B1:
         return 1 / (4 * al)
     if al <= B2:
@@ -48,7 +48,7 @@ def W_exact(al):
 
 
 def W1(al):
-    """Proposition A.2: one-dimensional value."""
+    """Dimension-one proposition: one-dimensional value."""
     return max(1 / (4 * al), (al - 1) ** 2 / 2)
 
 

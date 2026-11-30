@@ -1,7 +1,7 @@
 """Exact arithmetic in Q(sqrt 2) and an exact checker for finite PEP data.
 
 Numbers are a + b*sqrt(2) with a, b in Q (fractions.Fraction).  Written from scratch;
-PLAN.md 2.3 step 5 mentions sympy for Q(sqrt 2); this class is used instead because it is
+sympy would also do for Q(sqrt 2); this class is used instead because it is
 much faster on data with 53-bit mantissas, and it is cross-checked against sympy in E0.1.
 """
 from fractions import Fraction

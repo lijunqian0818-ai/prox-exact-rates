@@ -1,4 +1,4 @@
-"""One parameter point, full protocol of PLAN.md 2.1-2.3 (general model, L = R = 1):
+"""One parameter point, full protocol of the experiments (general model, L = R = 1):
 default CLARABEL primal + dual, independent residuals, witness recovery, label;
 optionally the audit re-solves (tight CLARABEL, SCS)."""
 import sys
@@ -94,7 +94,7 @@ def full_point(steps_f, steps_x, c, c_exact=None, audit=True, scs=True, do_witne
             row.update(_pack("scs", prs, rps, dus, rds, c))
             row["scs_minus_clarabel_d"] = rds["d"] - rd["d"]
             row["scs_minus_clarabel_p"] = rps["p"] - rp["p"]
-    # label_any (rule fixed 2026-11-28 after the E0 smoke test, before the E1/E2 runs): level N of PLAN 2.3 asks
+    # label_any (rule fixed 2026-11-28 after the E0 smoke test, before the E1/E2 runs): evidence level N asks
     # for a dual point with d <= c(1+1e-6) and residuals <= 1e-8; such a point from ANY of the protocol's solves
     # (default, tight, SCS) is accepted.  The per-solve labels are kept in separate columns.
     labs = [row["label"]] + ([row["label_tight"]] if audit else [])
@@ -108,7 +108,8 @@ def full_point(steps_f, steps_x, c, c_exact=None, audit=True, scs=True, do_witne
         row["label_any"] = "holds"
     else:
         row["label_any"] = row["label_tight"] if audit else row["label"]
-    # ---- PLAN.md version 3, Section 14.1 / 14.3 (registered 2026-11-28 AFTER the first-round results) ----
+    # ---- arbitration rule and back-up witness procedure of the reported run ("v3"; fixed on 2026-11-28 AFTER
+    # ---- the first run, see paper, appendix "Experimental details", "Which solve determines a label") ----
     # arbitration: first admissible stage in the order S1 (default) -> S2 (tight) -> S3 (SCS) decides the label
     stg = [("default", pr, rp, du, rd)]
     if audit:
@@ -152,7 +153,7 @@ def full_point(steps_f, steps_x, c, c_exact=None, audit=True, scs=True, do_witne
         best, method = wd, "main:default"
     if diag_margin and any(np.isfinite(rp_["p"]) and (rp_["p"] - c) / c > 1e-5 for nm, pr_, rp_, du_, rd_ in stg) \
             and row["margin_status"] == "":
-        w = _margin("diag_margin")                              # 14.3 item 6: diagnostic of an apparent primal violation
+        w = _margin("diag_margin")                              # diagnostic of an apparent primal violation
         row["diag_margin_wit"] = witness_level(w, c) if w is not None else "none"
         if _good(w) and best is None:
             best, method = w, "margin(diagnostic)"

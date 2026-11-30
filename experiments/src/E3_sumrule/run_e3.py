@@ -1,10 +1,10 @@
 """E3 driver: region where the sum rule F(x_n) - F_* = R^2 / (4 sum a_t) is numerically attained.
 
 Families: two steps (a0, a1) on D2 = [0.05, 3.0] x [0.05, 2.2]; three steps (a, b, a) on
-D3 = [0.05, 2.0] x [0.05, 2.6]  (experiments/PLAN.md section 6).  NUMERICAL EVIDENCE ONLY.
+D3 = [0.05, 2.0] x [0.05, 2.6].  NUMERICAL EVIDENCE ONLY.
 
-Usage (from the project root; <= 8 worker processes).  Version 3 (PLAN.md Section 14): run with
-experiments/.venv/Scripts/python and PEP_RESULTS_VERSION=v3 (results go to experiments/results/v3/E3_sumrule/).
+Usage (from the repository root; <= 8 worker processes).  For the reported run ("v3") set the environment
+variable PEP_RESULTS_VERSION=v3 (results then go to experiments/results/v3/E3_sumrule/).
     python experiments/src/E3_sumrule/run_e3.py --smoke          # tiny version, ~1 minute
     python experiments/src/E3_sumrule/run_e3.py                  # full run
     python experiments/src/E3_sumrule/run_e3.py --stages grid_two,slices   # selected stages
@@ -431,7 +431,7 @@ def stage_firstround(pool, outdir, smoke):
         % (len(rows), sum(r["label_changed"] for r in rows)))
 
 
-# ------------------------------------------------------------------------- Thm B support
+# ------------------------------------------------- support of the three-step certificate
 def stage_support(pool, outdir, smoke):
     """Support-restricted dual on a uniform lattice of spacing h0/4 = 0.0125 over D3."""
     lat = Lattice("aba", False)

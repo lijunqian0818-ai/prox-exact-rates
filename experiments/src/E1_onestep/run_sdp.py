@@ -1,9 +1,9 @@
-"""E1(a): one-step PEP value on the stepsize grid of PLAN.md Section 4(a), any dimension.
+"""E1(a): one-step PEP value on the stepsize grid, any dimension.
 
-    experiments/.venv/Scripts/python experiments/src/E1_onestep/run_sdp.py [--smoke]
+    python experiments/src/E1_onestep/run_sdp.py [--smoke]
 
 Every grid point gets the full protocol (default CLARABEL primal + dual, residuals, witness, label) AND the
-audit re-solves (tight CLARABEL, SCS).  The plan asks for the audit only on the special points, on [1.45, 1.75]
+audit re-solves (tight CLARABEL, SCS).  The protocol asks for the audit only on the special points, on [1.45, 1.75]
 and on a 5% sample of the rest; auditing every point is a superset of that (so no sampling seed is needed).
 """
 import argparse

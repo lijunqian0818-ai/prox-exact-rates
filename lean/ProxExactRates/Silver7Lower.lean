@@ -5,7 +5,7 @@ import ProxExactRates.GeneralL
 /-!
 # Seven silver steps (lower bound and exactness): the constant `(5√2 - 6)/56` cannot be improved
 
-Instance (b) of `theory/silver7.md`, Section 5, on `E = ℝ`, scaled by `R > 0`:
+The extremal instance, on `E = ℝ`, scaled by `R > 0`:
 
 `f = 0`, `h(x) = b·|x|` with `b = (5√2 - 6)/28 · R = R / (2 (6 + 5√2))`, `x₀ = R`, `x_* = 0`.
 
@@ -333,7 +333,7 @@ theorem silver7_upper_bound_general_L (hLpos : 0 < L)
 
 end GeneralL
 
-/-- The hypotheses of the 7-step silver theorem on the real line for a general `L`
+/-- The hypotheses of the 7-step silver bound on the real line for a general `L`
 (finite-valued `h`), bundled: seven proximal gradient steps with stepsizes
 `(√2, 2, √2, 2 + √2, √2, 2, √2) / L`. -/
 structure Silver7InstanceL (L : ℝ) (f h f' : ℝ → ℝ) (x0 x1 x2 x3 x4 x5 x6 x7 xs : ℝ) :

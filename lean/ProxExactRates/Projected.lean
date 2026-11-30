@@ -8,13 +8,13 @@ Projected gradient descent is proximal gradient descent with `h = ι_C` for a cl
 `IsProxWithin (fun _ => 0) C α z p` says exactly that `p ∈ C` and `‖p - z‖ ≤ ‖y - z‖` for all
 `y ∈ C`, i.e. `p = P_C(z)`.
 
-We show that the middle-regime value `R²/(8α(2-α))` of Theorem A is attained inside this
-subclass, in any real inner product space containing an orthonormal pair, in two ways:
+We show that the middle-regime value `R²/(8α(2-α))` of the one-step theorem is attained inside
+this subclass, in any real inner product space containing an orthonormal pair, in two ways:
 
-* `lower_mid_projected` : `f z = ⟪e₁,z⟫²/2`, `C = {z | ⟪s,z⟫ ≤ 0}`; the projection is active,
-  the starting point is outside `C`  (the hinge of `lower_mid` replaced by an indicator);
-* `lower_mid_projected_feasible` : `f z = ⟪e₁,z⟫²/2 + ⟪s,z⟫`, `C = {z | 0 ≤ ⟪s,z⟫}`; the starting
-  point lies in `C` and the gradient step lands on the boundary of `C`.
+* `lower_mid_projected`, first instance : `f z = ⟪e₁,z⟫²/2`, `C = {z | ⟪s,z⟫ ≤ 0}`; projection
+  active, the starting point is outside `C`  (the hinge of `lower_mid` replaced by an indicator);
+* `lower_mid_projected`, second instance : `f z = ⟪e₁,z⟫²/2 + ⟪s,z⟫`, `C = {z | 0 ≤ ⟪s,z⟫}`; the
+  starting point lies in `C` and the gradient step lands on the boundary of `C`.
 
 `ProjInstance.gap_le` records that every such instance obeys the upper bound `W α`.
 -/
@@ -54,7 +54,7 @@ theorem isProxWithin_zero_iff {C : Set E} {α : ℝ} (hα : 0 < α) {z p : E} :
     simp only [zero_add]
     exact mul_le_mul_of_nonneg_left h2 hc.le
 
-/-- Every projected-gradient instance obeys the upper bound of Theorem A. -/
+/-- Every projected-gradient instance obeys the upper bound of the one-step theorem. -/
 theorem ProjInstance.gap_le {α : ℝ} {f : E → ℝ} {f' : E → E} {C : Set E} {x0 x1 xs : E}
     (hα : 0 < α) (I : ProjInstance α f f' C x0 x1 xs) :
     f x1 - f xs ≤ W α * ‖x0 - xs‖ ^ 2 := by

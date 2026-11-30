@@ -1,4 +1,4 @@
-"""Shared symbolic machinery for the Theorem A certificate (one-step proximal gradient).
+"""Shared symbolic machinery for the one-step certificates (one proximal gradient step).
 
 Gram basis (x_* = 0 w.l.o.g. by translation):  d = x_0 - x_*, g0, g1, gs (= grad f(x_*)), s1.
 x_1 = d - a*(g0 + s1),  s_* = -gs.

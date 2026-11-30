@@ -1,7 +1,7 @@
 import ProxExactRates.CertOneStep
 
 /-!
-# One proximal gradient step: lower-bound (extremal) instances for Theorem A
+# One proximal gradient step: lower-bound (extremal) instances for the one-step theorem
 
 For each of the three regimes we exhibit an explicit instance `(f, f', h, x_*, x_0, x_1)` that
 satisfies the *same* hypotheses as the upper-bound theorem `one_step_upper_bounds`
@@ -28,7 +28,7 @@ section General
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- The hypotheses of Theorem A for a finite-valued `h` (`D = univ`), bundled.
+/-- The hypotheses of the one-step theorem for a finite-valued `h` (`D = univ`), bundled.
 These are exactly the hypotheses of `one_step_upper_bounds` with `D = univ`, plus continuity
 of `h` (which the upper bound does not need). -/
 structure OneStepInstance (α : ℝ) (f h : E → ℝ) (f' : E → E) (x0 x1 xs : E) : Prop where
@@ -100,7 +100,7 @@ theorem convexOn_hinge (s : E) : ConvexOn ℝ univ (fun z : E => max 0 ⟪s, z�
 /-- **Abstract middle-regime instance.** For a unit vector `e` and any `s, x0, y` with
 `⟪s, y⟫ = 0` (the hinge has its kink at `y`) and `x0 - α ∇f(x0) - y = α s` (prox optimality),
 the data `f z = ⟪e,z⟫²/2`, `h z = max 0 ⟪s,z⟫`, `x_* = 0`, `x_1 = y` satisfy all hypotheses
-of Theorem A. -/
+of the one-step theorem. -/
 theorem instance_quadratic_hinge {e s x0 y : E} {α : ℝ} (hα : 0 < α) (he : ‖e‖ = 1)
     (hsy : ⟪s, y⟫ = 0) (hstep : x0 - α • (⟪e, x0⟫ • e) - y = α • s) :
     OneStepInstance α (fun z : E => ⟪e, z⟫ ^ 2 / 2) (fun z : E => max 0 ⟪s, z⟫)

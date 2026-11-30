@@ -1,6 +1,6 @@
-"""E2: silver stepsizes, n = 2^k - 1 steps (PLAN.md Section 5).  Table 1.
+"""E2: silver stepsizes, n = 2^k - 1 steps.  Table 1.
 
-    experiments/.venv/Scripts/python experiments/src/E2_silver/run_e2.py [--smoke] [--kmax 5] [--scs-limit 600]
+    python experiments/src/E2_silver/run_e2.py [--smoke] [--kmax 5] [--scs-limit 600]
 
 Per k: prox-gradient PEP (primal + dual; default CLARABEL, tight CLARABEL, SCS), independent residuals, witness
 recovery with exact verification over Q(sqrt 2), label; and the same schedule for unconstrained GD (h = 0).
@@ -42,7 +42,7 @@ def gd_block(steps, c, scs_limit):
                     f"gd_{pre}_min_mult": rd["min_mult"], f"gd_{pre}_lam_min_S": rd["lam_min_S"], f"gd_{pre}_eq_res": rd["eq_res"],
                     f"gd_{pre}_p_time": pr["time"], f"gd_{pre}_d_time": du["time"]})
     row["gd_closed_form"] = c
-    # PLAN v3 14.1: the same arbitration (first admissible stage S1 -> S2 -> S3) for the unconstrained-GD column
+    # the same arbitration (first admissible stage S1 -> S2 -> S3) for the unconstrained-GD column
     arb = arbitrate(c, stages)
     row["gd_v3_stage"], row["gd_v3_core"], row["gd_v3_reason"] = arb["stage"], arb["core"], arb["reason"]
     return row

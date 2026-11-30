@@ -1,6 +1,6 @@
 """E3: per-point evaluation and classification (rules fixed BEFORE the full run, 2026-11-28).
 
-Rules follow experiments/PLAN.md section 2.3 with c = SR = 1/(4 sum a_t):
+Rules (paper, appendix "Experimental details", "Residuals and evidence rules") with c = SR = 1/(4 sum a_t):
 
   per solve-set (CLARABEL "default" settings / "tight" settings, each: primal form + dual form)
     fails         witness recovered from the primal solution passes the floating-point check (V1)
@@ -16,7 +16,7 @@ Rules follow experiments/PLAN.md section 2.3 with c = SR = 1/(4 sum a_t):
     holds if some solve-set gives 'holds';  both at once -> undetermined/conflict (bug hunt);
     otherwise undetermined with the subclass of the tight set (default set if tight unusable).
 
-  VERSION 3 (PLAN.md Section 14.1, registered 2026-11-28 AFTER the first-round results): the final label is
+  REPORTED RUN ("v3"; rule fixed on 2026-11-28 AFTER the first run): the final label is
   no longer the evidence union described above.  It is decided by the FIRST ADMISSIBLE stage in the order
   S1 (default) -> S2 (tight) -> S3 (SCS, solved only if S1 and S2 are both inadmissible and no witness was
   found); a stage is admissible iff both forms are usable, a dual candidate with residuals <= 1e-8 exists and
@@ -25,7 +25,7 @@ Rules follow experiments/PLAN.md section 2.3 with c = SR = 1/(4 sum a_t):
   label_old = first-version rule (dual value only): holds iff |delta_d| < 1e-6 (tight dual if
   usable, else default), else fails.  Reported for comparison only.
 
-Implementation choices that PLAN.md leaves open (recorded in E3_report.md as such):
+Implementation choices that the protocol leaves open:
   * every point (not only the audit set) is solved with both settings;
   * V2 (exact rational check) is attempted for every witness, not only for representatives;
   * fallback witness search ("margin" SDP, pep.solve_primal(extra=...)) when the plain recovery
@@ -146,7 +146,7 @@ def _label_set(c, R, wit):
 
 
 def _admissible(R):
-    """PLAN v3 14.1 stage test (independent of c): (a) both forms usable, (b) a dual candidate with
+    """Admissibility test of a stage (independent of c): (a) both forms usable, (b) a dual candidate with
     residuals <= 1e-8 exists (the stage's d is the smallest such candidate), (c) |d - p|/|d| <= 1e-6."""
     if not (R.get("p_usable") and R.get("d_usable") and R.get("d_res_ok")):
         return False
@@ -206,7 +206,7 @@ def _wit_public(w):
 
 
 def eval_point(steps, support=False, keep_data=False, settings=("default", "tight")):
-    """Full PLAN 2.1-2.3 pipeline for one schedule.  Returns a flat dict (one CSV row)."""
+    """Full pipeline for one schedule.  Returns a flat dict (one CSV row)."""
     steps = [float(a) for a in steps]
     c = 1.0 / (4.0 * sum(steps))
     B = pep.build(steps)
@@ -232,7 +232,8 @@ def eval_point(steps, support=False, keep_data=False, settings=("default", "tigh
             row["%s_%s" % (tag, k)] = R.get(k, "")
         row["label_%s" % tag] = labels[name][0]
         row["sub_%s" % tag] = labels[name][1]
-    # ---- PLAN.md version 3, Section 14.1 / 14.3 (registered 2026-11-28 AFTER the first-round results) ----
+    # ---- arbitration rule and back-up witness procedure of the reported run ("v3"; fixed on 2026-11-28 AFTER
+    # ---- the first run) ----
     # arbitration: the FIRST admissible stage in the order S1 (default) -> S2 (tight) -> S3 (SCS) decides
     def good(w):
         return w is not None and w.get("found") and w["obj"] >= c * (1 + TOL_FAIL)
@@ -300,7 +301,7 @@ def eval_point(steps, support=False, keep_data=False, settings=("default", "tigh
             best, best_from = w3, "scs"
         if _admissible(R3):
             arb, core = "scs", core_of(R3)
-    # final label (version 3)
+    # final label (reported run, "v3")
     if (best is not None) and core == "holds":
         lab, sub = "undetermined", "conflict"
     elif best is not None:
@@ -335,7 +336,7 @@ def eval_point(steps, support=False, keep_data=False, settings=("default", "tigh
         else sets[list(sets)[0]]
     row["label_old"] = ("holds" if abs(ref["raw_delta_d"]) < TOL_HOLD else "fails") \
         if "raw_delta_d" in ref else "failed"
-    # Theorem B support (three-step schedules only)
+    # support of the three-step silver certificate (three-step schedules only)
     if support and len(steps) == 3:
         row.update(_support_eval(B, c))
     if keep_data:
@@ -359,7 +360,7 @@ def eval_task(task):
 
 
 def support_task(task):
-    """Pool worker: Theorem B support-restricted dual only.  task = (key, (a, b))."""
+    """Pool worker: dual restricted to the support of the three-step silver certificate only.  task = (key, (a, b))."""
     key, (a, b) = task
     steps = [a, b, a]
     B = pep.build(steps)
@@ -369,7 +370,7 @@ def support_task(task):
 
 
 def _support_eval(B, c):
-    """Dual restricted to the 15-element support of the Theorem B certificate, default and
+    """Dual restricted to the 15-element support of the three-step silver certificate, default and
     tight settings.  'attains' = some candidate (raw or polished) has passing residuals and
     |delta| <= 1e-6.  Not attaining is NOT a certified exclusion."""
     row = dict(sup_status="", sup_tau="", sup_delta="", sup_res_ok="", sup_attains=0)

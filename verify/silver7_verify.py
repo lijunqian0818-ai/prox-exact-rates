@@ -1,6 +1,6 @@
 """Exact verification of the 7-step silver certificate (proximal gradient descent, k = 3).
 
-Reads theory/checks/silver7_certificate.json and checks, with exact arithmetic in Q(sqrt 2)
+Reads certificates/silver7_certificate.json and checks, with exact arithmetic in Q(sqrt 2)
 (numbers a + b*sqrt 2 stored as pairs of Fractions; signs decided by rational arithmetic):
 
   [0] the step sizes are the silver schedule (sqrt2, 2, sqrt2, 2+sqrt2, sqrt2, 2, sqrt2);
@@ -23,7 +23,7 @@ Reads theory/checks/silver7_certificate.json and checks, with exact arithmetic i
       that is the minimiser (first half of the trials) or an arbitrary point (second half).
 
 Independent of silver7_make_certificate.py / silver7_exact.py (nothing is imported from them).
-Usage (from the project root):  python theory/checks/silver7_verify.py [certificate.json]
+Usage (from the repository root):  python verify/silver7_verify.py [certificate.json]
 """
 import json
 import os

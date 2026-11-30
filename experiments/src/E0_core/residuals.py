@@ -1,11 +1,11 @@
-"""Independent residuals (PLAN.md 2.2) and the labelling rule (PLAN.md 2.3).
+"""Independent residuals and the labelling rule (paper, appendix "Experimental details", "Residuals and evidence rules").
 
 Everything is recomputed with numpy from the returned variable values; nothing reported by
 the solver (status, objective, residuals) is used to decide feasibility.
 """
 import numpy as np
 
-DUAL_RES_TOL = 1e-8      # absolute, PLAN 2.3 (level N)
+DUAL_RES_TOL = 1e-8      # absolute (evidence level N)
 HOLD_TOL = 1e-6
 FAIL_TOL = 1e-5
 
@@ -43,7 +43,7 @@ def dual_ok(dr):
 
 
 def classify(c, p, dr, witness_obj=None, pstatus="", dstatus=""):
-    """Label of PLAN.md 2.3.  c: closed-form value; p: primal value; dr: dual residual dict;
+    """Label by the evidence rules.  c: closed-form value; p: primal value; dr: dual residual dict;
     witness_obj: objective of a V1-verified witness (None if no witness).
     Returns (label, reason)."""
     d = dr["d"]
@@ -76,7 +76,7 @@ def old_rule(c, d):
 
 
 # ---------------------------------------------------------------------------------------------
-# PLAN.md version 3, Section 14.1 (registered 2026-11-28, AFTER the first-round results): arbitration.
+# Arbitration rule of the reported run ("v3"; fixed on 2026-11-28, AFTER the first run).
 BAD_STATUS = ("infeasible", "unbounded", "error")
 STAGE_ORDER = ("default", "tight", "scs")          # S1 -> S2 -> S3
 

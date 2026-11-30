@@ -1,4 +1,4 @@
-"""One-dimensional one-step worst case by the decomposition of PLAN.md 4(b).
+"""One-dimensional one-step worst case, by a decomposition into convex subproblems (experiment E1(b)).
 
 Normalisation x_* = 0, x_0 = 1.  Fix x_1 = xi.  Unknowns z = (g0, g1, gs, f0, f1); s1 = (1 - xi)/alpha - g0.
 Inner problem v(alpha; xi) = max f1 + s1*xi subject to the six smooth-convex interpolation inequalities

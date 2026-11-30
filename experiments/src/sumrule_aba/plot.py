@@ -1,7 +1,7 @@
 """Plot the region of the (a, b, a) family where the sum rule holds numerically.
 
 Reads experiments/results/sumrule_aba/grid.csv, writes experiments/figures/sumrule_aba.{png,pdf}.
-Usage (from the project root):  python experiments/src/sumrule_aba/plot.py
+Usage (from the repository root):  python experiments/src/sumrule_aba/plot.py
 """
 import csv
 import os

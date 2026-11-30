@@ -1,12 +1,11 @@
 % =====================================================================================
 % appendix_experiments.tex -- experimental details.  \input by main.tex inside
 %   \section{Experimental details}\label{app:experiments}
-% Sources (every number below is taken from one of these files; nothing is re-run here):
-%   experiments/PLAN.md, experiments/RESULTS.md,
-%   experiments/results/v3/rerun_report.md, experiments/requirements.txt.
-% Result names follow the macros of main.tex; the seven-step result is \SilverSevenRef.
+% The numbers are those of the result reports in experiments/results/ (reported run:
+% experiments/results/v3/).  Result names follow the macros of main.tex; the seven-step
+% result is \SilverSevenRef.
 % Labels: app:exp-pep app:exp-env app:exp-rules app:exp-witness app:exp-arbitration
-%   (alias app:exp-v3) app:exp-results app:exp-adverse app:exp-dev app:exp-repro
+%   app:exp-results app:exp-adverse app:exp-dev app:exp-repro
 %   tab:exp-silver tab:exp-e3 tab:exp-compare
 % =====================================================================================
 \providecommand{\SilverSevenRef}{the seven-step result of Section~\ref{sec:main}}
@@ -70,7 +69,7 @@ problem with $L\ne1$, $R\ne1$ entered directly.
 (through CVXPY); experiment E3 uses a separate implementation that assembles the conic
 problem for the solver directly; for one and two steps a third, hand-written model that
 does not call the common constraint generator is compared with the first (E0.5).  No
-third-party PEP software was used; the baselines were implemented for this study.  No
+third-party PEP software was used; all three implementations were written for this study.  No
 external data set is used: all problem instances are synthetic and defined in the text.
 
 \subsection{Software, hardware and solver settings}\label{app:exp-env}
@@ -204,7 +203,7 @@ The back-up procedure is used only when the main procedure, applied to the prima
 solutions of the solved stages in the order S1, S2, S3, has produced no witness, and the
 method is recorded for every point.
 
-\subsection{Which solve determines a label}\label{app:exp-arbitration}\label{app:exp-v3}
+\subsection{Which solve determines a label}\label{app:exp-arbitration}
 
 \paragraph{Arbitration rule.}
 A stage is \emph{admissible} if (a) both forms return a finite solution with a status
@@ -254,7 +253,7 @@ permutations of schedules (E0.6, with the hard check that every value is at leas
 sum-rule value up to $10^{-6}$).  Results: E0.1 passes $10$ of $10$ (largest relative
 error $8.9\cdot10^{-16}$); E0.2: $f=0$ and $h=0$, six cases each,
 $|\delta|\le5.3\cdot10^{-8}$, trajectories $12$ of $12$; E0.3: $40$ runs, largest relative
-difference $4.6\cdot10^{-7}$ against a line of $10^{-6}$; E0.4: $34$ points,
+difference $4.6\cdot10^{-7}$ against a threshold of $10^{-6}$; E0.4: $34$ points,
 $\max|\delta|=1.46\cdot10^{-7}$, all numerically consistent (arbitrated stages S1/S2/S3:
 $14/17/3$); E0.5: $20$ of $20$ with largest difference $1.5\cdot10^{-8}$, for $n=1,2$
 only; E0.6: hard check $38$ of $38$; $24$ schedules numerically consistent with the sum
@@ -278,7 +277,7 @@ rank-one problem is not convex; for fixed $x_1=\xi$ it becomes a convex problem 
 variables, which is solved on a grid of step $10^{-3}$ in $\xi\in[-1.5,1.5]$ with local
 refinement of every candidate peak, at $68$ stepsizes.  The largest value found differs
 from $\Wone$ by an amount in $[-5.5\cdot10^{-11},1.35\cdot10^{-9}]$ at all $68$ stepsizes
-(line: $5\cdot10^{-7}$).  A multi-start local search (SLSQP, $300$ starts per stepsize,
+(threshold: $5\cdot10^{-7}$).  A multi-start local search (SLSQP, $300$ starts per stepsize,
 seeds $20261128$, $1$, $2$) gives differences in $[7.4\cdot10^{-15},5.6\cdot10^{-14}]$,
 with standard deviation across seeds at most $2.1\cdot10^{-14}$.  Explicit one-dimensional
 functions were reconstructed and run at eight stepsizes ($8$ of $8$ within $10^{-8}$).
@@ -405,7 +404,7 @@ E0.6, $38$ schedules & default solve: $18$ consistent, $9$ violated, $11$ undete
   any of the three solves: $24$ / $9$ / $5$ & $24$ consistent, $14$ violated (V2),
   $0$ undetermined\\
 E1(a), $97$ stepsizes & consistent: $58$ (default CLARABEL), $90$ (tight CLARABEL), $97$
-  (SCS, or any of the three); the line ``all consistent under the default solve'' was
+  (SCS, or any of the three); the criterion ``all consistent under the default solve'' was
   \emph{not} met & $97$ consistent (stages $58$/$36$/$3$)\\
 E1(b) & passes; no witness for the optimal data at $55$ of $68$ stepsizes & unchanged\\
 E2, $k=1$ & undetermined under the default solve, consistent under the others &
@@ -441,7 +440,7 @@ The following items are reported as they stand.
   plausible but was formulated after the fact.
 \item \emph{E1(a) under the default solve: $58$ of $97$.}  With the default CLARABEL
   solve, $39$ of the $97$ points are undetermined because $\lambda_{\min}(S)$ lies
-  between $-1.0\cdot10^{-8}$ and $-2.9\cdot10^{-8}$, just beyond the residual line; their
+  between $-1.0\cdot10^{-8}$ and $-2.9\cdot10^{-8}$, just beyond the residual threshold; their
   dual values are not above $W$.  With the tight setting $7$ points remain undetermined.
   Contrary to expectation, SCS had the smallest residuals, and the tight CLARABEL
   setting mostly returned an inaccurate status.  The arbitration rule gives a
@@ -451,7 +450,7 @@ The following items are reported as they stand.
 \item \emph{$k=4,5$.}  Unscaled CLARABEL is inadmissible at both (relative gaps
   $1.57\cdot10^{-6}$ and $6.27\cdot10^{-5}$), so the arbitrated labels rest on SCS.  At
   $k=5$ the CLARABEL primal objective exceeds $c$ by a relative $6.25\cdot10^{-5}$,
-  formally above the $10^{-5}$ line; that point is infeasible (largest inequality
+  formally above the $10^{-5}$ threshold; that point is infeasible (largest inequality
   violation $3.9\cdot10^{-7}$, $\lambda_{\min}(G)=-9.3\cdot10^{-8}$ in the first run), no
   witness could be recovered, and the margin SDP returns $t=-5.1\cdot10^{-9}\le0$, which
   means that this route found no witness, not that none exists.  The judgement that this
@@ -557,7 +556,7 @@ seven minutes.
 From the root of the repository, in a POSIX shell (in PowerShell replace the first line
 by \texttt{\$env:PEP\_RESULTS\_VERSION = "v3"}).  With this variable the scripts write to
 \texttt{experiments/results/v3/}, the directory of the reported run; without it they
-write to the directories of the first run.  Every run script accepts \texttt{--smoke}
+write to the directories of the first run.  Every run script accepts \texttt{-{}-smoke}
 for a reduced test.
 {\small
 \begin{verbatim}
@@ -608,7 +607,7 @@ Remark~\ref{rem:drori}, needs CVXPY and is not run by this command.
 \paragraph{Software licences.}
 The experiments and checks use CVXPY~\cite{diamond2016cvxpy}, Clarabel, Lean~4 and
 Mathlib (Apache-2.0), SCS (MIT), NumPy and SciPy (BSD-3-Clause), SymPy (BSD) and
-Matplotlib (Matplotlib licence); no data set and no pretrained model is used.
-\noindent The Lean project is built by \texttt{lake exe cache get} followed by
+Matplotlib (Matplotlib licence).
+The Lean project is built by \texttt{lake exe cache get} followed by
 \texttt{lake build} in the directory \texttt{lean/} (versions in
 Section~\ref{app:leanstatements}).

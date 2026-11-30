@@ -1,13 +1,14 @@
-"""Checks for Proposition A.2 (Theorem A in dimension one).
+"""Checks for the dimension-one proposition (one proximal gradient step on the real line).
 
-Run from the project root:   python theory/checks/thmA_dim1.py
+Run from the repository root:   python verify/thmA_dim1.py
 
-Claim (proofs.md, Section 4a).  If dim E = 1, L = 1, alpha in (0,2), then
+Claim (the proposition on dimension one).  If dim E = 1, L = 1, alpha in (0,2), then
 
     F(x_1) - F(x_*)  <=  W1(alpha) * |x_0 - x_*|^2,
     W1(alpha) = max{ 1/(4 alpha), (alpha-1)^2/2 },
 
-and this is attained (instances 3.1 and 3.3 of proofs.md are one-dimensional).
+and this is attained (the short- and long-stepsize instances of the one-step theorem are
+one-dimensional).
 W1 < W on the open interval (3/2, 1 + 1/sqrt 2).
 
 Part 1 (symbolic, exact): every algebraic identity used in the hand proof.

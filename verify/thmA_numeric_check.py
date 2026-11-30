@@ -1,6 +1,6 @@
-"""Numerical cross-checks for Theorem A (independent of the symbolic script).
+"""Numerical cross-checks for the one-step theorem (independent of the symbolic script).
 
-Run from the project root:   python theory/checks/thmA_numeric_check.py
+Run from the repository root:   python verify/thmA_numeric_check.py
 
 (1) PEP SDP value (pep_prox_silver.solve) vs the closed form W(alpha) on a grid,
     including points next to both breakpoints.

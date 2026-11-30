@@ -1,6 +1,6 @@
-"""E1(b): one-dimensional search (PLAN.md Section 4(b)).
+"""E1(b): one-dimensional search.
 
-    experiments/.venv/Scripts/python experiments/src/E1_onestep/run_dim1.py [--smoke] [--procs 6]
+    python experiments/src/E1_onestep/run_dim1.py [--smoke] [--procs 6]
 
 Outputs (experiments/results/E1_onestep/): dim1.csv, dim1_scans.npz, dim1_scan_curves.csv, dim1_mesh.csv,
 dim1_v3.csv, dim1_slsqp_seed*.csv, witnesses/dim1_*.json, log_dim1.txt.
@@ -54,7 +54,7 @@ def alpha_list(smoke):
 
 
 def extras(al):
-    # end points / degenerate positions and the xi of the two extremal instances of Prop. A.2
+    # end points / degenerate positions and the xi of the two extremal instances of the dimension-one proposition
     return (-1.0, 0.0, 1.0, 1.0 - al, 0.5)
 
 
@@ -98,7 +98,7 @@ def main():
                    max_at_scan_endpoint=r["at_endpoint"], inner_status_counts=json.dumps({k: v for k, v in r["stats"].items() if not k.startswith("_")}),
                    inner_max_viol_seen=r["stats"].get("_max_viol", 0.0), inner_rejected=r["stats"].get("_rejected", 0),
                    best_status=st, best_viol=viol, mesh=h, seconds=time.time() - ts)
-        # V1 / V2 on the optimal data (witness pipeline of PLAN 2.3 applied to the rank-one data)
+        # V1 / V2 on the optimal data (witness pipeline applied to the rank-one data)
         if z is not None:
             s1 = (1.0 - r["best_xi"]) / al - z[dim1.IG0]
             P = np.array([[1.0], [z[dim1.IG0]], [z[dim1.IG1]], [z[dim1.IGS]], [s1]])
@@ -124,7 +124,7 @@ def main():
                           gap_run=gap, abs_gap_err=abs(gap - val), W1=w1, gap_run_minus_W1=gap - w1,
                           min_F_minus_F0_on_grid=float(Fv.min() - (f(0.0) + hfun(0.0))), df_slope_min=float(slopes.min()),
                           df_slope_max=float(slopes.max()), df0_minus_gs=df(0.0) - z[dim1.IGS], df1_minus_g0=df(1.0) - z[dim1.IG0])
-                # Pass rule = PLAN 4(b): trajectory and gap agree with the data to 1e-8 (plus: 0 minimises F on a grid).
+                # Pass rule: trajectory and gap agree with the data to 1e-8 (plus: 0 minimises F on a grid).
                 # f = (phi + |.|^2/2)^* is convex and 1-smooth by construction for ANY data, so the finite-difference
                 # slopes of df (step 1e-3, noise ~1e-5 from data errors ~1e-8) are recorded as a diagnostic only.
                 v3["passed"] = bool(v3["abs_x1_err"] <= 1e-8 and v3["abs_gap_err"] <= 1e-8 and v3["min_F_minus_F0_on_grid"] >= -1e-8)

@@ -1,4 +1,4 @@
-"""E3 audit (PLAN.md section 2.2): cross-check with a different algorithm (SCS, first-order).
+"""E3 audit: cross-check with a different algorithm (SCS, first-order).
 
 The SDP is modelled here a SECOND time, expression by expression in cvxpy (it does not use
 pep.build), and solved with SCS (eps_abs = eps_rel = 1e-9, max_iters = 2e5).  The SCS result
@@ -13,7 +13,7 @@ Audit set (per family, from <family>_nodes.csv):
   (iv)  5% of the remaining nodes at random (seeds 0, 1, 2; at least 20 per seed).
 CLARABEL with tight settings was already run on EVERY point by run_e3.py.  SCS is run on the
 audit set up to --cap points per family and per category (seeded subsample if larger; the cap
-is a deviation from the plan and is reported).
+is a deviation from the protocol fixed before the run and is reported in the paper).
 
 Usage: python experiments/src/E3_sumrule/audit_scs.py [--cap 1500] [--smoke]
 """
@@ -89,8 +89,8 @@ def scs_task(task):
                scs_iters="")
     try:
         # warm_start=False: cvxpy's default (True) re-used the previous solve of the cached parametrised problem in
-        # each worker, which made the audit depend on the order of the tasks (found in the version-3 re-run,
-        # 2026-11-28; see results/v3/rerun_report.md).  Code-defect fix; no rule or threshold changed.
+        # each worker, which made the audit depend on the order of the tasks (found in the re-run of
+        # 2026-11-28; see the paper's appendix "Experimental details").  Code-defect fix; no rule or threshold changed.
         prob.solve(solver="SCS", eps_abs=1e-9, eps_rel=1e-9, max_iters=200000, warm_start=False)
         out["scs_status"] = prob.status
         out["scs_value"] = float(prob.value)

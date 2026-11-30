@@ -1,8 +1,8 @@
-"""Exact check of the rank-two primal optimal point used in Section 6, step 2 of
-theory/thmB_silver3.md (record of how the certificate was found; NOT part of the proof of
-Theorem B).
+"""Exact check of the rank-two primal optimal point that was used when the three-step silver
+certificate was searched for (a record of how the certificate was found; NOT part of the proof
+of the three-step silver bound).
 
-For the two lower-bound instances of Section 5 (R = 1),
+For the two lower-bound instances of the three-step silver schedule (R = 1),
     (a) f(x) = a x, h = indicator of [0, inf)     -> v_1 = (1, a,a,a,a,a, 0,0,0)
     (b) f = 0,      h(x) = a |x|                  -> v_2 = (1, 0,0,0,0,0, a,a,a)
 with a = (sqrt 2 - 1)/4, it checks in exact arithmetic over Q(sqrt 2):
@@ -15,7 +15,7 @@ with a = (sqrt 2 - 1)/4, it checks in exact arithmetic over Q(sqrt 2):
   [4] which inequalities have strictly positive slack on G_theta (their multipliers vanish in
       every optimal dual solution) and which are tight on both instances.
 
-Usage (from the project root):  python theory/checks/thmB_rank2_check.py
+Usage (from the repository root):  python verify/thmB_rank2_check.py
 """
 import sympy as sp
 

@@ -1,11 +1,11 @@
-"""Exact (sympy) verification of the projected-gradient instances of theory/extras.md, Part 1.
+"""Exact (sympy) verification of the projected-gradient instances (corollary on projected gradient descent).
 
 Class: F = f + iota_C, C closed convex, f convex 1-smooth; one step x_1 = P_C(x_0 - alpha grad f(x_0)).
 Checks, for the middle regime (alpha = 1 + t, 0 < t < 1/sqrt 2), the instance
     f(z) = z_1^2/2,  C = {z : <s, z> <= 0},  x_0 = u,  x_1 = y,  x_* = 0
-with u, y, s exactly as in theory/proofs.md, Section 3.2, and the two outer regimes.
+with u, y, s exactly as in the middle-regime instance of the one-step theorem, and the two outer regimes.
 
-Usage: python theory/checks/proj_verify.py      (prints PASS/FAIL per check and OVERALL)
+Usage: python verify/proj_verify.py      (prints PASS/FAIL per check and OVERALL)
 """
 import sympy as sp
 

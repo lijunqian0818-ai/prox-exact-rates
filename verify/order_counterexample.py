@@ -1,4 +1,4 @@
-"""Exact verification for theory/extras.md, Part 2 (order sensitivity of the sum rule).
+"""Exact verification of the order-sensitivity proposition (the sum rule depends on the order of the steps).
 
 Sum rule (L = 1):  F(x_n) - F_* <= ||x_0 - x_*||^2 / (4 * sum(alpha)).
 
@@ -166,7 +166,7 @@ check("B3  gap - 1/(4(1+t+T)) = [2 t^2 (1+t+T) - (2T+1)] / (4 (2T+1)(1+t+T))",
                   - (2 * t**2 * (1 + t + Ts) - (2 * Ts + 1)) / (4 * (2 * Ts + 1) * (1 + t + Ts))) == 0)
 check("B4  at t = 1 (alpha_0 = 2): 2(2 + T) - (2T + 1) = 3 > 0 for every T >= 0",
       sp.simplify((2 * t**2 * (1 + t + Ts) - (2 * Ts + 1)).subs(t, 1)) == 3)
-check("B5  at T = 0 the condition reads 2 alpha (alpha-1)^2 > 1 (one-step threshold of Prop. A.2)",
+check("B5  at T = 0 the condition reads 2 alpha (alpha-1)^2 > 1 (one-step threshold of the dimension-one proposition)",
       sp.simplify((2 * t**2 * (1 + t + Ts) - (2 * Ts + 1)).subs(Ts, 0) - (2 * (1 + t) * t**2 - 1)) == 0)
 
 # ----------------------------------------------------------------------------------------------

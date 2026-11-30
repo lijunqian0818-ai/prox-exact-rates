@@ -1,8 +1,8 @@
-"""Generate the exact certificate of Theorem B (silver 3-step proximal GD) and write
-theory/checks/thmB_certificate.json.
+"""Generate the exact certificate of the three-step silver bound (silver 3-step proximal GD) and write
+certificates/thmB_certificate.json.
 
-The multipliers below were found numerically (thmB_search.py + facial reduction, see
-theory/thmB_silver3.md, Section 5) and then identified in Q(sqrt 2) by solving the
+The multipliers below were found numerically (dual SDP solution + facial reduction; that search
+code is not part of this repository) and then identified in Q(sqrt 2) by solving the
 linear system exactly.  This script
   1. builds the residual matrix  S = tau*d d^T - sum lam A^f - sum mu A^h  exactly,
   2. computes an exact LDL^T factorisation over Q(sqrt 2) (7 pivots, pivot order fixed),
@@ -10,7 +10,7 @@ linear system exactly.  This script
   4. writes multipliers and squares as strings.
 It is NOT the verifier: thmB_verify.py re-checks everything from the JSON alone.
 
-Usage (from the project root):  python theory/checks/thmB_make_certificate.py
+Usage (from the repository root):  python verify/thmB_make_certificate.py
 """
 import json
 import os

@@ -1,6 +1,6 @@
-"""Exact verification of Theorem B (silver 3-step proximal gradient descent).
+"""Exact verification of the three-step silver bound (silver 3-step proximal gradient descent).
 
-Reads theory/checks/thmB_certificate.json and checks, with exact arithmetic in Q(sqrt 2):
+Reads certificates/thmB_certificate.json and checks, with exact arithmetic in Q(sqrt 2):
 
   [1] the certificate identity, as a polynomial identity in the 45 Gram entries of
       (d, g0, g1, g2, g3, gs, s1, s2, s3) and the function values f0..f3, fs, h1..h3, hs:
@@ -18,7 +18,7 @@ Reads theory/checks/thmB_certificate.json and checks, with exact arithmetic in Q
       and the bound holds.
 
 Independent of thmB_make_certificate.py (nothing is imported from it).
-Usage (from the project root):  python theory/checks/thmB_verify.py
+Usage (from the repository root):  python verify/thmB_verify.py
 """
 import json
 import os

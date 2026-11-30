@@ -1,11 +1,11 @@
 import ProxExactRates.Prox
 
 /-!
-# Certificate layer pilot: one proximal gradient step, `0 < α ≤ 3/2`
+# One-step theorem, upper bound for short stepsizes `0 < α ≤ 3/2` (regime 1)
 
 Target: `F(x⁺) - F(x_*) ≤ ‖x - x_*‖² / (4α)`.
 
-Structure (the same three layers are intended for all theorems of the paper):
+Structure (the same three layers are used for every upper bound in this project):
 
 1. `gram_expand`  : a tactic turning every `‖·‖²` / `⟪·,·⟫` of linear combinations into a
    polynomial in the Gram entries `⟪bᵢ, bⱼ⟫` of the basis vectors (atoms for `ring`).
@@ -16,7 +16,7 @@ Structure (the same three layers are intended for all theorems of the paper):
 3. `one_step_rate_short` : the *function-level* statement, obtained by feeding
    `smooth_convex_interp` and the subgradient relation into 2.
 
-Certificate (from `theory/checks/thmA_certificate.json`, regime 1, multiplied by `4α`):
+Certificate (from `certificates/thmA_certificate.json`, regime 1, multiplied by `4α`):
 multipliers `λ(0,1) = λ(*,1) = λ(*,0) = 1/2`, `μ(*,1) = 1`, and
 `‖d‖² - 4α(F₁ - F_*) = 4α Σ λ·slack + ‖α(g₀+g₁+2s₁) - d‖² + (α/2)‖2g_* - g₀ - g₁‖²
                           + (α(3-2α)/2)‖g₀ - g₁‖²`.

@@ -1,7 +1,7 @@
 import ProxExactRates.GeneralL
 
 /-!
-# Theorem A under a dimension hypothesis
+# The one-step theorem under a dimension hypothesis
 
 `one_step_exact` assumes an orthonormal pair `e1, e2`.  Here such a pair is produced from two
 linearly independent vectors (one Gram–Schmidt step), hence from `1 < Module.rank ℝ E`
@@ -59,25 +59,25 @@ theorem exists_orthonormal_pair_of_two_le_finrank (h : 2 ≤ Module.finrank ℝ 
     ∃ e1 e2 : E, ‖e1‖ = 1 ∧ ‖e2‖ = 1 ∧ ⟪e1, e2⟫ = 0 :=
   exists_orthonormal_pair_of_one_lt_rank (Module.one_lt_rank_of_one_lt_finrank h)
 
-/-- **Theorem A, exact value, `rank E > 1`** (`L = 1`; the space may be infinite-dimensional). -/
+/-- **One-step theorem, exact value, `rank E > 1`** (`L = 1`; `E` may be infinite-dimensional). -/
 theorem one_step_exact_of_one_lt_rank (h : 1 < Module.rank ℝ E) {α R : ℝ}
     (hα : 0 < α) (hR : 0 < R) : IsGreatest (gapSet E α R) (W α * R ^ 2) := by
   obtain ⟨e1, e2, h1, h2, h12⟩ := exists_orthonormal_pair_of_one_lt_rank h
   exact one_step_exact h1 h2 h12 hα hR
 
-/-- **Theorem A, exact value, `dim E ≥ 2`** (`L = 1`). -/
+/-- **One-step theorem, exact value, `dim E ≥ 2`** (`L = 1`). -/
 theorem one_step_exact_of_two_le_finrank (h : 2 ≤ Module.finrank ℝ E) {α R : ℝ}
     (hα : 0 < α) (hR : 0 < R) : IsGreatest (gapSet E α R) (W α * R ^ 2) :=
   one_step_exact_of_one_lt_rank (Module.one_lt_rank_of_one_lt_finrank h) hα hR
 
-/-- **Theorem A, exact value, general `L > 0`, `rank E > 1`.** -/
+/-- **One-step theorem, exact value, general `L > 0`, `rank E > 1`.** -/
 theorem one_step_exact_general_L_of_one_lt_rank (h : 1 < Module.rank ℝ E) {L α R : ℝ}
     (hL : 0 < L) (hα : 0 < α) (hR : 0 < R) :
     IsGreatest (gapSetL E L α R) (L * W (α * L) * R ^ 2) := by
   obtain ⟨e1, e2, h1, h2, h12⟩ := exists_orthonormal_pair_of_one_lt_rank h
   exact one_step_exact_general_L h1 h2 h12 hL hα hR
 
-/-- **Theorem A, exact value, general `L > 0`, `dim E ≥ 2`.** -/
+/-- **One-step theorem, exact value, general `L > 0`, `dim E ≥ 2`.** -/
 theorem one_step_exact_general_L_of_two_le_finrank (h : 2 ≤ Module.finrank ℝ E) {L α R : ℝ}
     (hL : 0 < L) (hα : 0 < α) (hR : 0 < R) :
     IsGreatest (gapSetL E L α R) (L * W (α * L) * R ^ 2) :=

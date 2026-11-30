@@ -1,9 +1,9 @@
 """Generate the exact certificate for the 7-step silver schedule (k = 3) and write
-theory/checks/silver7_certificate.json.
+certificates/silver7_certificate.json.
 
-The multipliers below were found numerically (silver7_search.py: complementary slackness,
-facial reduction, greedy support reduction; silver7_round.py: sequential rounding to
-Q(sqrt 2) followed by an exact solve of the linear conditions).  This script
+The multipliers below were found numerically (complementary slackness, facial reduction,
+greedy support reduction; then sequential rounding to Q(sqrt 2) followed by an exact solve of
+the linear conditions; that search code is not part of this repository).  This script
   1. builds the residual matrix  S = tau*d d^T - sum lam A^f - sum mu A^h  exactly over Q(sqrt 2),
   2. checks S v1 = S v2 = 0 for the two lower-bound instances,
   3. computes an exact LDL^T factorisation (15 strictly positive pivots; the pivot order is
@@ -12,7 +12,7 @@ Q(sqrt 2) followed by an exact solve of the linear conditions).  This script
   5. writes multipliers and squares as strings.
 It is NOT the verifier: silver7_verify.py re-checks everything from the JSON alone.
 
-Usage (from the project root):  python theory/checks/silver7_make_certificate.py [main|s37] [n_orders]
+Usage (from the repository root):  python verify/silver7_make_certificate.py [main|s37] [n_orders]
 """
 import json
 import os
@@ -31,9 +31,8 @@ def q(a, b=0):
 
 
 # (i, j) -> multiplier of Qf_ij / Qh_ij ; "*" is the comparison point u (= x_* in the theorem).
-# Variant "main": 43 multipliers; the block 4..7 carries exactly the k = 2 certificate
-# (silver7_round.py n43 2e-4 0.7 k2block).  Variant "s37": 37 multipliers, the smallest
-# support found (silver7_round.py s37 1e-4 0.6).
+# Variant "main": 43 multipliers; the block 4..7 carries exactly the k = 2 certificate.
+# Variant "s37": 37 multipliers, the smallest support found.
 VARIANTS = {
     "main": ({
         (0, 1): q("5/14", "-3/14"),

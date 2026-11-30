@@ -1,10 +1,10 @@
 # Versions queried on 2026-11-28 with `python -c "import X; print(X.__version__)"` (Python 3.14.10, Windows 11).
-# Only packages imported by theory/checks/*.py, experiments/src/**/*.py, or required by experiments/PLAN.md.
+# Only packages imported by verify/*.py or experiments/src/**/*.py.
 numpy==2.5.4
 scipy==1.18.1
 cvxpy==1.9.3
 clarabel==0.11.1
 sympy==1.14.0
 matplotlib==3.11.2
-# Second SDP solver, used only for the cross-check step of the solver protocol in PLAN.md (Section 2).
+# Second SDP solver, used only for the cross-check solves (stage S3) of the experiments.
 scs==3.3.2

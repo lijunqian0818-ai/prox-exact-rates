@@ -1,9 +1,9 @@
-"""Exact (sympy) verification for theory/extras.md, Part 3: Theorem A for all alpha > 0.
+"""Exact (sympy) verification: the one-step theorem for every alpha > 0, including alpha >= 2.
 
 Re-derives, independently of thmA_verify.py, the Regime-3 certificate identity with alpha symbolic
 and a fully symbolic Gram matrix, and checks the sign conditions on [1 + 1/sqrt 2, +inf).
 
-Usage: python theory/checks/alpha_ge2_verify.py
+Usage: python verify/alpha_ge2_verify.py
 """
 import sympy as sp
 
@@ -28,7 +28,7 @@ x = {"0": d, "1": d - a * (g0 + s1), "*": sp.zeros(5, 1)}
 g = {"0": g0, "1": g1, "*": gs}
 f = {"0": f0, "1": f1, "*": fs}
 h = {"1": h1, "*": hs}
-s = {"1": s1, "*": -gs}                      # s_* = -g_* (Lemma 2)
+s = {"1": s1, "*": -gs}                      # s_* = -g_* (optimality of x_*)
 Qf = lambda i, j: f[i] - f[j] - ip(g[j], x[i] - x[j]) - sp.Rational(1, 2) * ip(g[i] - g[j], g[i] - g[j])
 Qh = lambda i, j: h[i] - h[j] - ip(s[j], x[i] - x[j])
 

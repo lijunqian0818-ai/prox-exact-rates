@@ -1,9 +1,9 @@
-"""E0 core checks (PLAN.md Section 3).  Run from the project root:
+"""E0 core checks.  Run from the repository root:
 
-    experiments/.venv/Scripts/python experiments/src/E0_core/run_e0.py [--smoke]
+    python experiments/src/E0_core/run_e0.py [--smoke]
 
 Judgement rule fixed before the first full run (2026-11-28): every SDP-based item is judged on the
-DEFAULT-settings solve (the base protocol of PLAN 2.1); the tight-settings re-solve is reported next to
+DEFAULT-settings solve (the base protocol); the tight-settings re-solve is reported next to
 it.  An item that fails at default settings but passes at tight settings is reported as
 "PASS(tight only)" and listed explicitly; it does not silently count as a plain pass.
 """
@@ -81,14 +81,14 @@ def e01(log, smoke):
         log(f"  E0.1 {name}: gap={gap:.15g} closed={closed:.15g} rel_err={gap / closed - 1:+.2e} "
             f"float_checker={'ok' if ok_float else 'FAIL'} exact_checker={'ok' if ok_exact else 'FAIL'}")
 
-    # Theorem A, row 1 (alpha = 1.2): f = 0, h = |x|/(2 alpha)
+    # one-step theorem, first extremal instance (alpha = 1.2): f = 0, h = |x|/(2 alpha)
     al, alx = mk("1.2")
     xs = run_pg([1.0], [al], lambda x: 0 * x, lambda v, a: soft(v, a / (2 * al)))
     hv = [abs(xs[1][0]) / (2 * al)]
     s1 = Q2(1) / (2 * alx)
     add("thmA_row1_alpha1.2", [al], [alx], xs, lambda x: 0 * x, [0.0], [0.0, 0.0], hv, W(al),
         [[1], [0], [0], [0], [s1]], None, [0, 0], [s1 * (1 - alx * s1)], W_exact(alx))
-    # Theorem A, row 2 (alpha = 1.6): R^2, f = z_1^2/2, h = max{0, <s, z>}
+    # one-step theorem, second extremal instance (alpha = 1.6): R^2, f = z_1^2/2, h = max{0, <s, z>}
     al, alx = mk("1.6")
     t = al - 1
     u = np.array([t / math.sqrt(1 - t * t), math.sqrt((1 - 2 * t * t) / (1 - t * t))])
@@ -108,12 +108,12 @@ def e01(log, smoke):
     add("thmA_row2_alpha1.6", [al], [alx], xs, grad, np.zeros(2), fv, hv, W(al),
         Px, [w1, w2], [w1 / 2, y[0] * y[0] * w1 / 2], [hx1], W_exact(alx))
     rows[-1]["note"] = f"exact h_1 = <s,y> = {float(hx1):.3g} (must be 0); x_1 expected y = ({-u[0] / (2 * t):.12g}, {u[1] / 2:.12g})"
-    # Theorem A, row 3 (alpha = 1.8): f = x^2/2, h = 0
+    # one-step theorem, third extremal instance (alpha = 1.8): f = x^2/2, h = 0
     al, alx = mk("1.8")
     xs = run_pg([1.0], [al], lambda x: x, lambda v, a: v)
     add("thmA_row3_alpha1.8", [al], [alx], xs, lambda x: x, [0.0], [0.5, xs[1][0] ** 2 / 2], [0.0], W(al),
         [[1], [1], [1 - alx], [0], [0]], None, [Fraction(1, 2), (1 - alx) * (1 - alx) / 2], [0], W_exact(alx))
-    # Theorem B, instance (b): f = 0, h = a|x|, silver k = 2
+    # three-step silver schedule, extremal instance f = 0, h = a|x| (silver k = 2)
     sf, sx_ = silver(2)
     a = (SQ2 - 1) / 4
     ax = (SQRT2 - 1) / 4
@@ -219,13 +219,13 @@ def e02(log, smoke):
         P = np.array([[1.0]] + [[lam * x] for x in xs] + [[0.0]] + [[0.0]] * n)
         F = [lam * x * x / 2 for x in xs] + [0.0] * n
         rr = primal_residuals(M, P @ P.T, np.array(F))
-        # ">=" is judged with the plan's general value tolerance (relative 1e-6); a first smoke test used an
-        # absolute 1e-8 here, which is below the default solver accuracy (changed before the full run, see report)
-        # PLAN v3 Section 14.2 (registered 2026-11-28 after the first round): tolerance tau = 10 * eps_nom * max(1,|q|),
+        # ">=" is judged with the general value tolerance (relative 1e-6); a first smoke test used an
+        # absolute 1e-8 here, which is below the default solver accuracy (changed before the full run)
+        # Rule of the reported run ("v3"; fixed on 2026-11-28 after the first run): tolerance tau = 10 * eps_nom * max(1,|q|),
         # eps_nom = 1e-8 (CLARABEL default nominal tolerance).  The three lines are all reported.
         diff = rp["p"] - qmax
-        ok_abs1e8 = diff >= -1e-8                                   # original line (safety factor 1): first round FAIL
-        ok_v3 = diff >= -10 * 1e-8 * max(1.0, abs(qmax))            # version-3 line (used for the verdict)
+        ok_abs1e8 = diff >= -1e-8                                   # original line (safety factor 1): FAIL in the first run
+        ok_v3 = diff >= -10 * 1e-8 * max(1.0, abs(qmax))            # line of the reported run ("v3"; used for the verdict)
         ok_rel1e6 = rp["p"] >= qmax * (1 - 1e-6)                    # line used in the first full run
         prt_ = solve_primal(M, opts=TIGHT)
         diff_tight = primal_residuals(M, prt_["G"], prt_["F"])["p"] - qmax

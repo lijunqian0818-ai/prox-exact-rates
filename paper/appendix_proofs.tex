@@ -1,12 +1,10 @@
 % =====================================================================================
 % appendix_proofs.tex -- complete proofs.  \input by main.tex inside
 %   \section{Complete proofs}\label{app:proofs}
-% Sources: theory/setup.md, theory/theorems.md, theory/proofs.md, theory/thmB_silver3.md,
-% theory/silver7.md, theory/extras.md, theory/lean_extra_report.md and the certificate
-% files in theory/checks/.  All coefficient tables are \input from paper/generated/, which
-% is written by paper/gen_cert_tables.py from the JSON certificates (never typed by hand);
-% the Lean statements of the last subsection are copied from the Lean sources by
-% paper/gen_lean_statements.py.
+% All coefficient tables are \input from generated/, which is written by
+% verify/gen_cert_tables.py from the JSON files in certificates/ (never typed by hand);
+% the Lean statements of the last subsection are copied from the Lean sources in lean/ by
+% verify/gen_lean_statements.py.
 %
 % Labels defined here that the main text may cite:
 %   app:lemmas app:upperA app:scaling app:dimone app:allalpha app:projected app:silver3
@@ -15,9 +13,8 @@
 %   app:leanstatements app:lean:defs app:lean:onestep app:lean:dimone app:lean:silver3
 %   app:lean:silver7 app:lean:proj
 %
-% Names of results other than Theorem A are taken from the macros of main.tex.  The
-% seven-step result is referred to through \SilverSevenRef; main.tex should define it,
-% e.g. \newcommand{\SilverSevenRef}{\ThmSilverSevenName~\ref{thm:silver7}}.
+% The names of the results (\PropDimOneName, \ThmSilverName, \SilverSevenRef) are the
+% macros defined in main.tex.
 % =====================================================================================
 \providecommand{\cnum}[1]{#1}      % wrapper used by the generated tables (read-back check)
 \providecommand{\cneg}[1]{#1}      % \cneg{X} stands for -X; the minus sign is printed before it
@@ -77,7 +74,7 @@ data files are what was verified.
 \paragraph{Conventions.}
 In this subsection and the next, $\E$ is a real inner product space; completeness is not
 used.  ``$f$ satisfies \ref{ass:f} with $L=1$'' is used in the form of
-Remark~\ref{rem:weak}(a): $f$ is convex and has a gradient map $\nabla f\colon\E\to\E$
+Remark~\ref{rem:weak}: $f$ is convex and has a gradient map $\nabla f\colon\E\to\E$
 with $f(x+v)=f(x)+\ip{\nabla f(x)}{v}+o(\norm{v})$, which is $1$-Lipschitz.  In a Hilbert
 space this is \ref{ass:f}; in an incomplete space the existence of $\nabla f(x)$ as a
 vector of $\E$ is part of the hypothesis.  The function $h$ is convex with values in
@@ -297,7 +294,7 @@ $\alpha>1$) $\alpha\ge\abreak$.
 
 \medskip
 In each regime the equality $M=\sum_kc_kw_kw_k^{\!\top}$ is a finite computation with
-rational functions of $\alpha$.  It was carried out by hand through the eliminations
+rational functions of $\alpha$.  It was carried out step by step through the eliminations
 just described, verified symbolically with $\alpha$ a free symbol (the difference of the
 two sides of~\eqref{eq:cert} expands to the zero polynomial), re-verified by the script
 that generated the three displays above, and proved in Lean (theorems
@@ -560,7 +557,7 @@ extended to all $\alpha\ge\abreak$.  We go through the places where the range of
 could enter the proofs.  Take $L=1$.
 
 \paragraph{Upper bound.}
-(1) Lemmas~\ref{lem:descent}, \ref{lem:interp} and~\ref{lem:opt} do not involve $\alpha$,
+(1) Lemmas~\ref{lem:interp}, \ref{lem:opt} and~\ref{lem:descent} do not involve $\alpha$,
 and Lemma~\ref{lem:prox} holds for every $\alpha>0$; so the six inequalities used by the
 certificates hold for every $\alpha>0$.  Existence of the prox point $x_1$ is also
 independent of the size of $\alpha$: on a Hilbert space it follows from
@@ -810,7 +807,7 @@ Altschuler~\cite[Appendix~A.2]{bok2025accelerating} apply it to the silver sched
 which gives the value $1/(4\rho^k-4)$, and report that numerical solutions
 of the performance-estimation problem suggest that this value is tight; the bound proved
 there for $n=2^k-1$ steps is $\rho/(\sqrt2(4\rho^k-2))$, which for $k=3$ evaluates to
-approximately $0.0314475$ (evaluated from their formula).  The ratio of the two
+approximately $0.0314475$.  The ratio of the two
 constants is approximately $0.60819$.
 
 \paragraph{Notation.}

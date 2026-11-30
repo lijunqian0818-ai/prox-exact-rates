@@ -1,16 +1,16 @@
-"""E2, PLAN.md version 3, Section 14.4: second confirmation of the silver values that does not rely on SCS.
+"""E2: second confirmation of the silver values that does not rely on SCS.
 
-    experiments/.venv/Scripts/python experiments/src/E2_silver/run_confirm.py [--smoke] [--kmax 5]
+    python experiments/src/E2_silver/run_confirm.py [--smoke] [--kmax 5]
 
-Registered 2026-11-28 AFTER the first-round results (confirmatory, not blind).  For each k:
+Fixed on 2026-11-28 AFTER the first run (confirmatory, not blind).  For each k:
   (A) hybrid interval: exact check over Q(sqrt 2) of the Bok-Altschuler instance (objective exactly c) as the
       lower end; CLARABEL dual point (S1 raw, S1 polished, S2 raw, S2 polished: first with passing residuals) as
       the upper end.  Pass: exact check ok and -1e-6 <= (d_A - c)/c <= 1e-6.
   (B) CLARABEL on the diagonally rescaled model (Lam = diag(1, a, .., a), a = 1/(2(rho^k - 1)), F = c Ft, rows / c),
       S1 and S2 settings; solutions mapped back and residuals recomputed in the ORIGINAL model.  Pass: first
-      setting whose stage test (a)(b)(c) of Section 14.1 passes has -1e-6 <= delta_d <= 1e-6.
+      setting whose admissibility test (a)(b)(c) passes has -1e-6 <= delta_d <= 1e-6.
   (C) diagnostic margin SDP (floor = c(1 + 2e-5)) on the unscaled and on the rescaled model (CLARABEL tight).
-Nothing here enters the arbitration of Section 14.1.  NUMERICAL EVIDENCE ONLY (except the exact check in (A)).
+Nothing here enters the arbitration.  NUMERICAL EVIDENCE ONLY (except the exact check in (A)).
 """
 import argparse
 import os
@@ -58,7 +58,7 @@ def main():
     log = Tee(os.path.join(out, "confirm_log.txt"))
     kmax = 2 if args.smoke else args.kmax
     t0 = time.time()
-    log(f"E2 second confirmation (PLAN v3 14.4)  start {time.strftime('%Y-%m-%d %H:%M:%S')}  smoke={args.smoke} kmax={kmax}")
+    log(f"E2 second confirmation  start {time.strftime('%Y-%m-%d %H:%M:%S')}  smoke={args.smoke} kmax={kmax}")
     log(versions())
     rows = []
     for k in range(1, kmax + 1):

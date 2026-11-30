@@ -7,7 +7,7 @@ objective F(x_n) - F(x_*), and compares with the value conjectured in
 Bok & Altschuler (arXiv:2412.05497, Appendix A.2):  1 / (4 rho^k - 4),  n = 2^k - 1.
 
 Written from scratch (cvxpy); no third-party PEP code is used.
-Usage: python theory/checks/pep_prox_silver.py [kmax]
+Usage: python verify/pep_prox_silver.py [kmax]
 """
 import sys
 import numpy as np

@@ -3,7 +3,7 @@ import Mathlib
 /-!
 # Basic definitions for exact rates of proximal gradient descent
 
-Design decisions (see `theory/lean_pilot_report.md` for the discussion):
+Design decisions:
 
 * **Gradient.** We carry an explicit gradient map `f' : E → E` and the hypothesis
   `∀ x, HasGradAt f (f' x) x`, where `HasGradAt f g x := HasFDerivAt f (innerSL ℝ g) x`.

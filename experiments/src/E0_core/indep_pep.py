@@ -1,4 +1,4 @@
-"""Independent small PEP models for n = 1 and n = 2 (PLAN.md E0.5).
+"""Independent small PEP models for n = 1 and n = 2 (check E0.5).
 
 Deliberately different from pep_common.build: the Gram basis consists of the POINTS and the
 gradients (x_0, x_1, [x_2], g_0, g_1, [g_2], g_*), with x_* = 0; the subgradients are derived,

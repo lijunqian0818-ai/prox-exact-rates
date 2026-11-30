@@ -1,4 +1,4 @@
-"""Primal-side witnesses (PLAN.md section 2.3): recovery from a Gram matrix, LP repair of the
+"""Primal-side witnesses: recovery from a Gram matrix, LP repair of the
 function values, floating-point check (V1), exact rational check (V2), explicit instance (V3).
 
 A witness is finite data  d = x_0 - x_*,  g_0..g_n, g_*,  s_1..s_n  (vectors in R^r),
@@ -72,7 +72,7 @@ def exact_step(a):
 
 
 def recover(B, steps, G, c, do_v2=True):
-    """PLAN 2.3 steps 1-6.  Returns dict (found, v1, v2, obj, rank, eta, ...) -- obj is the
+    """Witness recovery, all steps.  Returns dict (found, v1, v2, obj, rank, eta, ...) -- obj is the
     float objective of the repaired data; 'found' means LP feasible and V1 passed."""
     n = B["n"]
     w, V = np.linalg.eigh(G)

@@ -1,9 +1,9 @@
 import ProxExactRates.CertSilver3
 
 /-!
-# Theorem B (lower bound and exactness): the constant `(√2 - 1)/8` cannot be improved
+# Three silver steps (lower bound and exactness): the constant `(√2 - 1)/8` cannot be improved
 
-Instance (b) of `theory/thmB_silver3.md`, Section 5, on `E = ℝ`, scaled by `R > 0`:
+The extremal instance, on `E = ℝ`, scaled by `R > 0`:
 
 `f = 0`, `h(x) = b·|x|` with `b = (√2 - 1)/4 · R`, `x₀ = R`, `x_* = 0`.
 
@@ -60,7 +60,7 @@ theorem isProx_mul_abs {b α z : ℝ} (hb : 0 ≤ b) (hα : 0 < α) (hz : α * b
 
 end Silver3
 
-/-- **Lower-bound instance for Theorem B, with `r` in place of `√2`.**
+/-- **Lower-bound instance for the three-step silver bound, with `r` in place of `√2`.**
 `f = 0`, `h = b|·|`, `b = (r - 1)/4 · R`, `x₀ = R`, `x_* = 0`; the three iterates are
 `R - r b`, `R - r b - 2b`, `R - r b - 2b - r b = R/2`. -/
 theorem silver3_lower_instance_of_sq_two {r R : ℝ} (hr : 0 < r) (hr2 : r ^ 2 = 2) (hR : 0 < R) :
@@ -104,9 +104,9 @@ theorem silver3_lower_instance_of_sq_two {r R : ℝ} (hr : 0 < r) (hr2 : r ^ 2 =
     rw [hbdef]
     ring
 
-/-- **Lower-bound instance for Theorem B.**  For every `R > 0` there is a one-dimensional
-instance with `h` finite everywhere, satisfying every hypothesis of `silver3_upper_bound`,
-with `‖x₀ - x_*‖ = R` and `F(x₃) - F(x_*) = (√2 - 1)/8 · R²`. -/
+/-- **Lower-bound instance for the three-step silver bound.**  For every `R > 0` there is a
+one-dimensional instance with `h` finite everywhere, satisfying every hypothesis of
+`silver3_upper_bound`, with `‖x₀ - x_*‖ = R` and `F(x₃) - F(x_*) = (√2 - 1)/8 · R²`. -/
 theorem silver3_lower_instance {R : ℝ} (hR : 0 < R) :
     ∃ (f h f' : ℝ → ℝ) (x0 x1 x2 x3 xs : ℝ),
       ConvexOn ℝ univ f ∧ (∀ x, HasGradAt f (f' x) x) ∧ GradLipschitz f' 1 ∧
@@ -120,8 +120,8 @@ theorem silver3_lower_instance {R : ℝ} (hR : 0 < R) :
     silver3_lower_instance_of_sq_two (Real.sqrt_pos.mpr two_pos) (Real.sq_sqrt two_pos.le) hR
   exact ⟨f, h, f', x0, x1, x2, x3, xs, h1, h2, h3, h4, h5, h6, h7, h8, h9, by rw [h11, h9]⟩
 
-/-- **The constant of Theorem B cannot be improved.**  If `c` is such that the bound
-`F(x₃) - F(x_*) ≤ c · ‖x₀ - x_*‖²` holds for every one-dimensional instance (`E = ℝ`,
+/-- **The constant of the three-step silver bound cannot be improved.**  If `c` is such that the
+bound `F(x₃) - F(x_*) ≤ c · ‖x₀ - x_*‖²` holds for every one-dimensional instance (`E = ℝ`,
 `h` finite everywhere), then `(√2 - 1)/8 ≤ c`. -/
 theorem silver3_constant_optimal (c : ℝ)
     (hc : ∀ (f h f' : ℝ → ℝ) (x0 x1 x2 x3 xs : ℝ),
@@ -138,7 +138,7 @@ theorem silver3_constant_optimal (c : ℝ)
   rw [h10, h9] at this
   linarith
 
-/-- **Theorem B (exact worst-case constant of the three-step silver schedule, `L = 1`).**
+/-- **Exact worst-case constant of the three-step silver schedule, `L = 1`.**
 
 1. *Upper bound.*  In every real inner product space `E`: if `f` is convex with 1-Lipschitz
    gradient, `h` is convex on a convex domain `D`, `xs` minimises `f + h` over `D` and

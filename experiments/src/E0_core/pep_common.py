@@ -8,8 +8,8 @@ Variants: has_h=False (h = 0: s = 0, g_* = 0, basis d, g_0..g_n);
           has_f=False (f = 0: g = 0, s_* = 0, basis d, s_1..s_n).
 Every constraint k reads   a_k . F + <A_k, G> >= 0   (F = vector of function values, f_* = h_* = 0).
 
-Written from scratch on top of cvxpy (PLAN.md 2.1); same model as theory/checks/pep_prox_silver.py
-(primal) and theory/checks/thmB_search.py (dual), which are not modified.
+Written from scratch on top of cvxpy; same primal model as verify/pep_prox_silver.py (paper, appendix "Experimental details",
+"The performance-estimation problem").
 """
 import time
 import warnings
@@ -151,7 +151,8 @@ def solve_dual(M, R=1.0, solver="CLARABEL", opts=None, support=None):
 
 
 # ---------------------------------------------------------------------------------------------
-# PLAN.md version 3, Sections 14.3 / 14.4 (registered 2026-11-28, after the first-round results)
+# Back-up witness procedure (margin SDP); fixed on 2026-11-28, after the first run (paper, appendix "Experimental details",
+# "Witness recovery")
 def solve_margin(M, floor, R=1.0, solver="CLARABEL", opts=None):
     """Margin SDP (fallback way of FINDING a witness; the witness is verified independently):
         max t  s.t.  a_k.F + <A_k,G> >= t,  R^2 - <D,G> >= t,  obj.F - floor >= t,  G PSD."""

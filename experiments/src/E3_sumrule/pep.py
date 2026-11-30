@@ -4,7 +4,7 @@
     f convex 1-smooth, h closed convex proper, ||x_0 - x_*|| <= 1, objective F(x_n) - F(x_*).
 
 Both forms are assembled directly in CLARABEL's standard form (no cvxpy), because E3 needs
-several 10^5 solves.  The constraint data follow theory/checks/thmB_search.py::build:
+several 10^5 solves.  The constraint data are:
 
     Qf_ij = f_i - f_j - <g_j, x_i - x_j> - 1/2 ||g_i - g_j||^2 >= 0   (i != j in {0..n, *})
     Qh_ij = h_i - h_j - <s_j, x_i - x_j> >= 0                           (i != j in {1..n, *})
@@ -26,7 +26,7 @@ import clarabel
 
 SQ2 = np.sqrt(2.0)
 SETTINGS = {
-    # "default" = CLARABEL defaults (tol 1e-8, max_iter 200); "tight" = PLAN.md section 2.2
+    # "default" = CLARABEL defaults (tol 1e-8, max_iter 200); "tight" = the tightened settings of the audit re-solve
     "default": dict(),
     "tight": dict(tol_gap_abs=1e-10, tol_gap_rel=1e-10, tol_feas=1e-10, max_iter=500),
 }

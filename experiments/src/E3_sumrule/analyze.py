@@ -1,6 +1,6 @@
 """E3: tables computed from the raw CSVs -> results/E3_sumrule/summary.json and summary.txt.
 
-Area statistics follow PLAN.md section 6: leaf cells of the adaptive tree, area-weighted on the
+Area statistics: leaf cells of the adaptive tree, area-weighted on the
 fixed comparison domain; a cell counts as holds / fails only if all 4 corners agree, otherwise
 'unresolved'.  The same cell rule is used for Condat-Richtarik condition (5) and for the
 quadratic necessary condition.  Nothing here is a proof.
@@ -50,7 +50,7 @@ def label_stats(rows):
              status_tight_primal=dict(C(r["tight_p_status"] for r in rows)),
              status_tight_dual=dict(C(r["tight_d_status"] for r in rows)),
              dual_source_tight=dict(C(r["tight_d_src"] for r in rows)))
-    # PLAN v3 14.1: arbitration bookkeeping ('label' is the version-3 label; 'label_union' the first-round rule)
+    # arbitration bookkeeping ('label' is the label of the reported run, "v3"; 'label_union' the rule of the first run)
     d["v3_subclass"] = dict(C("%s/%s" % (r["label"], r["subclass"]) for r in rows))
     d["v3_arb_stage"] = dict(C(r.get("arb_stage", "") or "none" for r in rows))
     d["v3_arb_stage_by_label"] = dict(C("%s@%s" % (r["label"], r.get("arb_stage", "") or "none") for r in rows))

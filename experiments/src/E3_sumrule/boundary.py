@@ -6,10 +6,10 @@
                  t_fails - t_holds is the width of the undetermined band at that location.
                  Bisection assumes ONE transition inside the (already h0/8-wide) grid bracket;
                  this is a local assumption, not a global one.  Output: <family>_boundary.csv.
-                 Used by the "outside the plan" exploration (explore_fit.py) and by the report.
-(2) `offsets`  : PLAN E0.4 for E3: at 6 transition locations per family, evaluate the schedule
+                 Used by the exploratory fit (explore_fit.py) and by the tables of the paper.
+(2) `offsets`  : the analogue of check E0.4 for E3: at 6 transition locations per family, evaluate the schedule
                  at geometric offsets +-10^-j (j = 1..8) from the bisected transition, along
-                 the swept coordinate (NOT along the true normal -- deviation, see report).
+                 the swept coordinate (NOT along the true normal -- a deviation from the protocol).
                  Output: breakpoints.csv.
 NUMERICAL EVIDENCE ONLY.
 

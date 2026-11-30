@@ -1,6 +1,6 @@
-"""Symbolic verification of Theorem A (exact one-step worst case of proximal gradient).
+"""Symbolic verification of the one-step theorem (exact one-step worst case of proximal gradient).
 
-Run from the project root:   python theory/checks/thmA_verify.py
+Run from the repository root:   python verify/thmA_verify.py
 Prints PASS/FAIL for every check.  The certificate data file thmA_certificate.json is
 re-derived from the formulas in this script and compared with the stored file (check
 "stored certificate file"); it is (re)written only with the option --export or if absent.
@@ -110,7 +110,7 @@ def check_endpoints():
            and sp.simplify(W3.subs(a, a2) - sp.Rational(1, 4)) == 0)
     report("W is C^1 at alpha = 1+1/sqrt(2) (tangency)",
            sp.simplify(sp.diff(W2, a).subs(a, a2) - sp.diff(W3, a).subs(a, a2)) == 0)
-    # ordering facts used in the remarks of proofs.md
+    # ordering facts used in the paper's discussion of the middle regime
     report("1/(8a(2-a)) - (a-1)^2/2 = (2(a-1)^2-1)^2 / (8a(2-a))  (middle formula >= quadratic one)",
            sp.simplify(W2 - W3 - K ** 2 / (8 * a * (2 - a))) == 0)
     report("1/(8a(2-a)) - 1/(4a) = (2a-3)/(8a(2-a))",

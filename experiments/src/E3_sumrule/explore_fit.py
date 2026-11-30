@@ -1,4 +1,4 @@
-"""OUTSIDE THE PLAN (exploration only): guess closed-form pieces of the numerical boundary.
+"""NOT PART OF THE PRE-SPECIFIED PROTOCOL (exploration only): guess closed-form pieces of the numerical boundary.
 
 Everything here was guessed AFTER looking at the E3 data and is tested on the same data, so the
 agreement below is a fit error, not a validation.  Nothing is a result.

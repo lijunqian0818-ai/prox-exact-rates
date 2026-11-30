@@ -4,8 +4,8 @@ import ProxExactRates.Silver3Lower
 /-!
 # General smoothness constant `L > 0`
 
-Everything in the other files is stated for `L = 1`.  Here the rescaling of
-`theory/setup.md`, Section 5, is formalised: `(f, h) ↦ (c f, c h)` with `c > 0` turns an
+Everything in the other files is stated for `L = 1`.  Here the rescaling to a general
+smoothness constant is formalised: `(f, h) ↦ (c f, c h)` with `c > 0` turns an
 instance with constant `L` and stepsize `α` into one with constant `c L` and stepsize `α / c`,
 with the same iterates and the gap multiplied by `c`.
 
@@ -80,8 +80,8 @@ theorem scale_isProxWithin {h : E → ℝ} {f' : E → E} {D : Set E} {α β c :
 
 /-! ### One step, general `L` -/
 
-/-- The hypotheses of Theorem A for a general smoothness constant `L` and a finite-valued `h`
-(`D = univ`), bundled.  `OneStepInstanceL 1` is `OneStepInstance`. -/
+/-- The hypotheses of the one-step theorem for a general smoothness constant `L` and a
+finite-valued `h` (`D = univ`), bundled.  `OneStepInstanceL 1` is `OneStepInstance`. -/
 structure OneStepInstanceL (L α : ℝ) (f h : E → ℝ) (f' : E → E) (x0 x1 xs : E) : Prop where
   f_convex : ConvexOn ℝ univ f
   f_grad : ∀ x, HasGradAt f (f' x) x
@@ -96,7 +96,7 @@ theorem oneStepInstanceL_one_iff {α : ℝ} {f h : E → ℝ} {f' : E → E} {x0
   ⟨fun I => ⟨I.f_convex, I.f_grad, I.f_lip, I.h_convex, I.h_cont, I.minimizer, I.prox⟩,
    fun I => ⟨I.f_convex, I.f_grad, I.f_lip, I.h_convex, I.h_cont, I.minimizer, I.prox⟩⟩
 
-/-- From `L = 1` to general `L` (`setup.md`, Section 5, second direction): an `L = 1`
+/-- From `L = 1` to general `L` (second direction of the rescaling): an `L = 1`
 instance with stepsize `α L` gives, after multiplying `f, h` by `L`, an `L`-instance with
 stepsize `α` and the same points. -/
 theorem OneStepInstance.scaleL {L α : ℝ} {f h : E → ℝ} {f' : E → E} {x0 x1 xs : E}
@@ -128,7 +128,7 @@ theorem gapSetL_one (α R : ℝ) : gapSetL E 1 α R = gapSet E α R := by
   ext v
   simp only [gapSetL, gapSet, mem_ofPred_eq, oneStepInstanceL_one_iff]
 
-/-- **Theorem A (b), general `L`**: the value `L * W (α L) * R²` is attained. -/
+/-- **One-step theorem (ii), general `L`**: the value `L * W (α L) * R²` is attained. -/
 theorem W_attained_general_L {e1 e2 : E} (he1 : ‖e1‖ = 1) (he2 : ‖e2‖ = 1)
     (h12 : ⟪e1, e2⟫ = 0) {L α R : ℝ} (hL : 0 < L) (hα : 0 < α) (hR : 0 < R) :
     L * W (α * L) * R ^ 2 ∈ gapSetL E L α R := by
@@ -138,8 +138,8 @@ theorem W_attained_general_L {e1 e2 : E} (he1 : ‖e1‖ = 1) (he2 : ‖e2‖ = 
   rw [mul_assoc, ← hg]
   ring
 
-/-- **Theorem A, exact value for a general smoothness constant `L > 0`.**  In any real inner
-product space containing an orthonormal pair, for every stepsize `α > 0` and `R > 0`, the
+/-- **One-step theorem, exact value for a general smoothness constant `L > 0`.**  In any real
+inner product space containing an orthonormal pair, for every stepsize `α > 0` and `R > 0`, the
 worst-case gap after one proximal gradient step is exactly `L * W (α L) * R²`. -/
 theorem one_step_exact_general_L {e1 e2 : E} (he1 : ‖e1‖ = 1) (he2 : ‖e2‖ = 1)
     (h12 : ⟪e1, e2⟫ = 0) {L α R : ℝ} (hL : 0 < L) (hα : 0 < α) (hR : 0 < R) :
@@ -151,7 +151,7 @@ theorem one_step_exact_general_L {e1 e2 : E} (he1 : ‖e1‖ = 1) (he2 : ‖e2�
 
 end Scaling
 
-/-- Theorem A, exact value for general `L` on `ℝ²`. -/
+/-- One-step theorem, exact value for general `L` on `ℝ²`. -/
 theorem one_step_exact_general_L_euclid {L α R : ℝ} (hL : 0 < L) (hα : 0 < α) (hR : 0 < R) :
     IsGreatest (gapSetL (EuclideanSpace ℝ (Fin 2)) L α R) (L * W (α * L) * R ^ 2) :=
   one_step_exact_general_L (e1 := EuclideanSpace.single 0 1) (e2 := EuclideanSpace.single 1 1)
@@ -159,7 +159,7 @@ theorem one_step_exact_general_L_euclid {L α R : ℝ} (hL : 0 < L) (hα : 0 < �
 
 /-! ### One step on the real line, general `L` -/
 
-/-- **Proposition A.2 (a) for general `L > 0`**: on the real line
+/-- **Dimension-one proposition (a) for general `L > 0`**: on the real line
 `F(p) - F(xs) ≤ L * W₁ (α L) * (x - xs)²`. -/
 theorem one_step_le_W₁_general_L {f h f' : ℝ → ℝ} {D : Set ℝ} {L α x p xs : ℝ}
     (hLpos : 0 < L) (hα : 0 < α)
@@ -181,8 +181,8 @@ theorem one_step_le_W₁_general_L {f h f' : ℝ → ℝ} {D : Set ℝ} {L α x 
   rw [e, inv_mul_le_iff₀ hLpos] at key
   linarith
 
-/-- **Proposition A.2, exact value for general `L > 0`**: on the real line the one-step worst
-case is exactly `L * W₁ (α L) * R²`. -/
+/-- **Dimension-one proposition, exact value for general `L > 0`**: on the real line the
+one-step worst case is exactly `L * W₁ (α L) * R²`. -/
 theorem one_step_exact_real_general_L {L α R : ℝ} (hL : 0 < L) (hα : 0 < α) (hR : 0 < R) :
     IsGreatest (gapSetL ℝ L α R) (L * W₁ (α * L) * R ^ 2) := by
   constructor
@@ -203,7 +203,7 @@ section Silver
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {f h : E → ℝ} {f' : E → E} {D : Set E} {L : ℝ} {x0 x1 x2 x3 xs : E}
 
-/-- **Theorem B, upper bound for general `L > 0`, arbitrary comparison point `xs ∈ D`.**
+/-- **Three-step silver bound for general `L > 0`, arbitrary comparison point `xs ∈ D`.**
 Stepsizes `(√2/L, 2/L, √2/L)`. -/
 theorem silver3_rate_prox_general_L (hLpos : 0 < L)
     (hconv : ConvexOn ℝ univ f) (hf : ∀ x, HasGradAt f (f' x) x) (hL : GradLipschitz f' L)
@@ -227,7 +227,7 @@ theorem silver3_rate_prox_general_L (hLpos : 0 < L)
   rw [e, inv_mul_le_iff₀ hLpos] at key
   linarith
 
-/-- **Theorem B, upper bound for general `L > 0`** (genuine prox, genuine minimiser):
+/-- **Three-step silver bound for general `L > 0`** (genuine prox, genuine minimiser):
 with stepsizes `(√2/L, 2/L, √2/L)`, `F(x₃) - F(x_*) ≤ L (√2 - 1)/8 · ‖x₀ - x_*‖²`. -/
 theorem silver3_upper_bound_general_L (hLpos : 0 < L)
     (hconv : ConvexOn ℝ univ f) (hf : ∀ x, HasGradAt f (f' x) x) (hL : GradLipschitz f' L)
@@ -240,8 +240,8 @@ theorem silver3_upper_bound_general_L (hLpos : 0 < L)
 
 end Silver
 
-/-- The hypotheses of Theorem B on the real line for a general `L` (finite-valued `h`),
-bundled: three proximal gradient steps with stepsizes `(√2/L, 2/L, √2/L)`. -/
+/-- The hypotheses of the three-step silver bound on the real line for a general `L`
+(finite-valued `h`), bundled: three proximal gradient steps with stepsizes `(√2/L, 2/L, √2/L)`. -/
 structure Silver3InstanceL (L : ℝ) (f h f' : ℝ → ℝ) (x0 x1 x2 x3 xs : ℝ) : Prop where
   f_convex : ConvexOn ℝ univ f
   f_grad : ∀ x, HasGradAt f (f' x) x
@@ -252,7 +252,7 @@ structure Silver3InstanceL (L : ℝ) (f h f' : ℝ → ℝ) (x0 x1 x2 x3 xs : �
   prox2 : IsProxWithin h univ (2 / L) (x1 - (2 / L) • f' x1) x2
   prox3 : IsProxWithin h univ (Real.sqrt 2 / L) (x2 - (Real.sqrt 2 / L) • f' x2) x3
 
-/-- **Theorem B, attainment for general `L > 0`**: for every `R > 0` there is a
+/-- **Three-step silver schedule, attainment for general `L > 0`**: for every `R > 0` there is a
 one-dimensional `L`-instance with `‖x₀ - x_*‖ = R` and
 `F(x₃) - F(x_*) = L (√2 - 1)/8 · R²`. -/
 theorem silver3_lower_instance_general_L {L R : ℝ} (hL : 0 < L) (hR : 0 < R) :
@@ -280,10 +280,10 @@ def silver3GapSetL (L R : ℝ) : Set ℝ :=
   {v | ∃ (f h f' : ℝ → ℝ) (x0 x1 x2 x3 xs : ℝ), Silver3InstanceL L f h f' x0 x1 x2 x3 xs ∧
     ‖x0 - xs‖ = R ∧ f x3 + h x3 - (f xs + h xs) = v}
 
-/-- **Theorem B, exact value for general `L > 0` (real line).**  Over one-dimensional
-instances the worst-case gap after the three silver steps `(√2/L, 2/L, √2/L)` is exactly
-`L (√2 - 1)/8 · R²`.  (The upper bound holds in every real inner product space:
-`silver3_upper_bound_general_L`.) -/
+/-- **Three-step silver schedule, exact value for general `L > 0` (real line).**  Over
+one-dimensional instances the worst-case gap after the three silver steps
+`(√2/L, 2/L, √2/L)` is exactly `L (√2 - 1)/8 · R²`.  (The upper bound holds in every real inner
+product space: `silver3_upper_bound_general_L`.) -/
 theorem silver3_exact_general_L {L R : ℝ} (hL : 0 < L) (hR : 0 < R) :
     IsGreatest (silver3GapSetL L R) (L * ((Real.sqrt 2 - 1) / 8) * R ^ 2) := by
   refine ⟨silver3_lower_instance_general_L hL hR, ?_⟩
@@ -292,8 +292,8 @@ theorem silver3_exact_general_L {L R : ℝ} (hL : 0 < L) (hR : 0 < R) :
     I.minimizer I.prox1 I.prox2 I.prox3
   rwa [hn] at this
 
-/-- The constant of Theorem B cannot be improved, general `L`: any `c` valid for all
-one-dimensional `L`-instances satisfies `L (√2 - 1)/8 ≤ c`. -/
+/-- The constant of the three-step silver bound cannot be improved, general `L`: any `c` valid
+for all one-dimensional `L`-instances satisfies `L (√2 - 1)/8 ≤ c`. -/
 theorem silver3_constant_optimal_general_L {L : ℝ} (hL : 0 < L) (c : ℝ)
     (hc : ∀ (f h f' : ℝ → ℝ) (x0 x1 x2 x3 xs : ℝ), Silver3InstanceL L f h f' x0 x1 x2 x3 xs →
       f x3 + h x3 - (f xs + h xs) ≤ c * ‖x0 - xs‖ ^ 2) :

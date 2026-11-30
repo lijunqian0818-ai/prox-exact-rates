@@ -1,4 +1,4 @@
-E2 second confirmation (PLAN v3 14.4)  start 2026-11-28 22:46:10  smoke=True kmax=2
+E2 second confirmation  start 2026-11-28 22:46:10  smoke=True kmax=2
 python 3.14.10, numpy 2.5.4, scipy 1.18.1, cvxpy 1.9.3, clarabel 0.11.1, scs 3.3.2, sympy 1.14.0
 k=1 (A) candidate S1:raw       status=optimal d=0.1767766924393 delta_d=-1.616e-08 min_mult=2.05e-08 lam_min_S=-1.41e-08 eq=8.94e-14 residuals_ok=False
 k=1 (A) candidate S1:polished  status=optimal d=0.1767766924393 delta_d=-1.616e-08 min_mult=2.05e-08 lam_min_S=-1.41e-08 eq=1.11e-16 residuals_ok=False

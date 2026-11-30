@@ -1,20 +1,20 @@
 import ProxExactRates.OneStepExact
 
 /-!
-# Proposition A.2: one proximal gradient step on the real line (`L = 1`)
+# The dimension-one proposition: one proximal gradient step on the real line (`L = 1`)
 
 On `E = ℝ` the exact worst case of one proximal gradient step is
 
 `W₁ α = max (1/(4α)) ((α-1)²/2)`,
 
-which is strictly smaller than the constant `W α` of Theorem A on the open middle regime
-`(3/2, 1 + 1/√2)`.  The proof follows `theory/proofs.md`, Section 4a: on the line the
+which is strictly smaller than the constant `W α` of the one-step theorem on the open middle
+regime `(3/2, 1 + 1/√2)`.  The proof follows the paper (appendix "Dimension one"): on the line the
 monotonicity of `f'` and of the subdifferential of `h` are statements about *signs* of
 scalars, and a case analysis on the sign of `x₁ - x_*` finishes.
 
-Main results:
+Main results ((a)-(d) are the parts of the proposition as stated in the paper):
 
-* `onedim_core`            : the scalar statement (facts (F1)-(F3) of Section 4a ⟹ bound).
+* `onedim_core`            : the scalar statement (facts (F1)-(F3) of that proof ⟹ bound).
 * `one_step_le_W₁`         : (a) upper bound `F x₁ - F x_* ≤ W₁ α * (x₀ - x_*)²` (any domain `D`).
 * `W₁_attained_real`       : (b) equality is attained (instances `lower_short_real`,
                              `lower_long_real`).
@@ -29,7 +29,7 @@ open scoped RealInnerProductSpace
 
 namespace ProxExactRates
 
-/-- The exact one-step worst-case constant on the real line (Proposition A.2, `L = 1`). -/
+/-- The exact one-step worst-case constant on the real line (dimension-one proposition, `L = 1`). -/
 noncomputable def W₁ (α : ℝ) : ℝ := max (1 / (4 * α)) ((α - 1) ^ 2 / 2)
 
 theorem W₁_nonneg {α : ℝ} (hα : 0 < α) : 0 ≤ W₁ α :=
@@ -38,7 +38,7 @@ theorem W₁_nonneg {α : ℝ} (hα : 0 < α) : 0 ≤ W₁ α :=
 theorem W₁_pos {α : ℝ} (hα : 0 < α) : 0 < W₁ α :=
   lt_max_of_lt_left (by positivity)
 
-/-! ### The scalar core of Section 4a -/
+/-! ### The scalar core of the proof -/
 
 /-- Sign transfer on the line: if `a * b ≥ 0`, `|a| ≤ |b|` and `b ≥ 0`, then `a ≥ 0`.
 (When `b = 0` the Lipschitz bound forces `a = 0`.) -/
@@ -79,7 +79,7 @@ theorem onedim_core_nonneg {α d u g0 g1 gs s1 gap : ℝ} (hα : 0 < α) (hd : 0
       by_contra h
       have : (α - 1) * d ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (by linarith) hd
       linarith
-    -- the algebraic identity of Section 4a (multiplied by `α`), with `y = -u`
+    -- the algebraic identity of the paper's proof (multiplied by `α`), with `y = -u`
     have key : α * ((g1 + s1) * u - (g1 - gs) ^ 2 / 2)
         = (α - 1) * d * (-u) - (2 - α) / 2 * u ^ 2 - α * (-u) * (d - (g0 - gs))
           - α * (-u - (gs - g1)) ^ 2 / 2 := by
@@ -129,8 +129,8 @@ theorem onedim_core_nonneg {α d u g0 g1 gs s1 gap : ℝ} (hα : 0 < α) (hd : 0
     have h3 : gap ≤ 1 / (4 * α) * d ^ 2 := by linarith
     exact h3.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hd2)
 
-/-- **Scalar core of Proposition A.2** (no sign assumption on `d`): the case `d < 0` is the
-reflection `x ↦ -x` of the case `d ≥ 0`. -/
+/-- **Scalar core of the dimension-one proposition** (no sign assumption on `d`): the case
+`d < 0` is the reflection `x ↦ -x` of the case `d ≥ 0`. -/
 theorem onedim_core {α d u g0 g1 gs s1 gap : ℝ} (hα : 0 < α)
     (hstep : d - u = α * (g0 + s1))
     (m0 : 0 ≤ (g0 - gs) * d) (l0 : |g0 - gs| ≤ |d|)
@@ -163,9 +163,9 @@ section Upper
 
 variable {f h f' : ℝ → ℝ} {D : Set ℝ} {α x p xs : ℝ}
 
-/-- **Proposition A.2 (a), upper bound on the real line** (`L = 1`).  `f : ℝ → ℝ` convex with
-1-Lipschitz derivative `f'`, `h` convex on the convex domain `D ⊆ ℝ`, `xs` a minimiser of
-`f + h` over `D`, `p = prox_{αh}(x - α f'(x))`.  Then
+/-- **Dimension-one proposition (a), upper bound on the real line** (`L = 1`).  `f : ℝ → ℝ`
+convex with 1-Lipschitz derivative `f'`, `h` convex on the convex domain `D ⊆ ℝ`, `xs` a minimiser
+of `f + h` over `D`, `p = prox_{αh}(x - α f'(x))`.  Then
 `F(p) - F(xs) ≤ max (1/(4α)) ((α-1)²/2) * (x - xs)²`, for every `α > 0`. -/
 theorem one_step_le_W₁ (hα : 0 < α)
     (hconv : ConvexOn ℝ univ f) (hf : ∀ x, HasGradAt f (f' x) x) (hL : GradLipschitz f' 1)
@@ -215,8 +215,8 @@ end Upper
 
 /-! ### (b) Attainment and the exact value on the line -/
 
-/-- **Proposition A.2 (b)**: for every `α > 0` and `R > 0` the value `W₁ α * R²` is attained
-by a one-dimensional instance with `‖x₀ - x_*‖ = R`. -/
+/-- **Dimension-one proposition (b)**: for every `α > 0` and `R > 0` the value `W₁ α * R²` is
+attained by a one-dimensional instance with `‖x₀ - x_*‖ = R`. -/
 theorem W₁_attained_real {α R : ℝ} (hα : 0 < α) (hR : 0 < R) :
     ∃ (f h f' : ℝ → ℝ) (x0 x1 xs : ℝ), OneStepInstance α f h f' x0 x1 xs ∧
       ‖x0 - xs‖ = R ∧ f x1 + h x1 - (f xs + h xs) = W₁ α * R ^ 2 := by
@@ -226,8 +226,8 @@ theorem W₁_attained_real {α R : ℝ} (hα : 0 < α) (hR : 0 < R) :
   · obtain ⟨I, hn, hg⟩ := lower_long_real hα hR
     exact ⟨_, _, _, _, _, _, I, hn, by rw [W₁, max_eq_right h1]; exact hg⟩
 
-/-- **Proposition A.2, exact value.**  On the real line, for every `α > 0` and `R > 0`, the
-worst-case gap after one proximal gradient step over all finite-valued instances with
+/-- **Dimension-one proposition, exact value.**  On the real line, for every `α > 0` and `R > 0`,
+the worst-case gap after one proximal gradient step over all finite-valued instances with
 `‖x₀ - x_*‖ = R` is exactly `W₁ α * R²`, and it is attained. -/
 theorem one_step_exact_real_W₁ {α R : ℝ} (hα : 0 < α) (hR : 0 < R) :
     IsGreatest (gapSet ℝ α R) (W₁ α * R ^ 2) := by

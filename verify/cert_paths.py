@@ -1,11 +1,11 @@
-"""Locations of the certificate files and of the Lean sources, for both directory layouts.
+"""Locations of the certificate files and of the Lean sources.
 
-Working tree of the project:      theory/checks/<script>.py, theory/checks/<cert>.json,
-                                  ProxExactRates/ProxExactRates/<file>.lean
-Public repository (release/):     verify/<script>.py, certificates/<cert>.json,
-                                  lean/ProxExactRates/<file>.lean
+Layout of this repository:   verify/<script>.py, certificates/<cert>.json,
+                             lean/ProxExactRates/<file>.lean
 
-The scripts import this module instead of hard-coding either layout.
+The scripts import this module instead of hard-coding the paths.  A second layout is also
+recognised (certificate files next to the scripts, Lean project in a sibling directory); it is
+the one of the authors' working copy and is not used in this repository.
 """
 import os
 

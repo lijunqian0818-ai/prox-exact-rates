@@ -22,7 +22,7 @@ What this script does (L = 1, R = 1 throughout):
           the Bok-Altschuler A.2 instance versus Theorem 2.9.
 
 Numerical output is evidence, not proof.  Written from scratch; no third-party PEP code.
-Usage:  experiments/.venv/Scripts/python.exe theory/checks/drori_check.py [--no-pep] [--no-sym]
+Usage:  python verify/drori_check.py [--no-pep] [--no-sym]      (needs numpy, sympy, cvxpy)
 """
 import sys
 import itertools
@@ -591,7 +591,7 @@ def part_F(do_pep=True):
     me = lambda hh: np.linalg.eigvalsh(drori_S(hh)).min()
     a, b, c, d, e, hx = drori_multipliers([1.3])
     print(f"F1 N=1 multipliers at h=1.3: b_0*h_0={b[0] * 1.3:.4f} c_0={c[0]:.4f} d_0={d[0]:.4f} d_1={d[1]:.4f} e*4h={e * 4 * 1.3:.4f}")
-    print("      (= lambda_01 = lambda_*0 = lambda_*1 = 1/2, mu_*1 = 1: the Regime-1 multipliers of our Theorem A)")
+    print("      (= lambda_01 = lambda_*0 = lambda_*1 = 1/2, mu_*1 = 1: the regime-1 multipliers of the one-step theorem)")
     lo, hi = 1.0, 2.0
     for _ in range(50):
         mid = (lo + hi) / 2

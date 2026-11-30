@@ -1,6 +1,6 @@
 """E1: summary numbers (e1_summary.json, dimgap.csv) and Figure 1 from the result files.
 
-    experiments/.venv/Scripts/python experiments/src/E1_onestep/plot.py
+    python experiments/src/E1_onestep/plot.py
 """
 import csv
 import json
@@ -57,7 +57,7 @@ def main():
         S[f"{pre}_worst_eq_res"] = float(max(float(r[pre + "_eq_res"]) for r in sdp))
         S[f"{pre}_worst_lam_min_G"] = float(min(float(r[pre + "_lam_min_G"]) for r in sdp))
         S[f"{pre}_worst_primal_viol"] = float(max(float(r[pre + "_max_viol"]) for r in sdp))
-    # PLAN v3 14.1: arbitrated stage
+    # arbitrated stage (the first admissible of S1 -> S2 -> S3)
     S["v3_not_holds_points"] = [dict(alpha=r["alpha"], label_v3=r["label_v3"], reason=r["v3_reason"]) for r in sdp if r["label_v3"] != "holds"]
     arb = [r for r in sdp if r["v3_stage"]]
     S["v3_delta_d_min_max"] = [min(float(r["v3_delta_d"]) for r in arb), max(float(r["v3_delta_d"]) for r in arb)]
