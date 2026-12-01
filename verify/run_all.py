@@ -11,7 +11,10 @@ Steps
   14    recompute the SHA-256 of every file listed in CHECKSUMS.txt;
   15    Drori's dual point at the two silver schedules: exact negative directions in Q(sqrt 2);
   16    which certificates use the optimality of the comparison point (one step: symbolic in the
-        stepsize; two-step certificate: exact rationals).
+        stepsize; two-step certificate: exact rationals);
+  17-18 chain certificates of the 15- and 31-step silver schedules (exact in Q(sqrt 2));
+  19    the stepwise composition rule (identities, exact examples);
+  20-21 regenerate CertSilver15.lean and CertSilver31.lean from the chain certificates.
 
 A step passes if the script exits with code 0, its summary line (OVERALL / SELF-CHECK) says
 PASS, and none of its output lines reports a failed check.  Exit code 0 iff all steps pass.
@@ -87,6 +90,19 @@ def step_generator(script):
     return f
 
 
+def step_chain_to_lean(level, target):
+    def f():
+        with tempfile.TemporaryDirectory() as tmp:
+            outp = os.path.join(tmp, target)
+            code, out = run([os.path.join("verify", "silverE_to_lean.py"), str(level), "--json",
+                             os.path.join(CERT, "silverE_chain_k%d.json" % level), "--out", outp])
+            same = code == 0 and os.path.exists(outp) and sha(outp) == sha(os.path.join(LEAN, target))
+        return same, ("regenerated file is byte-identical to lean/ProxExactRates/" + target
+                      if same else "regenerated file DIFFERS from the stored one (the rounded LDL "
+                      "depends on the numpy build; the stored file is still checked by Lean)"), out
+    return f
+
+
 def step_checksums():
     bad, n = [], 0
     with open(os.path.join(ROOT, "CHECKSUMS.txt"), encoding="utf-8") as fh:
@@ -124,6 +140,14 @@ STEPS = [
      step_script("drori_silver_exact.py")),
     ("optimality of the comparison point: which certificates use it",
      step_script("comparison_point_check.py")),
+    ("15-step silver chain certificate, exact in Q(sqrt 2)",
+     step_script("silverE_verify.py", os.path.join(CERT, "silverE_chain_k4.json"))),
+    ("31-step silver chain certificate, exact in Q(sqrt 2)",
+     step_script("silverE_verify.py", os.path.join(CERT, "silverE_chain_k5.json"))),
+    ("stepwise composition rule: identities and exact examples",
+     step_script("thmD1_verify.py")),
+    ("silverE_chain_k4.json -> CertSilver15.lean", step_chain_to_lean(4, "CertSilver15.lean")),
+    ("silverE_chain_k5.json -> CertSilver31.lean", step_chain_to_lean(5, "CertSilver31.lean")),
 ]
 
 

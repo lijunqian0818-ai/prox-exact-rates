@@ -12,6 +12,8 @@
 %   app:order app:twostep tab:twostepmult eq:twostepS eq:twostepminors eq:twostepkernel
 %   app:leanstatements app:lean:defs app:lean:onestep app:lean:dimone app:lean:silver3
 %   app:lean:silver7 app:lean:proj
+%   app:silverchain tab:chainlinks app:stepwise lem:stepK lem:stepK0 lem:block lem:conv
+%   app:lean:chain
 %
 % The names of the results (\PropDimOneName, \ThmSilverName, \SilverSevenRef) are the
 % macros defined in main.tex.
@@ -34,17 +36,22 @@ the proof for the three-step silver schedule (\ThmSilverName~\ref{thm:silver});
 Section~\ref{app:silver7} gives the certificate and the proof for the seven-step silver
 schedule; Section~\ref{app:order} contains the exact computations behind the order
 sensitivity of the sum rule, including the rational certificate for the two-step schedule
-$(\frac65,\frac95)$; and Section~\ref{app:leanstatements} reproduces the Lean statements
-of the main results verbatim.  Throughout, $L=1$ unless stated otherwise, and the general
+$(\frac65,\frac95)$; Section~\ref{app:silverchain} describes the chain certificates for
+the silver schedules with $15$ and $31$ steps (\ThmSilverLongName~\ref{thm:silverlong});
+Section~\ref{app:stepwise} proves the stepwise composition rule
+(Theorem~\ref{thm:stepwise}); and Section~\ref{app:leanstatements} reproduces selected
+Lean statements of the main results verbatim.  Throughout, $L=1$ unless stated otherwise, and the general
 case is obtained by the rescaling of Section~\ref{sec:setup}, which is made explicit in
 Section~\ref{app:scaling}.
 
 \paragraph{How the results are established.}
-With one exception, every upper bound in this paper is proved by an identity of the
-form~\eqref{eq:cert}: a finite list of nonnegative multipliers and a sum of squares.  The
-exception is the bound on the real line, \PropDimOneName~\ref{prop:dimone}(a), which is
-proved by a scalar case analysis (Section~\ref{app:dimone}) and has no certificate data
-file.  Given the list, the proof
+With two exceptions, every upper bound in this paper is proved by an identity of the
+form~\eqref{eq:cert}, or by a chain of such identities: a finite list of nonnegative
+multipliers and a sum of squares.  The exceptions are the bound on the real line,
+\PropDimOneName~\ref{prop:dimone}(a), which is proved by a scalar case analysis
+(Section~\ref{app:dimone}) and has no certificate data file, and
+Theorem~\ref{thm:stepwise}, whose one-step identities have symbolic coefficients and are
+verified on paper (Section~\ref{app:stepwise}).  Given the list, the proof
 consists of the lemmas of Section~\ref{app:lemmas} and of one polynomial identity.  For
 one step the identity is small enough to be carried out on paper
 (Section~\ref{app:upperA}).  For the three-step and seven-step silver schedules and for
@@ -1020,7 +1027,8 @@ exact verifier (data file \texttt{silver7\_certificate\_s37.json}).  The multipl
 Table~\ref{tab:silver7mult} are the result of a rounding procedure applied to numerical
 solutions followed by an exact linear solve; values such as
 $\mu_{\st1}=(1208-833\sqrt2)/558$ carry no meaning of their own.  Nothing in this
-subsection is an induction step: the silver schedule with $k\ge4$ is not covered.
+subsection is an induction step: the silver schedules with $k\ge4$ are not covered here
+(for $k=4,5$ see Section~\ref{app:silverchain}).
 
 \subsubsection{The fifteen squares in full}\label{app:silver7sos}
 
@@ -1169,10 +1177,356 @@ free parameters; it is not unique, and the smallest positive eigenvalue of the n
 slack matrix is small (about $3.5\cdot10^{-3}$).  No structure is claimed for it.
 
 % -------------------------------------------------------------------------------------
+\subsection{The silver schedules with $15$ and $31$ steps: chain certificates}\label{app:silverchain}
+
+This subsection complements the proof of \ThmSilverLongName~\ref{thm:silverlong} in
+Section~\ref{sec:silver}; the notation ($d_m,q_m,b_m,\Delta_m$, $M[d,q,b]$, the
+checkpoints $m_j=2^j-1$, $S_k=\rho^k-1$) is that of the paragraph on chain certificates
+there, and $L=1$.
+
+\paragraph{Data and checks.}
+The certificates are the files \texttt{certificates/silverE\_chain\_k4.json} ($k=4$) and
+\texttt{certificates/silverE\_chain\_k5.json} ($k=5$) of the repository \repourl.  Each
+file stores the intermediate potentials $\Phi_1,\dots,\Phi_{k-1}$ and, for every link,
+the multipliers with the pairs of points they belong to; every number is an element
+$a+b\sqrt2$ of $\Q(\sqrt2)$ stored as the pair of rationals $(a,b)$.  The residual forms
+$R_j$ and the potentials at the two ends of the chain ($\norm{x_0-u}^2$ and
+$4S_k\Delta$) are not stored; the verifier reconstructs them deterministically from the
+potentials, the multipliers and the schedule.  The exact verifier
+\texttt{verify/silverE\_verify.py} uses only the standard library of Python.  For every
+link it rebuilds both sides of the link identity from the multipliers and the potentials
+and checks in exact arithmetic over $\Q(\sqrt2)$:
+\begin{enumerate}
+\item every multiplier is nonnegative (the sign of $a+b\sqrt2$ is decided by comparing
+  $a^2$ with $2b^2$);
+\item the coefficients of all function values cancel;
+\item for link~$0$: the residual equals the single square displayed in
+  Section~\ref{sec:silver} (see the paragraph on the structure below);
+\item for every link $j\ge1$: $R_j$ is symmetric and $R_jk_1=R_jk_2=0$, where $k_1$ and
+  $k_2$ are the coordinate vectors of the link on the instances $f=\sigma x$, $h=0$ and
+  $f=0$, $h=\sigma|x|$ ($\E=\R$, $\sigma=1/(2S_k)$, $x_0-u=1$);
+\item for every link $j\ge1$: the principal submatrix of $R_j$ obtained by deleting the
+  coordinates of $g_u$ and of one subgradient vector of the link is positive definite
+  (exact $LDL^{\!\top}$ factorisation with positive pivots).
+\end{enumerate}
+For link~$0$, item~3 shows that the residual is a positive multiple of a square.  For
+link $j\ge1$, on the two deleted coordinates $k_1$ and $k_2$ restrict to $(\sigma,0)$ and
+$(0,\sigma)$, so every
+coordinate vector $w$ of the link can be written $w=w'+a k_1+b k_2$ with $w'$ vanishing on
+the two deleted coordinates; then $w^{\top}R_jw=w'^{\top}R_jw'\ge0$ by items~4 and~5, as in
+Appendix~\ref{app:twostep}.  Hence $R_j\succeq0$.  Independently, the Lean files
+\texttt{lean/ProxExactRates/CertSilver15.lean} and \texttt{CertSilver31.lean} are written
+by the generator \texttt{verify/silverE\_to\_lean.py} from the same data files.  For every
+link they state the identity with $\sqrt2$ replaced by a real $r$ with $r^2=2$ (the
+generator computes the correction term by exact division by $r^2-2$, and Lean checks the
+resulting identity by expanding all inner products and calling \texttt{ring}), prove the
+signs of the multipliers from rational bounds on $\sqrt2$, and prove $R_j\succeq0$ through
+an explicit decomposition into squares with rational coefficients, obtained from a
+rounded floating-point $LDL^{\!\top}$ factorisation and re-checked in exact rational
+arithmetic before it is written; this decomposition differs from the exact one of the
+verifier.  The function-level theorems \lean{silver15\_rate\_prox} and
+\lean{silver31\_rate\_prox} then combine the links (\lean{silver15\_chain},
+\lean{silver31\_chain}) with the interpolation inequality and the characterisation of the
+prox step.
+
+\paragraph{Structure.}
+Table~\ref{tab:chainlinks} lists the links.  Link~$0$ is the identity displayed in
+Section~\ref{sec:silver}; its residual is the single square
+$(2\sqrt2-2)\norm{g_0-g_1+(1+\frac{\sqrt2}{2})(g_1-g_u)}^2$.  Link $j\ge1$ starts at the
+checkpoint $x_{m_j}$, takes the step $1+\rho^{j-1}$ and then a copy of $\pi^{(j)}$, and
+ends at $x_{m_{j+1}}$; its residual $R_j$ is a quadratic form in $d_{m_j}$, $g_u$, the
+$2^j+1$ gradients and the $2^j+1$ subgradients at $x_{m_j},\dots,x_{m_{j+1}}$.
+
+\begin{table}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Link $j$ & From--to & Steps & Vectors in $R_j$ & Multipliers ($k=4$) & Multipliers ($k=5$)\\
+\midrule
+$0$ & $x_0\to x_1$ & $1$ & --- & $3$ & $3$\\
+$1$ & $x_1\to x_3$ & $2$ & $8$ & $16$ & $16$\\
+$2$ & $x_3\to x_7$ & $4$ & $12$ & $42$ & $43$\\
+$3$ & $x_7\to x_{15}$ & $8$ & $20$ & $131$ & $112$\\
+$4$ & $x_{15}\to x_{31}$ & $16$ & $36$ & --- & $304$\\
+\bottomrule
+\end{tabular}
+\caption{Links of the chain certificates of \ThmSilverLongName~\ref{thm:silverlong}
+($L=1$).  For $k=4$ the last link ends at $x_{15}$ with $\Phi_4=4S_4\Delta$; for $k=5$ it
+ends at $x_{31}$ with $\Phi_5=4S_5\Delta$.  One of the $304$ multipliers of the last link
+for $k=5$ is zero.}
+\label{tab:chainlinks}
+\end{table}
+
+\paragraph{The intermediate potentials.}
+The first potential is $\Phi_1=2\sqrt2\,\Delta+\norm{d}^2+2\norm{q}^2-\norm{b}^2$ for both
+$k$, that is, $\theta=2\sqrt2$ and $M=\operatorname{diag}(1,2,-1)$; it is the potential
+$V_{\sqrt2,-1}$ of Theorem~\ref{thm:stepwise}, and its quadratic part is indefinite.  The
+other potentials have entries in $\Q(\sqrt2)$ with large numerators and denominators.  For
+$k=4$ their decimal values are (rows and columns indexed by $d,q,b$)
+\[
+  \Phi_2:\ \theta\approx9.88417,\ \
+  M\approx\begin{pmatrix}0.99730&0.05151&0.02614\\0.05151&13.22021&-1.59743\\
+  0.02614&-1.59743&0.55570\end{pmatrix};
+\]
+\[
+  \Phi_3:\ \theta\approx30.14187,\ \
+  M\approx\begin{pmatrix}0.95573&0.34070&-0.35243\\0.34070&47.10695&18.63296\\
+  -0.35243&18.63296&-17.39524\end{pmatrix}.
+\]
+They are not canonical: other choices of the free parameters give other valid
+certificates, and no closed form in terms of $\rho$ was found.  By
+Lemma~\ref{lem:chainpot} in Appendix~\ref{app:structural}, every intermediate potential of
+an exact chain for $\pi^{(k)}$ satisfies
+$M_{dd}=1-\eta/\Lambda^2$, $M_{qq}=S_j^2-\eta$,
+$\theta+2M_{dq}=2S_j+2\eta/\Lambda$ for some $\eta\in\R$, with
+$\Lambda=2S_k-S_j$; for $\Phi_2$ and $\Phi_3$ above, $\eta\approx10.09$ and $\eta\approx123.7$.
+
+\paragraph{Construction.}
+The link identities were found by a floating-point semidefinite program in which the
+residuals are restricted to the face where they vanish on $k_1$ and $k_2$ and the
+constant is fixed to $1/(4S_k)$, maximising the smallest eigenvalue of the restricted
+residuals.  Some unknowns (multipliers and entries of $\Phi_2,\dots,\Phi_{k-1}$) were then
+fixed to rational approximations of the floating-point solution with denominators at most
+$10^6$, and the
+remaining ones obtained by solving the linear equations of the face exactly over
+$\Q(\sqrt2)$.  This procedure only produces candidates; the certificates are valid because
+they pass the exact checks above and the Lean proofs, not because of any property of the
+floating-point solution.  The same procedure produced chain certificates for $k=2$ and
+$k=3$ (two and three links; files \texttt{certificates/silverE\_chain\_k2.json} and
+\texttt{silverE\_chain\_k3.json}), which pass the same exact verifier; they are not part of the
+proofs of this paper, which use the certificates of Proposition~\ref{prop:silvercert}.
+
+\paragraph{What is and is not claimed.}
+The certificates prove \ThmSilverLongName~\ref{thm:silverlong} for $k=4$ and $k=5$ only.
+They are neither unique nor minimal, the potentials depend on $k$, and the construction is
+not an induction step: nothing here applies to $k\ge6$.
+
+% -------------------------------------------------------------------------------------
+\subsection{The stepwise composition rule: complete proof}\label{app:stepwise}
+
+This subsection proves Theorem~\ref{thm:stepwise}, Remark~\ref{rem:stepwiseL} and a
+complement on the update rule.  The notation and assumptions are those of
+Section~\ref{sec:stepwise}; in particular $L=1$, $\E$ is a real Hilbert space, $f$
+satisfies \ref{ass:f} on all of $\E$, $h$ satisfies \ref{ass:h}, and $u\in\E$ with
+$h(u)<+\infty$ is fixed.
+
+\paragraph{Slacks at points.}
+For points $y,z\in\E$ and a vector $s_z$ let
+$\Qf{y}{z}:=f(y)-f(z)-\ip{\nabla f(z)}{y-z}-\frac12\norm{\nabla f(y)-\nabla f(z)}^2$ and
+$\Qh{y}{z}:=h(y)-h(z)-\ip{s_z}{y-z}$, the latter used only when $h(y),h(z)<+\infty$, as
+in~\eqref{eq:Qf}--\eqref{eq:Qh}; the vector $s_z$ attached to $z$ is fixed by the context.
+By Lemma~\ref{lem:interp}, $\Qf{y}{z}\ge0$ for all $y,z\in\E$, including points outside the
+domain of $h$; and $\Qh{y}{z}\ge0$ whenever $h(y),h(z)<+\infty$ and $s_z$ is a subgradient
+of $h$ at $z$.
+
+\paragraph{The prox step at an arbitrary point.}
+Let $y\in\E$ and $\alpha>0$.  The point $y^+=\prox_{\alpha h}(y-\alpha\nabla f(y))$ exists
+and is unique, because $h+\norm{\cdot-v}^2/(2\alpha)$ is proper, lower semicontinuous and
+strongly convex on the Hilbert space $\E$~\cite{bauschke2017convex}; $h(y^+)<+\infty$
+because the minimum value is finite; and by Lemma~\ref{lem:prox}
+$s^+=(y-y^+)/\alpha-\nabla f(y)$ is a subgradient of $h$ at $y^+$, i.e.\
+$y-y^+=\alpha(\nabla f(y)+s^+)$.  Applied to $(y,\alpha)=(x_i,\alpha_i)$ this gives the
+subgradients $s_{i+1}$ of Section~\ref{sec:stepwise}; no subgradient at $x_0$ is used.
+
+\paragraph{The one-step identities.}
+Fix $S\ge0$, $A,A'\in\R$, $\alpha>0$, and write $g=\nabla f(y)$, $S'=S+\alpha$,
+$C=C(S,\alpha)$ as in~\eqref{eq:CDT},
+\[
+  w=\frac{y-y^+}{\alpha}=g+s^+,\quad \delta=g-\nabla f(y^+),\quad b=g-g_u,\quad
+  d=y-u,
+\]
+\[
+  e=s-s^+,\quad \kappa=\frac{2SS'}{\alpha},\quad \zeta=\frac{2S^2}{\alpha} .
+\]
+
+\begin{lemma}[one-step identity, $S>0$]\label{lem:stepK}
+If $S>0$, $h(y)<+\infty$ and $s\in\E$ is any vector, not necessarily a subgradient
+\textup{(}$V_{S,A}(y,s)$ is defined for every $s\in\E$\textup{)}, then~\eqref{eq:stepK}
+holds for all real $A$ and $A'$, with $\Qh{y^+}{y}$ formed with $s$ and $\Qh{u}{y^+}$, $\Qh{y}{y^+}$ formed
+with $s^+$.
+\end{lemma}
+
+\begin{proof}
+Both sides are affine in the function values and linear in the inner products of the
+vectors; we compare the two parts.
+
+\emph{Function values.}  The left side is $2S(f(y)+h(y)-F(u))-2S'(f(y^+)+h(y^+)-F(u))$:
+coefficients $2S$ at $f(y)$ and $h(y)$, $-2S'$ at $f(y^+)$ and $h(y^+)$, and $2S'-2S=2\alpha$
+at $f(u)$ and $h(u)$.  On the right: at $f(y)$, $-2\alpha+(2S+2\alpha+\kappa)-\kappa=2S$;
+at $f(y^+)$, $-(2S+2\alpha+\kappa)+\kappa=-2S'$; at $h(y)$, $(2S+\zeta)-\zeta=2S$; at
+$h(y^+)$, $-2\alpha-(2S+\zeta)+\zeta=-2S'$; at $f(u)$ and $h(u)$, $2\alpha$.
+
+\emph{Vectors.}  Every vector is a combination of $d,w,\delta,b,e,g$:
+$y-y^+=\alpha w$, $y^+-u=d-\alpha w$, $\nabla f(y^+)=g-\delta$, $g_u=g-b$, $s^+=w-g$,
+$s=e+w-g$, $g+s=e+w$, $\nabla f(y^+)+s^+=w-\delta$, $\nabla f(y^+)-g_u=b-\delta$.  The
+inner-product parts of the slacks are
+\[
+\begin{array}{ll}
+\Qf{u}{y}:\ \ip{g}{d}-\tfrac12\norm{b}^2, &
+\Qh{u}{y^+}:\ \ip{w-g}{d-\alpha w},\\[0.5ex]
+\Qf{y}{y^+}:\ -\alpha\ip{g-\delta}{w}-\tfrac12\norm{\delta}^2, &
+\Qf{y^+}{y}:\ \alpha\ip{g}{w}-\tfrac12\norm{\delta}^2,\\[0.5ex]
+\Qh{y}{y^+}:\ -\alpha\ip{w-g}{w}, &
+\Qh{y^+}{y}:\ \alpha\ip{e+w-g}{w},
+\end{array}
+\]
+and $\norm{s-s^+}^2=\norm{e}^2$.  The inner-product part of the left side of~\eqref{eq:stepK}
+is
+\[
+  \norm{d}^2-\norm{d-\alpha w}^2+S^2\norm{e+w}^2-S'^2\norm{w-\delta}^2
+  +A\norm{b}^2-A'\norm{b-\delta}^2 .
+\]
+Using $\alpha\kappa=2SS'$ and $\alpha\zeta=2S^2$, the coefficients on the right and on the
+left are:
+\[
+\begin{array}{lll}
+\text{product} & \text{right side} & \text{left side}\\\hline
+\ip{g}{w} & 2\alpha^2-\alpha(2S+2\alpha+\kappa)+\alpha\kappa+\alpha(2S+\zeta)-\alpha\zeta=0 & 0\\
+\ip{g}{d} & 2\alpha-2\alpha=0 & 0\\
+\ip{w}{d} & 2\alpha & 2\alpha\\
+\norm{w}^2 & -2\alpha^2-\alpha(2S+\zeta)+\alpha\zeta=-2\alpha^2-2\alpha S &
+  -\alpha^2+S^2-S'^2=-2\alpha^2-2\alpha S\\
+\ip{\delta}{w} & \alpha(2S+2\alpha+\kappa)=2S'^2 & 2S'^2\\
+\ip{e}{w} & \alpha\zeta=2S^2 & 2S^2\\
+\norm{e}^2 & S^2 & S^2\\
+\norm{\delta}^2 & -(S+\alpha+\kappa)+C-A' & -S'^2-A'\\
+\norm{b}^2 & -\alpha+(A+\alpha-A')=A-A' & A-A'\\
+\ip{\delta}{b} & 2A' & 2A'
+\end{array}
+\]
+and all other products of two of the six vectors have coefficient $0$ on both sides.  The
+$\norm{\delta}^2$ row agrees because
+$S+\alpha+\kappa-S'^2=S'+2SS'/\alpha-S'^2=S'(\alpha+2S-\alpha S-\alpha^2)/\alpha
+=S'\bigl((2-\alpha)S+\alpha(1-\alpha)\bigr)/\alpha=C$.  Hence the two sides agree as
+expressions in the six vectors and the function values.
+\end{proof}
+
+\begin{lemma}[one-step identity, $S=0$]\label{lem:stepK0}
+For any $y\in\E$ \textup{(}possibly with $h(y)=+\infty$\textup{)} and all real $A,A'$,
+\[
+  V_{0,A}(y)-V_{\alpha,A'}(y^+,s^+)
+  =2\alpha\bigl(\Qf{u}{y}+\Qh{u}{y^+}+\Qf{y}{y^+}\bigr)
+  +(C_0-A')\norm{\delta}^2+(A+\alpha-A')\norm{b}^2+2A'\ip{\delta}{b},
+\]
+with $C_0=C(0,\alpha)=\alpha(1-\alpha)$.  Neither $h(y)$ nor a subgradient at $y$ occurs.
+\end{lemma}
+
+\begin{proof}
+This is the computation of Lemma~\ref{lem:stepK} with $S=0$, after the terms whose
+multipliers vanish ($\kappa=\zeta=0$, $2S+\zeta=0$, $S^2=0$) have been deleted; the vector
+$e$ and the value $h(y)$ do not occur.  Function values: the left side is
+$-2\alpha(f(y^+)+h(y^+)-F(u))$; on the right the coefficient of $f(y)$ is
+$-2\alpha+2\alpha=0$, those of $f(y^+)$ and $h(y^+)$ are $-2\alpha$, those of $f(u)$ and
+$h(u)$ are $2\alpha$.  Vectors (basis $d,w,\delta,b,g$): both sides have coefficient $0$ at
+$\ip{g}{d}$ and $\ip{g}{w}$, $2\alpha$ at $\ip{w}{d}$, $-2\alpha^2$ at $\norm{w}^2$,
+$2\alpha^2$ at $\ip{\delta}{w}$, $A-A'$ at $\norm{b}^2$ and $2A'$ at $\ip{\delta}{b}$; at
+$\norm{\delta}^2$ the right side has $-\alpha+C_0-A'$ and the left side $-\alpha^2-A'$,
+which agree because $C_0=\alpha-\alpha^2$.
+\end{proof}
+
+\begin{lemma}[the $2\times2$ block]\label{lem:block}
+Let $C,D\in\R$, $T=C+D$, and let $A'=CD/T$ if $T>0$ and $A'=0$ if $C=D=0$.  Then for all
+$\delta,b\in\E$, $(C-A')\norm{\delta}^2+(D-A')\norm{b}^2+2A'\ip{\delta}{b}$ equals
+$\norm{C\delta+Db}^2/T\ge0$ if $T>0$, and $0$ if $C=D=0$.
+\end{lemma}
+
+\begin{proof}
+If $T>0$: $C-A'=C(T-D)/T=C^2/T$, $D-A'=D^2/T$ and $A'=CD/T$, so the form is
+$(C^2\norm{\delta}^2+D^2\norm{b}^2+2CD\ip{\delta}{b})/T$.  If $C=D=0$, all three
+coefficients vanish.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stepwise}\textup{(a)}]
+Let $\alpha$ be allowed at $(S,A)$ and $A'$ the update, and apply
+Lemma~\ref{lem:stepK} (if $S>0$) or Lemma~\ref{lem:stepK0} (if $S=0$); with $D=A+\alpha$,
+the last three terms are those of Lemma~\ref{lem:block} and hence nonnegative.  The other
+terms are nonnegative as well: $\Qf{u}{y},\Qf{y}{y^+},\Qf{y^+}{y}\ge0$ by
+Lemma~\ref{lem:interp}; $\Qh{u}{y^+}\ge0$ because $h(u),h(y^+)<+\infty$ and $s^+$ is a
+subgradient at $y^+$; for $S>0$, $\Qh{y}{y^+}\ge0$ because $h(y)<+\infty$ (this does not
+use $s$), and $\Qh{y^+}{y}\ge0$ because $s$ is a subgradient at $y$; and the multipliers
+$2\alpha$, $2S+2\alpha+\kappa$, $\kappa$, $2S+\zeta$, $\zeta$, $S^2$ are nonnegative since
+$S\ge0$ and $\alpha>0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stepwise}\textup{(b)}]
+By induction we show $V_{S_i,A_i}(x_i,s_i)\le\norm{x_0-u}^2$ for $i=1,\dots,n$.  For
+$i=1$, apply~(a) with $(S,A)=(0,0)$, $y=x_0$, $\alpha=\alpha_0$:
+$V_{S_1,A_1}(x_1,s_1)\le V_{0,0}(x_0)=\norm{x_0-u}^2$.  For $i\ge1$, $S_i>0$,
+$h(x_i)<+\infty$ and $s_i$ is a subgradient of $h$ at $x_i$; apply~(a) with
+$(S,A)=(S_i,A_i)$, $y=x_i$, $s=s_i$, $\alpha=\alpha_i$, for which $y^+=x_{i+1}$ and
+$s^+=s_{i+1}$.  The case $i=n$ is~(b).
+\end{proof}
+
+\begin{lemma}[conversion]\label{lem:conv}
+For $S>0$, $y$ with $h(y)<+\infty$, a subgradient $s$ of $h$ at $y$, $q=\nabla f(y)+s$,
+$b=\nabla f(y)-g_u$ and $d=y-u$,
+\[
+  V_{S,A}(y,s)-4S\bigl(F(y)-F(u)\bigr)=2S\bigl(\Qf{u}{y}+\Qh{u}{y}\bigr)+\norm{d-Sq}^2+(A+S)\norm{b}^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+$\Qf{u}{y}+\Qh{u}{y}=F(u)-F(y)+\ip{q}{d}-\frac12\norm{b}^2$, so the right side is
+$-2S(F(y)-F(u))+2S\ip{q}{d}-S\norm{b}^2+\norm{d}^2-2S\ip{d}{q}+S^2\norm{q}^2+(A+S)\norm{b}^2
+=\norm{d}^2+S^2\norm{q}^2+A\norm{b}^2-2S(F(y)-F(u))$, which is the left side.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stepwise}\textup{(c)}]
+Since $n\ge1$, $S_n>0$, $h(x_n)<+\infty$ and $s_n$ is a subgradient of $h$ at $x_n$.  In
+Lemma~\ref{lem:conv} with $(S,A)=(S_n,A_n)$, $y=x_n$, $s=s_n$, the terms
+$\Qf{u}{x_n}$, $\Qh{u}{x_n}$ and $\norm{d-Sq}^2$ are nonnegative, and so is
+$(A_n+S_n)\norm{b}^2$ by assumption.  Hence
+$4S_n(F(x_n)-F(u))\le V_{S_n,A_n}(x_n,s_n)\le\norm{x_0-u}^2$ by~(b); divide by $4S_n$.
+\end{proof}
+
+\begin{proof}[Proof of Remark~\ref{rem:stepwiseL}]
+The first statement is Theorem~\ref{thm:stepwise} applied to $(f/L,h/L)$, which satisfies
+the assumptions with $L=1$ and produces the same iterates with the stepsizes $L\alpha_i>0$;
+the gap is divided by $L$ and $S_n=L\sum_i\alpha_i$.  For the second, by the same
+reduction take $L=1$ and $0<\alpha_i\le1$, and show $A_i\ge0$ by induction ($A_0=0$).  If
+$A\ge0$, $S\ge0$ and $0<\alpha\le1$, then $(2-\alpha)S\ge0$ and $\alpha(1-\alpha)\ge0$,
+so $C\ge0$; $D=A+\alpha>0$, so $T>0$, the step is allowed, and $A'=CD/T\ge0\ge-S'$.
+\end{proof}
+
+\paragraph{The update is the best one for the displayed multipliers.}
+Fix $(S,A,\alpha)$ and keep the multipliers of Lemma~\ref{lem:stepK} (or
+Lemma~\ref{lem:stepK0} if $S=0$).  The matrix $\bigl(\begin{smallmatrix}C-A'&A'\\A'&D-A'
+\end{smallmatrix}\bigr)$ is positive semidefinite for some real $A'$ if and only if $T>0$
+or $C=D=0$, and then the largest such $A'$ is the update $A'$.  Indeed, positive
+semidefiniteness means $C-A'\ge0$, $D-A'\ge0$ and $CD-A'T\ge0$.  If $T>0$, the last
+condition is $A'\le CD/T$, and $CD/T$ satisfies the first two by Lemma~\ref{lem:block}.
+If $C=D=0$, the conditions reduce to $A'\le0$.  If $T=0$ and $C\ne0$, then
+$CD-A'T=-C^2<0$.  If $T<0$, then $\min\{C,D\}<0$ and every $A'$ satisfying the first two conditions
+satisfies $A'\le\min\{C,D\}<0$; if $CD\le0$, then $CD-A'T=CD-|A'||T|<0$, and if $C,D<0$, then
+$|A'||T|\ge\max\{|C|,|D|\}(|C|+|D|)>|C||D|=CD$.  This optimality refers only to the
+displayed certificate; whether other multipliers on the points $y,y^+,u$ allow a larger
+coefficient is not claimed.
+
+\paragraph{Checks and formalisation.}
+The identities of Lemmas~\ref{lem:stepK}, \ref{lem:stepK0} and~\ref{lem:conv}, the
+relation $C+S+\alpha=(2-\alpha)(S+\alpha)^2/\alpha$ used in
+Proposition~\ref{prop:nolong}, and the entries of the rows of Table~\ref{tab:stepwise}
+with rational stepsizes are also checked by the script \texttt{verify/thmD1\_verify.py}
+(symbolic and rational arithmetic); the two rows containing $\sqrt2$ are checked in Lean
+(\texttt{StepwiseD1.lean}: \lean{chainV5a}, \lean{chainV5e\_breaks}).  In Lean (\texttt{lean/ProxExactRates/StepwiseD1.lean}, $L=1$),
+Lemma~\ref{lem:block} is \lean{quadD1\_nonneg}, Lemma~\ref{lem:stepK} multiplied by
+$\alpha$ is \lean{stepD1\_alg}, part~(a) is \lean{stepD1}, Lemma~\ref{lem:conv} is
+\lean{convD1\_alg}, part~(b) is \lean{chainD1}, and part~(c) is \lean{chainD1\_rate} (steps
+given by their subgradient characterisation) and \lean{chainD1\_rate\_prox} (steps given as
+prox points); the chain $(S_i,A_i)$ is \lean{chainSA}, the condition ``allowed'' is \lean{StepOK}, and the
+update \lean{nextA}.  As in the other Lean files, $h$ is real-valued on a set $D$ that
+plays the role of $\operatorname{dom}h$, the existence of the prox points is a hypothesis,
+and $\E$ is any real inner product space; the only evaluation of $h$ outside $D$ is
+$h(x_0)$ inside the potential at $S=0$, where it is multiplied by $0$.
+
+% -------------------------------------------------------------------------------------
 \subsection{Lean statements}\label{app:leanstatements}
 
-This subsection reproduces, verbatim, the Lean~4 statements of the main results: each
-block below is copied by a script (\texttt{gen\_lean\_statements.py}) from the Lean
+This subsection reproduces, verbatim, selected Lean~4 statements of the main results.
+Except for the four blocks of the last paragraph (see below), each
+block is copied by a script (\texttt{gen\_lean\_statements.py}) from the Lean
 source file and line indicated in its first line---for a theorem, the text from the
 keyword \texttt{theorem} up to the \texttt{:=} that starts its proof; for a definition
 or structure, the whole declaration---and the script checks that every printed line
@@ -1182,7 +1536,8 @@ implicit variables in force at that point of the source file.
 \paragraph{Reading the statements.}
 All declarations are in the namespace \texttt{ProxExactRates}.  \texttt{E} is a real
 inner product space (completeness is not assumed); \texttt{f'} is the gradient map of
-\texttt{f}; \texttt{xs} is the comparison point $x_\st$; \texttt{univ} is the whole
+\texttt{f}; \texttt{xs} is the comparison point $x_\st$ (in the last paragraph, also
+\texttt{u}, and \texttt{a} is the schedule); \texttt{univ} is the whole
 space; a domain \texttt{D} with a real-valued \texttt{h} models an extended-valued $h$
 that is $+\infty$ outside \texttt{D}; \texttt{IsGreatest S a} means that $a\in S$ and
 $a$ is an upper bound of $S$.  The differences between these statements and the
@@ -1196,14 +1551,32 @@ formalised for $\E=\R$.
 Lean toolchain \texttt{leanprover/lean4:v4.37.0-rc1}; Mathlib at the tag
 \texttt{v4.37.0-rc1}, commit \texttt{31ce06eaadf4a200c0e1407c5f10953cf606b8f8} (both
 fixed by the files \texttt{lean-toolchain} and \texttt{lake-manifest.json} of the
-project).  A build of the whole project (\texttt{lake build}, $15$ source files) ends
-with ``\texttt{Build completed successfully (18323 jobs)}''; the sources contain no
-\texttt{sorry}, no user-declared axiom and no \texttt{native\_decide}.  For each of the
-$25$ declarations printed below ($14$ theorems, all among the $18$ main theorems of
-Section~\ref{sec:lean}, and $11$ definitions), \texttt{\#print axioms} reports
+project).  A build of the whole project (\texttt{lake build}, $18$ source files) ends
+with ``\texttt{Build completed successfully (18329 jobs)}''; the sources contain no
+\texttt{sorry}, no \texttt{admit}, no user-declared axiom and no \texttt{native\_decide}.
+For each of the $25$ declarations printed by that script ($14$ theorems, all among the $18$ main
+theorems of Section~\ref{sec:lean}, and $11$ definitions), \texttt{\#print axioms} reports
 \texttt{[propext, Classical.choice, Quot.sound]}, the standard axioms of Lean and
 Mathlib; the complete list of the $50$ queried declarations is in Section~4 of the
-repository README.
+repository README.  For the $15$- and $31$-step schedules
+(\texttt{CertSilver15.lean}, \texttt{CertSilver31.lean}) and for
+Theorem~\ref{thm:stepwise} (\texttt{StepwiseD1.lean}), the last paragraph below
+reproduces four statements: the upper bounds \lean{silver15\_rate\_prox} and
+\lean{silver31\_rate\_prox}, part~(a) of Theorem~\ref{thm:stepwise} (\lean{stepD1}) and
+part~(c) with prox steps (\lean{chainD1\_rate\_prox}).  These four blocks are copied
+verbatim from the same sources, from the keyword \texttt{theorem} up to the \texttt{:=}
+that starts the proof, but they are not produced by \texttt{gen\_lean\_statements.py};
+their first lines name the file only.  The definitions they use are not reproduced:
+\lean{SilverE.silverStep}~$t$ is the $t$-th silver stepsize ($L=1$); \lean{potV} is the
+potential $V_{S,A}$ of Section~\ref{sec:stepwise}, with $h(x)$ multiplied by $2S$;
+\lean{StepOK}, \lean{nextA}, \lean{chainSA} and \lean{ChainOK} are the condition
+``allowed'', the update $A'$, the chain $(S_i,A_i)$ and ``defined for $n$ steps'';
+\lean{IsSubgradWithinAt h D s x} states that $s$ is a subgradient of $h$ at $x$ relative
+to \texttt{D}; and \lean{IsProxGradStep f' h D}~$\alpha$~\lean{x p} states that
+$p\in\texttt{D}$ and that $(x-p)/\alpha-\nabla f(x)$ is a subgradient of $h$ at $p$
+relative to \texttt{D}.  The other declarations of these files are named there, and \texttt{\#print axioms}
+reports the same three axioms for the $35$ declarations of these files named in
+Section~\ref{sec:lean}.
 
 \input{generated/lean_unicode}
 \begingroup
@@ -1211,4 +1584,55 @@ repository README.
 \def\verbatim@font{\normalfont\ttfamily\scriptsize}
 \makeatother
 \input{generated/lean_statements}
+
+\makeatletter
+\@namedef{u8:\detokenize{¹}}{\leanuc{\ensuremath{{}^{1}}}}% U+00B9
+\@namedef{u8:\detokenize{⁻}}{\leanuc{\ensuremath{{}^{-}}}}% U+207B
+\@namedef{u8:\detokenize{ℕ}}{\leanuc{\ensuremath{\mathbb{N}}}}% U+2115
+\@namedef{u8:\detokenize{∑}}{\leanuc{\ensuremath{\sum}}}% U+2211
+\@namedef{u8:\detokenize{≠}}{\leanuc{\ensuremath{\neq}}}% U+2260
+\makeatother
+\paragraph{Silver schedules with $15$ and $31$ steps; the stepwise composition rule.}\label{app:lean:chain}
+\begin{verbatim}
+-- CertSilver15.lean
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+theorem silver15_rate_prox {f h : E → ℝ} {f' : E → E} {D : Set E} {x : ℕ → E} {xs : E}
+    (hconv : ConvexOn ℝ univ f) (hf : ∀ z, HasGradAt f (f' z) z) (hL : GradLipschitz f' 1)
+    (hh : ConvexOn ℝ D h) (hxs : xs ∈ D)
+    (hp : ∀ i, i < 15 → IsProxWithin h D (SilverE.silverStep (i + 1))
+      (x i - SilverE.silverStep (i + 1) • f' (x i)) (x (i + 1))) :
+    f (x 15) + h (x 15) - (f xs + h xs) ≤ ‖x 0 - xs‖ ^ 2 / (4 * ((1 + Real.sqrt 2) ^ 4 - 1))
+\end{verbatim}
+\begin{verbatim}
+-- CertSilver31.lean
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+theorem silver31_rate_prox {f h : E → ℝ} {f' : E → E} {D : Set E} {x : ℕ → E} {xs : E}
+    (hconv : ConvexOn ℝ univ f) (hf : ∀ z, HasGradAt f (f' z) z) (hL : GradLipschitz f' 1)
+    (hh : ConvexOn ℝ D h) (hxs : xs ∈ D)
+    (hp : ∀ i, i < 31 → IsProxWithin h D (SilverE.silverStep (i + 1))
+      (x i - SilverE.silverStep (i + 1) • f' (x i)) (x (i + 1))) :
+    f (x 31) + h (x 31) - (f xs + h xs) ≤ ‖x 0 - xs‖ ^ 2 / (4 * ((1 + Real.sqrt 2) ^ 5 - 1))
+\end{verbatim}
+\begin{verbatim}
+-- StepwiseD1.lean
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable {f h : E → ℝ} {f' : E → E} {D : Set E}
+theorem stepD1 {S A α : ℝ} {x s p u : E}
+    (hα : 0 < α) (hS : 0 ≤ S) (hok : StepOK S A α)
+    (hconv : ConvexOn ℝ univ f) (hf : ∀ x, HasGradAt f (f' x) x) (hL : GradLipschitz f' 1)
+    (hu : u ∈ D) (hx : S ≠ 0 → x ∈ D ∧ IsSubgradWithinAt h D s x)
+    (hp : IsProxGradStep f' h D α x p) :
+    potV f h f' (S + α) (nextA S A α) p (α⁻¹ • (x - p) - f' x) u ≤ potV f h f' S A x s u
+\end{verbatim}
+\begin{verbatim}
+-- StepwiseD1.lean
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable {f h : E → ℝ} {f' : E → E} {D : Set E}
+theorem chainD1_rate_prox {a : ℕ → ℝ} {x : ℕ → E} {u : E} {n : ℕ} (hn : 0 < n)
+    (ha : ∀ i < n, 0 < a i) (hok : ChainOK a n) (hA : -(chainSA a n).1 ≤ (chainSA a n).2)
+    (hconv : ConvexOn ℝ univ f) (hf : ∀ x, HasGradAt f (f' x) x) (hL : GradLipschitz f' 1)
+    (hh : ConvexOn ℝ D h) (hu : u ∈ D)
+    (hp : ∀ i < n, IsProxWithin h D (a i) (x i - a i • f' (x i)) (x (i + 1))) :
+    f (x n) + h (x n) - (f u + h u) ≤ ‖x 0 - u‖ ^ 2 / (4 * ∑ i ∈ range n, a i)
+\end{verbatim}
 \endgroup

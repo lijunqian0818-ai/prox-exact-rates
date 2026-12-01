@@ -1,4 +1,4 @@
-% =====================================================================================
+﻿% =====================================================================================
 % appendix_experiments.tex -- experimental details.  \input by main.tex inside
 %   \section{Experimental details}\label{app:experiments}
 % The numbers are those of the result reports in experiments/results/ (reported run:
@@ -29,7 +29,8 @@ checking code.  Those stepsizes are the nominal rationals for grid points and th
 (dyadic) value of the floating-point number for off-grid points; in the latter case the
 refuted schedule is the rounded one, which is recorded per point.  The upper bounds of
 Theorem~\ref{thm:onestep}, \PropDimOneName~\ref{prop:dimone},
-\ThmSilverName~\ref{thm:silver} and \SilverSevenRef{} rest on the certificates and proofs
+\ThmSilverName~\ref{thm:silver}, \SilverSevenRef, \ThmSilverLongName~\ref{thm:silverlong}
+and Theorem~\ref{thm:stepwise} rest on the certificates and proofs
 of Section~\ref{sec:main} and Appendix~\ref{app:proofs}, not on the experiments.
 
 \paragraph{Terminology.}
@@ -331,8 +332,9 @@ of~\cite[Theorem~5.2 of the arXiv version]{wang2024relaxed}; its tightness is st
 there with the details omitted, and it is quoted as the exact rate
 in~\cite[Appendix~A.2]{bok2025accelerating}.
 The observation that the values for $k\ge3$ agree numerically with $1/(4\rho^k-4)$ is not new: it is reported in~\cite[Appendix~A.2]{bok2025accelerating}.  The value is proved
-for $k=2$ (\ThmSilverName~\ref{thm:silver}) and $k=3$ (\SilverSevenRef); for $k=4,5$ it
-remains numerical evidence only.
+for $k=2$ (\ThmSilverName~\ref{thm:silver}), $k=3$ (\SilverSevenRef) and $k=4,5$
+(\ThmSilverLongName~\ref{thm:silverlong}); the SDP values are a consistency check of these
+results.
 
 \begin{table}[t]
 \centering
@@ -353,16 +355,17 @@ additional checks (A) / (B) & status of the value\\
     met / met & proved\\
 4 & inadmissible, gap $1.57\cdot10^{-6}$ & inadmissible (same solution) &
     admissible, $\delta_d=-3.4\cdot10^{-9}$ & S3, consistent &
-    met ($\delta=-2.7\cdot10^{-7}$) / met ($\delta_d=-3.3\cdot10^{-8}$) & numerical only\\
+    met ($\delta=-2.7\cdot10^{-7}$) / met ($\delta_d=-3.3\cdot10^{-8}$) & proved\\
 5 & inadmissible, gap $6.27\cdot10^{-5}$, $\delta_p=+6.25\cdot10^{-5}$ & inadmissible &
     admissible, $\delta_d=+1.4\cdot10^{-8}$ & S3, consistent &
-    met ($\delta=-1.5\cdot10^{-7}$) / met ($\delta_d=-6.9\cdot10^{-8}$) & numerical only\\
+    met ($\delta=-1.5\cdot10^{-7}$) / met ($\delta_d=-6.9\cdot10^{-8}$) & proved\\
 \bottomrule
 \end{tabular}
 \caption{Silver schedules: admissibility of each solver stage, the arbitrated stage, the
 additional checks, and the status of the value $1/(4\rho^k-4)$ ($k=1$:
 Theorem~\ref{thm:onestep}, known from~\cite{condat2026exact}; $k=2$:
-\ThmSilverName~\ref{thm:silver}; $k=3$: \SilverSevenRef).  ``Consistent'' means
+\ThmSilverName~\ref{thm:silver}; $k=3$: \SilverSevenRef; $k=4,5$:
+\ThmSilverLongName~\ref{thm:silverlong}).  ``Consistent'' means
 numerically consistent with that value.  For $k=4,5$, check~(B) has relative gaps
 $8.1\cdot10^{-8}$ and $7.5\cdot10^{-8}$ and $\delta_p=-1.1\cdot10^{-7}$ and
 $-1.4\cdot10^{-7}$.}
@@ -649,15 +652,18 @@ python verify/run_all.py
   thmB_verify.py            three-step silver schedule, exact in Q(sqrt 2)
   thmB_rank2_check.py       three-step silver schedule, rank of the residual
   silver7_verify.py         seven-step silver schedule (both certificates)
+  silverE_verify.py         15- and 31-step silver schedules (chain certificates)
+  thmD1_verify.py           stepwise composition rule: identities, exact examples
   order_counterexample.py   order sensitivity; two-step rational certificate
-  thmB_to_lean.py, silver7_to_lean.py   regenerate the Lean certificate files and compare
+  thmB_to_lean.py, silver7_to_lean.py, silverE_to_lean.py
+                            regenerate the Lean certificate files and compare
   gen_cert_tables.py, gen_lean_statements.py   regenerate the tables and Lean statements
                                                of the appendix "Complete proofs"
-  drori_silver_exact.py     Drori's dual point at the two silver schedules, exact
+  drori_silver_exact.py     Drori's dual point, silver schedules, exact
   comparison_point_check.py which certificates use optimality of the comparison point
 \end{verbatim}
 }
-\noindent The command runs $16$ steps in all, including a check of the checksums.  The
+\noindent The command runs $21$ steps in all, including a check of the checksums.  The
 script \texttt{drori\_check.py}, which supports the remaining statements of
 Remark~\ref{rem:drori}, needs CVXPY and is not run by this command.
 

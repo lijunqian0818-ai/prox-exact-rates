@@ -13,3 +13,6 @@ import ProxExactRates.OrthoPair
 import ProxExactRates.CertSilver7
 import ProxExactRates.Silver7Lower
 import ProxExactRates.Projected
+import ProxExactRates.StepwiseD1
+import ProxExactRates.CertSilver15
+import ProxExactRates.CertSilver31

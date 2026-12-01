@@ -1,5 +1,6 @@
 """Exact check: the dual point of Drori's thesis (2014, Section 2.8) is NOT feasible at the
-silver schedules (sqrt2, 2, sqrt2) and (sqrt2, 2, sqrt2, 2+sqrt2, sqrt2, 2, sqrt2).
+silver schedules (sqrt2, 2, sqrt2) and (sqrt2, 2, sqrt2, 2+sqrt2, sqrt2, 2, sqrt2), and at the
+silver schedules with 15 and 31 steps (checks W1-W2, X1-X2).
 
 Setting (L = 1).  For a schedule h = (h_0, ..., h_{N-1}) the thesis (p.37) gives explicit dual
 multipliers a_i, b_i, c_i, d_i, e = 1/(4 sum h) and the slack matrix
@@ -274,6 +275,35 @@ q7 = quad(M7, v7)
 print("      v = e_x3 - e_x4 + e_g3 - e_g4;   v^T S-hat v =", q7, f"= {float(q7):.12f}")
 check("U3  v^T S-hat v < 0 (exact sign in Q(sqrt 2))  =>  S-hat is not PSD", sgn(q7) < 0)
 check("U4  exact elimination also reports: not PSD", not exact_psd(M7))
+
+
+def silver(k):
+    """pi^(k): step t (1-based) is 1 + rho^(v-1), v = 2-adic valuation of t, rho = 1 + sqrt 2."""
+    rho, rinv = Q2(1, 1), Q2(-1, 1)           # rho^{-1} = sqrt2 - 1
+    out = []
+    for t in range(1, 2 ** k):
+        v = (t & -t).bit_length() - 1
+        p = rinv if v == 0 else Q2(1)
+        for _ in range(v - 1):
+            p = p * rho
+        out.append(Q2(1) + p)
+    return out
+
+
+check("V0  silver(2), silver(3) reproduce the schedules used above",
+      silver(2) == SILVER3 and silver(3) == SILVER7)
+for k, tag in ((4, "W"), (5, "X")):
+    sch = silver(k)
+    N = len(sch)
+    print(f"{N}-step silver schedule pi^({k})")
+    MK = slack_matrix(sch)
+    check(f"{tag}1  multipliers >= 0 and linear dual constraints hold exactly", dual_ok(sch))
+    mid = N // 2                            # the longest step, 1 + rho^(k-2)
+    vk = witness(N, mid)
+    qk = quad(MK, vk)
+    print(f"      v = e_x{mid} - e_x{mid + 1} + e_g{mid} - e_g{mid + 1};   v^T S-hat v =", qk,
+          f"= {float(qk):.12f}")
+    check(f"{tag}2  v^T S-hat v < 0 (exact sign in Q(sqrt 2))  =>  S-hat is not PSD", sgn(qk) < 0)
 
 print("OVERALL:", "PASS" if all(results) else "FAIL", f"({sum(results)}/{len(results)})")
 sys.exit(0 if all(results) else 1)

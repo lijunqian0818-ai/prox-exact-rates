@@ -33,6 +33,9 @@
 \newenvironment{propdimone}{\begin{\PropDimOneEnv}}{\end{\PropDimOneEnv}}
 \newenvironment{thmsilver}{\begin{\ThmSilverEnv}}{\end{\ThmSilverEnv}}
 \newenvironment{thmsilverseven}{\begin{\ThmSilverSevenEnv}}{\end{\ThmSilverSevenEnv}}
+\newcommand{\ThmSilverLongEnv}{proposition}
+\newcommand{\ThmSilverLongName}{Proposition}
+\newenvironment{thmsilverlong}{\begin{\ThmSilverLongEnv}}{\end{\ThmSilverLongEnv}}
 % names used by the appendix files for the seven-step result
 \newcommand{\SilverSevenRef}{\ThmSilverSevenName~\ref{thm:silver7}}
 \newcommand{\SilverSevenShort}{\ThmSilverSevenName~\ref{thm:silver7}}
@@ -56,11 +59,11 @@
 
 \title{Exact Worst-Case Rates of Proximal Gradient Descent\\
 with Long Stepsizes: A Dimension-Dependent One-Step Rate\\
-and Two Silver Schedules}
+and Silver Schedules up to 31 Steps}
 \author{Junqian Li\\[0.5ex] {\normalsize University of Michigan, Ann Arbor}}
 \date{}
 \hypersetup{%
-  pdftitle={Exact Worst-Case Rates of Proximal Gradient Descent with Long Stepsizes: A Dimension-Dependent One-Step Rate and Two Silver Schedules},
+  pdftitle={Exact Worst-Case Rates of Proximal Gradient Descent with Long Stepsizes: A Dimension-Dependent One-Step Rate and Silver Schedules up to 31 Steps},
   pdfauthor={Junqian Li}}
 
 \emergencystretch=3em
@@ -71,27 +74,28 @@ and Two Silver Schedules}
 \begin{abstract}
 We study the worst-case objective gap $F(x_n)-F_\st$ of proximal gradient descent on
 $F=f+h$, with $f$ convex and $L$-smooth and $h$ closed convex, relative to the squared
-initial distance $R^2$. Condat and Richt\'arik recently proved that
+initial distance $R^2$. Condat and Richt\'arik proved that
 $R^2/(4\sum_t\alpha_t)$, a value going back to Drori's thesis, is the exact worst case
 for every admissible schedule; for one step, admissibility reads $\alpha\le 3/(2L)$. We
 determine the exact worst case of one step for every stepsize $\alpha>0$ and show that
 it depends on the dimension. In dimension at least two it is a three-piece curve whose
 middle piece, $LR^2/(8\alpha L(2-\alpha L))$ for $3/2\le\alpha L\le 1+1/\sqrt2$,
-strictly exceeds the known lower bounds inside that interval. It is attained by a
-rank-one quadratic with a half-space constraint, so the same curve is exact for
-projected gradient descent, also from a feasible starting point. On the real line the
+strictly exceeds the known lower bounds there. It is attained by a
+rank-one quadratic with a half-space constraint, so it is also exact for projected
+gradient descent, even from a feasible starting point. On the real line the
 worst case is instead $\max\{1/(4\alpha L),(\alpha L-1)^2/2\}\,LR^2$, the known lower
-bound. Hence the stepsize with the smallest one-step worst case is $3/(2L)$ in dimension
-at least two and about $1.5652/L$ on the line. For the silver schedules with three and
-seven steps we prove the upper bound $LR^2/(4\rho^k-4)$, $\rho=1+\sqrt2$, $k=2,3$, by
-explicit certificates verified in exact arithmetic and in Lean~4; with the known
-lower-bound instance this settles two cases of a numerical observation of Bok and
-Altschuler, and $k\ge4$ remains open. In the order $(2,\sqrt2,\sqrt2)/L$ the same three
-stepsizes violate the bound $R^2/(4\sum_t\alpha_t)$, so its validity is not determined
-by the multiset of stepsizes. The one-step and silver results are formalised in Lean~4
-with Mathlib; there the existence of proximal points is a hypothesis, the exact values
-on the line and for the silver schedules are stated on $\R$ only, and the result on the
-order of the steps is not formalised.
+bound. Hence the stepsize minimising the one-step worst case is $3/(2L)$ in dimension
+at least two and about $1.5652/L$ on the line. For the silver schedules with $2^k-1$
+steps, $k=2,\dots,5$, we prove the upper bound $LR^2/(4\rho^k-4)$, $\rho=1+\sqrt2$, by
+certificates verified in exact arithmetic and in Lean~4; with a known
+lower bound this settles four cases of a numerical observation of Bok and Altschuler;
+general $k$ remains open. A stepwise recursion with one scalar state
+gives a sufficient condition for the bound $R^2/(4\sum_t\alpha_t)$ that is not
+comparable with admissibility. In the order $(2,\sqrt2,\sqrt2)/L$ the same three
+stepsizes violate this bound, so its validity is not determined by the multiset of
+stepsizes. The upper bounds and extremal instances are formalised in Lean~4 with
+Mathlib (existence of proximal points assumed; some statements only on the real line or
+for $L=1$); the order result is not formalised.
 \end{abstract}
 
 \par\medskip\noindent\textbf{Keywords.}
@@ -217,13 +221,16 @@ Statements about novelty are to the best of our knowledge
   $\alpha\le1/L$ the exact value is due to
   Drori~\cite[Corollary~2.8 and Theorem~2.9]{drori2014contributions}; our addition
   concerns $\alpha>3/(2L)$.
-\item \textbf{Two cases of the silver constant (\ThmSilverName~\ref{thm:silver},
-  \ThmSilverSevenName~\ref{thm:silver7}).}
-  For the silver schedules with three and seven steps we prove
-  $F(x_n)-F(u)\le L\norm{x_0-u}^2/(4\rho^k-4)$, $k=2,3$, for every comparison point $u$
+\item \textbf{Four cases of the silver constant (\ThmSilverName~\ref{thm:silver},
+  \ThmSilverSevenName~\ref{thm:silver7}, \ThmSilverLongName~\ref{thm:silverlong}).}
+  For the silver schedules with $n=2^k-1$ steps, $k=2,3,4,5$ (three, seven, $15$ and
+  $31$ steps), we prove
+  $F(x_n)-F(u)\le L\norm{x_0-u}^2/(4\rho^k-4)$ for every comparison point $u$
   in the domain of $h$.  The matching instance and the observation that the value
-  appears tight for all $k$ are those of~\cite{bok2025accelerating}; two cases are proved
-  here by direct certificates, and the general case remains open.
+  appears tight for all $k$ are those of~\cite{bok2025accelerating}.  The cases $k=2,3$
+  are proved by direct certificates, the cases $k=4,5$ by a chain of quadratic
+  potentials at the iterates $x_{2^j-1}$, each link certified separately; the general
+  case remains open (Section~\ref{sec:discussion}).
 \item \textbf{The sum rule depends on the order of the steps
   (Proposition~\ref{prop:order}).}
   Every schedule with $\alpha_0\ge2/L$ violates the sum rule, by a one-dimensional
@@ -242,11 +249,23 @@ Statements about novelty are to the best of our knowledge
   characterises the sum rule.  That the sum rule can hold for non-admissible schedules
   is not new (Remark~\ref{rem:drori}); the schedules treated here satisfy neither
   sufficient condition.
+\item \textbf{A stepwise sufficient condition (Theorem~\ref{thm:stepwise}).}
+  A forward potential with two scalar parameters, the length $S$ already travelled and
+  the coefficient $A$ of $\norm{\nabla f(x)-\nabla f(u)}^2$, is updated in closed form
+  along every proximal step that satisfies an explicit condition; if the
+  final state satisfies
+  $A_n\ge-S_n$, the sum rule holds for every comparison point.  The relation to earlier
+  potentials~\cite{taylor2019stochastic} is stated in Section~\ref{sec:stepwise}.  The condition is not
+  comparable with admissibility: it certifies $(\frac85,1,\frac{31}{20})/L$, at which
+  neither admissibility nor the dual point of Drori's thesis applies, and it misses
+  $(\frac85,\frac32)/L$, which is admissible.  It never admits a step of length at least
+  $2/L$, so it does not cover the silver schedules with $k\ge2$
+  (Proposition~\ref{prop:nolong}).
 \item \textbf{Formalisation (Section~\ref{sec:lean}).}
-  The statements of items~1 and~3 and the middle-regime instances of item~2 are
+  The statements of items~1, 3 and~5 and the middle-regime instances of item~2 are
   formalised in Lean~4~\cite{demoura2021lean4} with Mathlib~\cite{mathlib2020} at the
-  level of functions and proximal operators, including the extremal instances and
-  general $L$.  Checking performance-estimation certificates in Lean is not
+  level of functions and proximal operators, including the extremal instances and,
+  except for item~5, general $L$.  Checking performance-estimation certificates in Lean is not
   new~\cite{guo2026leanpep,kim2026autoopt}; Table~\ref{tab:lean} lists where the formal
   statements differ from the written ones.
 \end{enumerate}
@@ -277,9 +296,10 @@ Silver schedule, $n=2^k-1$ &
   upper bound $\frac{\rho}{\sqrt2(4\rho^k-2)}R^2$; instance with gap
   $\frac{R^2}{4\rho^k-4}$; tightness of the latter observed numerically
   \cite{bok2025accelerating} &
-  $k=2,3$: upper bound $\frac{R^2}{4\rho^k-4}$, hence exact
-  (\ThmSilverName~\ref{thm:silver}, \ThmSilverSevenName~\ref{thm:silver7});
-  $k\ge4$: open\\
+  $k=2,3,4,5$: upper bound $\frac{R^2}{4\rho^k-4}$, hence exact
+  (\ThmSilverName~\ref{thm:silver}, \ThmSilverSevenName~\ref{thm:silver7},
+  \ThmSilverLongName~\ref{thm:silverlong});
+  general $k$: open\\
 Other schedules &
   listed as open \cite{condat2026exact}; covered in part
   by~\cite[Thm.~2.7]{drori2014contributions}; for $h=0$ and two or three steps in $[0,2]$: proved lower bound by the instance with
@@ -288,7 +308,8 @@ Other schedules &
   the instance for $n$ steps, hence the sum rule fails if $\alpha_0\ge2$; it is not
   determined by the multiset of stepsizes;
   it holds for $(\frac65,\frac95)$, which satisfies neither sufficient condition
-  (Proposition~\ref{prop:order}); no characterisation\\
+  (Proposition~\ref{prop:order}); a stepwise sufficient condition, not comparable with
+  admissibility (Theorem~\ref{thm:stepwise}); no characterisation\\
 \bottomrule
 \end{tabular}
 \caption{Previously known results and the results of this paper for the worst-case
@@ -301,8 +322,9 @@ This work was produced largely by AI systems.  The literature search behind the 
 of problem, the search for certificates, the writing of the proofs, the Lean
 formalisation, the numerical experiments and the manuscript are the work of a system of
 AI agents built on Anthropic's Claude models.  Cross-checks were performed by language
-models: models of the GPT series (OpenAI) and, for one round of checks of the one-step
-theorem, a Gemini model (Google).  The author exercised judgement on, and checked, the
+models: models of the GPT series (OpenAI) and, for checks of the one-step theorem, of
+Theorem~\ref{thm:stepwise} and of the proofs of \ThmSilverLongName~\ref{thm:silverlong},
+a Gemini model (Google).  The author exercised judgement on, and checked, the
 choice of problem; checked the Lean verification; and made the decisions on the
 direction of the work at each stage.  The author is responsible for the content of the
 paper.
@@ -376,7 +398,10 @@ reduction from unconstrained certificates \cite[Theorem~5.1; Theorem~4.2 in the 
 version]{bok2026optimized}; see Remark~\ref{rem:ba}.  Rotaru, Patrinos and
 Glineur~\cite{rotaru2025tight,rotaru2026tight} give tight rates of proximal gradient for
 stepsizes up to $2/L$ in the gradient-mapping metric against the initial objective gap,
-a different performance measure and initial condition.  Other related exact results
+a different performance measure and initial condition.  Step-by-step potentials for
+proximal gradient descent with the stepsize $1/L$ are used by Taylor and
+Bach~\cite{taylor2019stochastic}; their relation to Theorem~\ref{thm:stepwise} is stated
+in Section~\ref{sec:stepwise}.  Other related exact results
 concern accelerated composite methods at stepsize $1/L$~\cite{jang2025optista}, exact
 linear rates in the proximal-gradient norm~\cite{zhang2019new}, and the relaxed proximal
 point algorithm~\cite{wang2024relaxed,chikhi2026last}.
@@ -972,20 +997,25 @@ Theorem~\ref{thm:onestep} and its instances and carries no novelty claim beyond 
 the theorem.
 Complements are in Appendices~\ref{app:allalpha} and~\ref{app:projected}.
 
-\subsection{The silver schedules with three and seven steps}\label{sec:silver}
+\subsection{Silver schedules with up to 31 steps}\label{sec:silver}
 
-Let $\rho=1+\sqrt2$.  The silver schedule with $n=2^k-1$ steps is
+Let $\rho=1+\sqrt2$.  The silver schedule $\pi^{(k)}$ with $n=2^k-1$ steps is
 $\alpha_t=1+\rho^{\nu(t+1)-1}$, $t=0,\dots,n-1$, where $\nu(m)$ is the exponent of $2$ in
-$m$~\cite{altschuler2025hedging1,altschuler2025hedging2}; its stepsizes add up to
-$\rho^k-1$.  For $k=2$ and $k=3$ (and $L=1$) the schedules are
+$m$~\cite{altschuler2025hedging1,altschuler2025hedging2}.  Equivalently,
+$\pi^{(1)}=(\sqrt2)$ and $\pi^{(k+1)}=(\pi^{(k)},\,1+\rho^{k-1},\,\pi^{(k)})$; its
+stepsizes add up to $S_k:=\rho^k-1$, because $2(\rho^k-1)+1+\rho^{k-1}=\rho^{k+1}-1$.  For
+$k=2$ and $k=3$ (and $L=1$) the schedules are
 \[
-  (\sqrt2,2,\sqrt2),\ \ \textstyle\sum_t\alpha_t=2+2\sqrt2=\rho^2-1;
+  (\sqrt2,2,\sqrt2),\ \ S_2=2+2\sqrt2;
   \qquad
   (\sqrt2,2,\sqrt2,2+\sqrt2,\sqrt2,2,\sqrt2),\ \
-  \textstyle\sum_t\alpha_t=6+5\sqrt2=\rho^3-1 .
+  S_3=6+5\sqrt2 ;
 \]
-Neither is admissible in the sense of~\cite{condat2026exact}, and neither satisfies the
-condition of~\cite[Theorem~2.7]{drori2014contributions}, which requires $\alpha_0\le1$;
+$\pi^{(4)}$ consists of two copies of $\pi^{(3)}$ around the step $1+\rho^2=4+2\sqrt2$,
+with $S_4=16+12\sqrt2$, and $\pi^{(5)}$ of two copies of $\pi^{(4)}$ around the step
+$1+\rho^3=8+5\sqrt2$, with $S_5=40+29\sqrt2$.  For $k\ge2$ the schedule $\pi^{(k)}$ is not
+admissible in the sense of~\cite{condat2026exact} and does not satisfy the condition
+of~\cite[Theorem~2.7]{drori2014contributions}, which requires $\alpha_0\le1$;
 the case $k=1$ is a single step $\sqrt2<\frac32$ and is covered
 by~\cite{condat2026exact}.
 
@@ -1016,24 +1046,58 @@ one-dimensional instance with $\norm{x_0-x_\st}=R$, which can be chosen with $h$
 everywhere, such that $F(x_7)-F(x_\st)=R^2/(4\rho^3-4)$.
 \end{thmsilverseven}
 
+\begin{thmsilverlong}[silver schedules with $15$ and $31$ steps]\label{thm:silverlong}
+Let $\E$ be a real Hilbert space, let $f\colon\E\to\R$ be convex and Fr\'echet
+differentiable on all of $\E$ with $1$-Lipschitz gradient \textup{(\ref{ass:f} with
+$L=1$)}, and let $h$ satisfy \ref{ass:h}, so that all prox points in~\eqref{eq:pgd}
+exist.  Let $k\in\{4,5\}$, $n=2^k-1$, and let $x_1,\dots,x_n$ be the iterates of proximal
+gradient descent with the stepsizes $\pi^{(k)}$ from an arbitrary $x_0\in\E$
+\textup{(}$h(x_0)=+\infty$ is allowed\textup{)}.  Then, for every $u\in\E$ with
+$h(u)<+\infty$,
+\[
+  F(x_n)-F(u)\ \le\ \frac{\norm{x_0-u}^2}{4\rho^k-4}
+  =\begin{cases}
+     \dfrac{3\sqrt2-4}{32}\,\norm{x_0-u}^2\approx0.00758252\,\norm{x_0-u}^2, & k=4,\\[1.8ex]
+     \dfrac{29\sqrt2-40}{328}\,\norm{x_0-u}^2\approx0.00308596\,\norm{x_0-u}^2, & k=5.
+   \end{cases}
+\]
+The constant cannot be improved: for every $R>0$ the instance $\E=\R$, $f=0$,
+$h(x)=R|x|/(2S_k)$, $x_0=R$, whose minimiser is $x_\st=0$, satisfies
+$F(x_n)-F(x_\st)=R^2/(4\rho^k-4)$.
+\end{thmsilverlong}
+
 For general $L>0$, applying the statements to $f/L$ and $h/L$ gives the bounds
-$L\norm{x_0-u}^2/(4\rho^k-4)$ for the schedules with stepsizes $\alpha_t/L$.
+$L\norm{x_0-u}^2/(4\rho^k-4)$, $k=2,\dots,5$, for the schedules with stepsizes
+$\alpha_t/L$.
 
 \paragraph{Relation to previous results.}
 The lower-bound instance, its value $1/(4\rho^k-4)$ for the silver schedule and the
 numerical observation that this value is tight are those
 of~\cite{drori2014contributions,bok2025accelerating} described in
-Section~\ref{sec:intro}; the two results above prove the observation for $k=2$ and $k=3$
-and nothing for $k\ge4$.  The upper bound $\rho/(\sqrt2(4\rho^k-2))$ that follows
-from~\cite[Theorem~9]{bok2025accelerating}, which is also the constant
-of~\cite[Theorem~5.1]{bok2026optimized}, evaluates to approximately $0.0800943$ for
-$k=2$ and $0.0314475$ for $k=3$; the exact constants are smaller by the factors
-$0.64645$ and $0.60819$.  These are not necessarily the best bounds previously
-proved for the two schedules.  The reduction of~\cite{bok2026optimized} does not output
-our certificate for $k=2$ (Remark~\ref{rem:ba} in Appendix~\ref{app:silvercert}).
+Section~\ref{sec:intro}; the three results above prove the observation for
+$k=2,3,4,5$ and nothing for $k\ge6$.  The upper bound $\rho/(\sqrt2(4\rho^k-2))$ that
+follows from~\cite[Theorem~9]{bok2025accelerating}, which is also the constant
+of~\cite[Theorem~5.1]{bok2026optimized}, evaluates to approximately $0.0800943$,
+$0.0314475$, $0.0127508$ and $0.00523574$ for $k=2,3,4,5$; the exact constants are
+smaller by the factors $0.64645$, $0.60819$, $0.59467$ and $0.58940$.  These are not
+necessarily the best bounds previously proved for these schedules.  The reduction
+of~\cite{bok2026optimized} does not output our certificate for $k=2$
+(Remark~\ref{rem:ba} in Appendix~\ref{app:silvercert}).
 
-\paragraph{The certificates.}
-Both upper bounds are proved by certificates of the form~\eqref{eq:cert} in the $2n+3$
+For the relaxed proximal point method with the silver schedule,
+Chikhi~\cite[Theorem~4]{chikhi2026last} proves, for every $k$, an exact bound of a
+related type: with $N=2^k-1$ steps, proximal parameter $\lambda>0$ and the terminal
+proximal point $z_N=\prox_{\lambda F}(x_N)$, it bounds $F(z_N)-F_\st$ by
+$\norm{x_0-x_\st}^2/(4\lambda\rho^k)$.  The bounded point is $z_N$, not the last iterate
+$x_N$, and the denominator is $4\lambda\rho^k$, whereas here the last iterate is bounded
+with the denominator $4(\rho^k-1)/L$.  That method applies only the proximal operator of a single closed convex
+function and takes no gradient steps; its analysis passes through the Moreau envelope to
+the smooth composition results of~\cite{grimmer2024composing}.  It does not cover the
+forward--backward method~\eqref{eq:pgd} with a smooth part $f$, to which the results
+above refer.
+
+\paragraph{The certificates for three and seven steps.}
+These two upper bounds are proved by certificates of the form~\eqref{eq:cert} in the $2n+3$
 vectors $d,g_0,\dots,g_n,g_\st,s_1,\dots,s_n$, where
 $s_{i+1}=(x_i-x_{i+1})/\alpha_i-g_i$ is a subgradient of $h$ at $x_{i+1}$ by
 Lemma~\ref{lem:prox}.  For three steps the certificate uses $15$ of the $32$ available
@@ -1063,12 +1127,109 @@ $F(x_n)-F_\st=aR/2=R^2/(4S)$.  The instance of~\cite[Appendix~A.2]{bok2025accele
 $f(x)=ax$ with $h$ the indicator of $[0,\infty)$, produces the same iterates and gap.
 \end{proof}
 
+\paragraph{The chain certificates for $15$ and $31$ steps.}
+For a point $x_m$ of the run write $d_m=x_m-u$, $q_m=g_m+s_m$, $b_m=g_m-g_u$ with
+$g_u=\nabla f(u)$, and $\Delta_m=F(x_m)-F(u)$.  For $\theta\in\R$ and a real symmetric
+$3\times3$ matrix $M$ indexed by $d,q,b$ let
+\[
+  M[d,q,b]:=M_{dd}\norm{d}^2+M_{qq}\norm{q}^2+M_{bb}\norm{b}^2+2M_{dq}\ip{d}{q}
+  +2M_{db}\ip{d}{b}+2M_{qb}\ip{q}{b},
+\]
+\[
+  \Phi(x_m):=\theta\Delta_m+M[d_m,q_m,b_m].
+\]
+These coordinates do not change if a linear function is moved from $h$ to $f$, which
+changes neither the iterates nor $F$.  With the checkpoints $m_j=2^j-1$, the end points of
+the prefixes $\pi^{(j)}$ of $\pi^{(k)}$, the proof of
+\ThmSilverLongName~\ref{thm:silverlong} is a chain
+\begin{equation}\label{eq:chain}
+  \norm{x_0-u}^2\ \ge\ \Phi_1(x_1)\ \ge\ \Phi_2(x_{3})\ \ge\ \cdots\ \ge\
+  \Phi_{k-1}(x_{m_{k-1}})\ \ge\ 4S_k\bigl(F(x_n)-F(u)\bigr).
+\end{equation}
+The first potential is
+$\Phi_1=2\sqrt2\,\Delta+\norm{d}^2+2\norm{q}^2-\norm{b}^2$, and the first inequality is
+the one-step inequality of Theorem~\ref{thm:stepwise} for $\alpha=\sqrt2$ from the state
+$(0,0)$ (first row of Table~\ref{tab:stepwise}); this first inequality is called link~$0$,
+and as an identity it reads
+\[
+  \norm{x_0-u}^2-\Phi_1(x_1)=2\sqrt2\bigl(\Qf{u}{0}+\Qf{0}{1}+\Qh{u}{1}\bigr)
+  +(2\sqrt2-2)\Bigl\|g_0-g_1+\bigl(1+\tfrac{\sqrt2}{2}\bigr)(g_1-g_u)\Bigr\|^2 .
+\]
+For $1\le j\le k-1$, link $j$ covers the $2^j$ steps from $x_{m_j}$ to $x_{m_{j+1}}$ (the
+step $1+\rho^{j-1}$ followed by a copy of $\pi^{(j)}$) and is an identity
+\[
+  \Phi_j(x_{m_j})-\Phi_{j+1}(x_{m_{j+1}})
+  =\sum\lambda_{il}\Qf{i}{l}+\sum\mu_{il}\Qh{i}{l}+R_j,
+  \qquad \Phi_k:=4S_k\Delta ,
+\]
+with multipliers $\lambda_{il},\mu_{il}\ge0$ in $\Q(\sqrt2)$, smooth inequalities among
+the points $x_{m_j},\dots,x_{m_{j+1}}$ and $u$, subgradient inequalities $\Qh{i}{l}$ in
+which $x_l$ is a point of the link and $x_i$ a point of the link or $u$ (all different
+from $x_0$), and a positive semidefinite quadratic form $R_j$ in the vectors of the link
+($d_{m_j}$, $g_u$ and the gradients and subgradients at the points of the link: $8$,
+$12$, $20$ and, for $k=5$, $36$ vectors).  The certificate for $k=4$ has $3+16+42+131$
+multipliers on its four links, the one for $k=5$ has $3+16+43+112+304$ (one of them is
+zero).  No inequality $\Qh{i}{u}$ is used and $h(x_0)$ does not occur.  The potentials
+$\Phi_2,\dots,\Phi_{k-1}$ have entries in $\Q(\sqrt2)$ without recognisable closed form
+and depend on $k$; Appendix~\ref{app:silverchain} lists their decimal values for $k=4$
+and explains why a potential cannot serve two horizons freely
+(Lemma~\ref{lem:chainpot}).
+
+\emph{Construction and verification.}  The potentials and multipliers were obtained from
+a floating-point semidefinite program, restricted to the face on which every residual
+$R_j$ vanishes on the two affine instances $f=\sigma x$, $h=0$ and $f=0$,
+$h=\sigma|x|$ ($\E=\R$, $\sigma=1/(2S_k)$, $x_0-u=1$), on which~\eqref{eq:chain} holds
+with equality; some free parameters were then fixed to rational approximations with
+denominators at most $10^6$ and the linear equations of the face solved exactly over
+$\Q(\sqrt2)$.  The floating-point solution only
+guides this construction; the correctness of the certificates rests on two independent
+checks.  The exact verifier checks, for every link, that the multipliers are
+nonnegative and that the function values cancel.  For link~$0$ it checks the displayed
+single-square identity.  For every link $j\ge1$ it checks that $R_j$ annihilates the two
+vectors given by the affine instances, and that the principal submatrix of $R_j$
+obtained by deleting two coordinates on which these two vectors are linearly independent
+is positive definite (exact $LDL^{\!\top}$ factorisation over $\Q(\sqrt2)$); as for the
+two-step certificate (Appendix~\ref{app:twostep}), this implies $R_j\succeq0$.  In Lean,
+each link identity is a polynomial identity in a real $r$ with $r^2=2$, the signs of the
+multipliers follow from rational bounds on $\sqrt2$, and $R_j\succeq0$ is proved through
+an explicit sum of squares with rational coefficients, a decomposition different from the
+one used by the exact verifier.
+
+\begin{proof}[Proof of \ThmSilverLongName~\ref{thm:silverlong}]
+\emph{Upper bound.}  By Lemma~\ref{lem:prox} and the existence of the prox points,
+$s_{i+1}=(x_i-x_{i+1})/\alpha_i-g_i$ is a subgradient of $h$ at $x_{i+1}$ and
+$h(x_{i+1})<+\infty$ for $i=0,\dots,n-1$.  Every $\Qf{i}{l}$ in the link identities is
+nonnegative by Lemma~\ref{lem:interp}, which holds at arbitrary points (including $x_0$
+and $u$), and every $\Qh{i}{l}$ is nonnegative because $s_l$ is a subgradient of $h$ at
+$x_l$ and $h(x_i)$, $h(u)$ are finite.  With nonnegative multipliers and $R_j\succeq0$,
+each link gives one inequality of~\eqref{eq:chain}; the first one is
+Theorem~\ref{thm:stepwise}(a).  Chaining the $k$ inequalities gives
+$4S_k(F(x_n)-F(u))\le\norm{x_0-u}^2$.
+
+\emph{Lower bound.}  As in the proof of \ThmSilverName~\ref{thm:silver}: with
+$a=R/(2S_k)$ the prox of $\alpha a|\cdot|$ subtracts $\alpha a$ at every step, the
+iterates stay at least $R/2$, and $F(x_n)-F(x_\st)=aR/2=R^2/(4S_k)$.
+\end{proof}
+
+The same construction yields chain certificates for $k=2$ and $k=3$, which differ from
+those of Proposition~\ref{prop:silvercert} (files \texttt{certificates/silverE\_chain\_k2.json}
+and \texttt{silverE\_chain\_k3.json}); they pass the same exact verifier
+and are not used in this paper.  The construction is a tool for one fixed $k$ at a time,
+and the last link has $2^{k-1}$ steps.  For $k=6$ the floating-point program of the
+construction, with $\Phi_1$ fixed as above, returned objective values around $0.93$ of
+the required constant, without a certified upper bound (Appendix~\ref{app:structural});
+this is numerical evidence about this form of chain, not a statement about the case
+$k=6$ itself.
+
 \begin{remark}[arbitrary comparison point and envelope form]\label{rem:anypoint}
-Neither certificate uses an inequality of the form $\Qh{i}{\st}$, so the inclusion
+None of the certificates (including the chain certificates) uses an inequality of the
+form $\Qh{i}{\st}$, so the inclusion
 $-g_\st\in\partial h(x_\st)$ is never used.  Hence \ThmSilverName~\ref{thm:silver} also
 holds in the form $F(x_3)-F(u)\le\frac{\sqrt2-1}{8}\norm{x_0-u}^2$ for every $u$ with
-$h(u)<+\infty$ (this is the statement proved in Lean).  Taking the infimum over $u$, the
-two bounds are equivalent to $F(x_n)\le F_{2S}(x_0)$, where $S=\sum_t\alpha_t$ and
+$h(u)<+\infty$ (this is the statement proved in Lean); \ThmSilverSevenName~\ref{thm:silver7}
+and \ThmSilverLongName~\ref{thm:silverlong} are stated in this form.  Taking the infimum
+over $u$, the four bounds are equivalent to $F(x_n)\le F_{2S}(x_0)$, where
+$S=\sum_t\alpha_t$ and
 $F_{2S}$ is the Moreau envelope of $F$ with parameter $2S$, the form of the one-step
 lemma of~\cite{condat2026exact}.  The same holds for the
 two-step certificate of Proposition~\ref{prop:order}(c) (Remark~\ref{rem:twostepany}).
@@ -1085,12 +1246,13 @@ $\Qh{i}{\st}$ is used.  Two of these features were imposed in the search for the
 seven-step certificate (eight equalities between multipliers of levels~$2$ and~$3$, and
 the exclusion of all inequalities $\Qf{i}{\st}$, $\Qh{i}{\st}$); the others came out of
 the exact solve.  The certificates are not unique (a second exact seven-step certificate
-satisfies none of (P1)--(P3)), and they yield no construction for $k=4$.
+satisfies none of (P1)--(P3)), and they yield no construction for $k=4$; the
+certificates for $k=4,5$ have the different, chained form described above.
 
 \subsection{The sum rule depends on the order of the steps}\label{sec:order}
 
 The sum rule~\eqref{eq:sumrule} can hold for schedules that are not admissible
-(Section~\ref{sec:intro}), and the silver results give two examples that satisfy neither
+(Section~\ref{sec:intro}), and the silver results give four examples that satisfy neither
 sufficient condition.  The next result shows that its validity is a property of the
 ordered schedule.
 
@@ -1227,9 +1389,211 @@ inequalities, the multipliers of the thesis give the sum rule for proximal steps
 wherever its slack matrix $\hat S$ is positive semidefinite, and in exact arithmetic
 this is the case at some schedules that are neither admissible nor covered by its
 Theorem~2.7; that the sum rule holds for some non-admissible schedules is therefore not
-a finding of the present paper.  At $(\frac65,\frac95)$ and at the two silver schedules
-$\hat S$ is not positive semidefinite (exact arithmetic), so the results proved here
-are not obtained from that dual point.
+a finding of the present paper.  At $(\frac65,\frac95)$ and at the silver schedules
+with $3$, $7$, $15$ and $31$ steps the multipliers satisfy the linear dual constraints but
+$\hat S$ is not positive semidefinite (exact arithmetic over $\Q(\sqrt2)$), so
+these results are not obtained from that dual point.
+
+\subsection{A stepwise sufficient condition for the sum rule}\label{sec:stepwise}
+
+Throughout this subsection $L=1$, $\E$ is a real Hilbert space, $f$ satisfies
+\ref{ass:f} on all of $\E$, $h$ satisfies \ref{ass:h}, $n\ge1$, the stepsizes
+$\alpha_0,\dots,\alpha_{n-1}$ are positive, $x_0\in\E$ is arbitrary ($h(x_0)=+\infty$ is
+allowed), and $x_1,\dots,x_n$ are given by~\eqref{eq:pgd}.  By Lemma~\ref{lem:prox},
+$s_{i+1}:=(x_i-x_{i+1})/\alpha_i-g_i$ is a subgradient of $h$ at $x_{i+1}$, and
+$h(x_{i+1})<+\infty$.  Fix $u\in\E$ with $h(u)<+\infty$ and write $g_u=\nabla f(u)$.
+
+\paragraph{Potentials and update rule.}
+For $S>0$, $A\in\R$, a point $y$ with $h(y)<+\infty$ and any vector $s\in\E$, let
+\[
+  V_{S,A}(y,s):=\norm{y-u}^2+S^2\norm{\nabla f(y)+s}^2+A\norm{\nabla f(y)-g_u}^2
+  +2S\bigl(F(y)-F(u)\bigr),
+\]
+and for $A\in\R$ and any $y\in\E$ let $V_{0,A}(y):=\norm{y-u}^2+A\norm{\nabla f(y)-g_u}^2$;
+the case $S=0$ is defined separately so that $h(y)$ does not occur.  The expression
+$V_{S,A}(y,s)$ is defined for every $s\in\E$; that $s$ is a subgradient of $h$ at $y$ is
+used only for the nonnegativity of slacks, and is assumed where needed.  For $S\ge0$,
+$A\in\R$ and $\alpha>0$ put
+\begin{equation}\label{eq:CDT}
+  C(S,\alpha):=\frac{(S+\alpha)\bigl((2-\alpha)S+\alpha(1-\alpha)\bigr)}{\alpha},\qquad
+  D:=A+\alpha,\qquad T:=C+D .
+\end{equation}
+The step $\alpha$ is \emph{allowed at $(S,A)$} if $T>0$, or if $C=D=0$; then
+$A':=CD/T$ if $T>0$ and $A':=0$ if $C=D=0$.  The \emph{chain} of a schedule starts at
+$(S_0,A_0)=(0,0)$ and sets $(S_{i+1},A_{i+1}):=(S_i+\alpha_i,A')$ with $A'$ computed at
+$(S_i,A_i,\alpha_i)$; it is \emph{defined for $n$ steps} if every step is allowed.  Then
+$S_i=\alpha_0+\dots+\alpha_{i-1}$.
+
+\begin{theorem}[stepwise composition rule]\label{thm:stepwise}
+Under the assumptions of this subsection:
+\begin{enumerate}
+\item[\textup{(a)}] \emph{One step.}  Let $S\ge0$, $A\in\R$, and let $\alpha>0$ be
+  allowed at $(S,A)$.  Let $y\in\E$, and if $S>0$ assume moreover $h(y)<+\infty$ and
+  that $s$ is a subgradient of $h$ at $y$.  Let $y^+=\prox_{\alpha h}(y-\alpha\nabla f(y))$
+  and $s^+=(y-y^+)/\alpha-\nabla f(y)$.  Then $V_{S+\alpha,A'}(y^+,s^+)\le V_{S,A}(y,s)$
+  if $S>0$, and $V_{\alpha,A'}(y^+,s^+)\le V_{0,A}(y)$ if $S=0$.
+\item[\textup{(b)}] \emph{Chain.}  If the chain of $(\alpha_0,\dots,\alpha_{n-1})$ is
+  defined for $n$ steps, then
+  \[
+    \norm{x_n-u}^2+S_n^2\norm{g_n+s_n}^2+A_n\norm{g_n-g_u}^2+2S_n\bigl(F(x_n)-F(u)\bigr)
+    \ \le\ \norm{x_0-u}^2 .
+  \]
+\item[\textup{(c)}] \emph{Sum rule.}  If, in addition, $A_n\ge-S_n$, then
+  \[
+    F(x_n)-F(u)\ \le\ \frac{\norm{x_0-u}^2}{4S_n},\qquad S_n=\alpha_0+\dots+\alpha_{n-1}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+Since the instance $f=0$, $h=R|\cdot|/(2S_n)$, $x_0=R$ attains the sum-rule value for
+every positive schedule (Section~\ref{sec:intro}), the bound~(c) is exact whenever it
+applies.  The condition is checked by $n$ evaluations of rational functions.  For one
+step from $(0,0)$ one has $T=\alpha(2-\alpha)$, so the step is allowed if and only if
+$0<\alpha<2$, and $A_1=\alpha(1-\alpha)/(2-\alpha)\ge-\alpha$ if and only if
+$\alpha\le\frac32$: for one step, (c) is the first piece of $W$.
+
+\begin{remark}[general $L$; steps at most $1/L$]\label{rem:stepwiseL}
+Let $L>0$ be an upper bound on the Lipschitz constant of $\nabla f$.  Applying
+Theorem~\ref{thm:stepwise} to $(f/L,h/L)$ with the stepsizes $L\alpha_i$ (the reduction
+of Section~\ref{sec:setup}) gives: if the chain of $(L\alpha_0,\dots,L\alpha_{n-1})$ is
+defined for $n$ steps and its final state satisfies $A_n\ge-S_n$, then
+$F(x_n)-F(u)\le\norm{x_0-u}^2/(4\sum_i\alpha_i)$.  If $0<\alpha_i\le1/L$ for all $i$, the
+chain is defined and $A_n\ge0$ (Appendix~\ref{app:stepwise}).
+\end{remark}
+
+\paragraph{Proof idea.}
+The proof is in Appendix~\ref{app:stepwise}.  Part~(a) for $S>0$ rests on an identity
+valid for all real $A$ and $A'$: with $S'=S+\alpha$, $\kappa=2SS'/\alpha$,
+$\zeta=2S^2/\alpha$, $\delta=\nabla f(y)-\nabla f(y^+)$, $b=\nabla f(y)-g_u$, and the
+slacks~\eqref{eq:Qf}--\eqref{eq:Qh} taken at the points $u,y,y^+$ with the subgradients
+$s$ at $y$ and $s^+$ at $y^+$,
+\begin{equation}\label{eq:stepK}
+\begin{aligned}
+  V_{S,A}(y,s)-V_{S',A'}(y^+,s^+)
+  &=2\alpha\bigl(\Qf{u}{y}+\Qh{u}{y^+}\bigr)+(2S+2\alpha+\kappa)\,\Qf{y}{y^+}
+    +\kappa\,\Qf{y^+}{y}\\
+  &\quad+(2S+\zeta)\,\Qh{y}{y^+}+\zeta\,\Qh{y^+}{y}+S^2\norm{s-s^+}^2\\
+  &\quad+(C-A')\norm{\delta}^2+(D-A')\norm{b}^2+2A'\ip{\delta}{b} .
+\end{aligned}
+\end{equation}
+For the update rule the last line equals $\norm{C\delta+Db}^2/T$ if $T>0$ and vanishes
+if $C=D=0$, so every term is nonnegative.  For $S=0$ a reduced identity holds that
+contains neither $h(y)$ nor a subgradient at $y$.  Part~(b) follows by induction, and
+part~(c) from
+$V_{S,A}(y,s)-4S(F(y)-F(u))=2S(\Qf{u}{y}+\Qh{u}{y})+\norm{y-u-S(\nabla f(y)+s)}^2
++(A+S)\norm{\nabla f(y)-g_u}^2$.
+
+\begin{proposition}[no step of length $2$ from the zero state]\label{prop:nolong}
+Consider a chain started at $(S_0,A_0)=(0,0)$.
+\begin{enumerate}
+\item[\textup{(i)}] $A_i<S_i$ for every $i\ge1$ for which the chain is defined.
+\item[\textup{(ii)}] No step $\alpha\ge2$ is allowed at any state of such a chain; in
+  particular $\alpha_0<2$.  Hence Theorem~\ref{thm:stepwise} does not apply to the silver
+  schedules $\pi^{(k)}$ with $k\ge2$, which contain the step $2$.  It applies to
+  $\pi^{(1)}=(\sqrt2)$: $(S_1,A_1)=(\sqrt2,-1)$ and $A_1+S_1=\sqrt2-1>0$.
+\item[\textup{(iii)}] For arbitrary states the conclusion of~(ii) fails: at
+  $(S,A)=(S,S+1)$ the step $\alpha=2$ is allowed for every $S\ge0$, with $C=-(S+2)$
+  and $T=1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+From~\eqref{eq:CDT}, $C+S+\alpha=(2-\alpha)(S+\alpha)^2/\alpha$, and if $T>0$ then
+$A'=CD/T=D-D^2/T\le D$.  (i)~At the first step $D=\alpha_0>0$, so $T>0$ and
+$A_1=D-D^2/T<D=S_1$.  If $A_i<S_i$ and $i\ge1$, then either $C=D=0$ and
+$A_{i+1}=0<S_{i+1}$, or $A_{i+1}\le D=A_i+\alpha_i<S_{i+1}$.  (ii)~If $\alpha\ge2$ and
+$A\le S$, then $T\le C+S+\alpha=(2-\alpha)(S+\alpha)^2/\alpha\le0$; and $C<0$, because
+$(2-\alpha)S\le0$ and $\alpha(1-\alpha)<0$, so the degenerate case is excluded.  By~(i)
+and $A_0=S_0$, every state of the chain has $A\le S$.  (iii)~$C(S,2)=-(S+2)$ and
+$T=-(S+2)+S+1+2=1$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.36\linewidth}ll>{\raggedright\arraybackslash}p{0.19\linewidth}@{}}
+\toprule
+Schedule & States $(S_i,A_i)$ & $A_n+S_n$ & Bound $\frac{1}{4S_n}$ & Lean\\
+\midrule
+$(\sqrt2)$ & $(\sqrt2,-1)$ & $\sqrt2-1$ & $\frac{\sqrt2}{8}$ & \lean{chainV5a}\\
+$(\frac32,\frac32)$ & $(\frac32,-\frac32)$, $(3,0)$ \ (second step: $C=D=0$) & $3$ &
+  $\frac1{12}$ & \lean{chainV5g}, \lean{rate\_V5g}\\
+$(1,\frac85)$ & $(1,0)$, $(\frac{13}5,-\frac{728}{345})$ & $\frac{169}{345}$ &
+  $\frac{5}{52}$ & \lean{chainV5c}, \lean{rate\_V5c}\\
+$(\frac85,1,\frac{31}{20})$ & $(\frac85,-\frac{12}5)$, $(\frac{13}5,-\frac{728}{345})$,
+  $(\frac{83}{20},-\frac{8148193}{4961380})$ & $\frac{6220767}{2480690}$ & $\frac{5}{83}$ &
+  \lean{chainNov}, \lean{rate\_Nov}\\
+$(\frac85,\frac32)$ & $(\frac85,-\frac{12}5)$; second step: $T=-\frac{239}{300}$ & --- &
+  --- & ---\\
+$(\frac65,\frac95)$ & $(\frac65,-\frac3{10})$; second step: $T=-\frac12$ & --- & --- &
+  ---\\
+$(\sqrt2,2)$ & $(\sqrt2,-1)$; second step: $T=-(1+\sqrt2)$ & --- & --- &
+  \lean{chainV5e\_breaks}\\
+\bottomrule
+\end{tabular}
+\caption{The chain of Theorem~\ref{thm:stepwise} for some schedules ($L=1$), in exact
+arithmetic.  A dash means that the chain breaks at the step indicated.  The Lean column
+names the theorems that state the chain (and, where listed, the bound); the other entries
+are exact rational computations.}
+\label{tab:stepwise}
+\end{table}
+
+\paragraph{Relation to the known sufficient conditions.}
+Admissibility in the sense of~\cite{condat2026exact} requires
+$\alpha_i+\alpha_i/(2R_i)\le2$ for every $i$, where $R_i=\sum_{j\ge i}\alpha_j$ is the
+length \emph{still to come}, including the current step; in the proof
+of~\cite{condat2026exact} a long step is paid for by a Moreau envelope with parameter
+$2R_i$.  In Theorem~\ref{thm:stepwise} a long step is paid for by the length \emph{already
+travelled}.  The two conditions are not comparable.  The schedule $(\frac85,\frac32)$ is
+admissible (the two values are $\frac{288}{155}$ and $2$), and the chain breaks
+(Table~\ref{tab:stepwise}).  The schedules $(1,\frac85)$ and $(\frac85,1,\frac{31}{20})$
+satisfy the condition of Theorem~\ref{thm:stepwise} and are not admissible (values
+$\frac{31}{26},\frac{21}{10}$ and $\frac{744}{415},\frac{61}{51},\frac{41}{20}$).  The
+first of them is, however, covered by the dual point of Drori's thesis
+(Remark~\ref{rem:drori}(c)).  The second is not: its first step exceeds $1$, so the
+condition of~\cite[Theorem~2.7]{drori2014contributions} fails, and the slack matrix
+$\hat S$ of that dual point is not positive semidefinite at $(\frac85,1,\frac{31}{20})$
+(exact rational arithmetic, script \texttt{verify/drori\_check.py}).  So
+$(\frac85,1,\frac{31}{20})$ is a schedule at which the sum rule follows from
+Theorem~\ref{thm:stepwise} and from neither of the earlier conditions nor from that dual
+point.  Among the three-step schedules with entries in
+$\{\frac12,\frac{11}{20},\dots,\frac{39}{20}\}$, exactly seven have this property (exact
+arithmetic): $(\frac85,x,\frac{31}{20})$ with
+$x\in\{\frac9{10},\frac{19}{20},\dots,\frac65\}$.  In random samples of a few thousand
+schedules each with $2$, $3$, $4$, $6$ and
+$8$ steps (floating point), every schedule that
+satisfied the condition of~\cite[Theorem~2.7]{drori2014contributions} also satisfied the
+condition of Theorem~\ref{thm:stepwise}; this inclusion is not proved.
+Theorem~\ref{thm:stepwise} covers neither the silver schedules with $k\ge2$
+(Proposition~\ref{prop:nolong}) nor $(\frac65,\frac95)$; the sum rule at these schedules
+is proved by the certificates of Sections~\ref{sec:silver} and~\ref{sec:order}.
+
+\paragraph{Attribution.}
+Potentials that combine the distance to the comparison point, the objective gap and the
+squared norm of the composite gradient, updated step by step, are used by Taylor and
+Bach~\cite[Theorem~9 and Appendix~D.2]{taylor2019stochastic} for proximal gradient
+descent with the constant stepsize $1/L$ and a minimiser as comparison point.
+Theorem~\ref{thm:stepwise} is a potential of this type; it adds variable stepsizes below
+$2/L$, the scalar $A$ (which may be negative) with the closed-form update $A'=CD/T$, an
+arbitrary comparison point, and the terminal condition $A_n\ge-S_n$, which yields the
+constant $1/(4S_n)$.  The one-step inequality from the zero state, with the coefficient
+$\alpha(1-\alpha)/(2-\alpha)$ of $\norm{\nabla f(x_1)-g_u}^2$, follows from a nonnegative
+combination of the inequalities of Lemma~\ref{lem:interp} and subgradient inequalities
+(Lemma~\ref{lem:stepK0}), and we claim no novelty for it, although we did not find it
+in the analyses of proximal gradient descent with constant stepsizes up to $2/L$ by
+Rotaru, Patrinos and Glineur~\cite{rotaru2025tight,rotaru2026tight}.  Those analyses
+bound the gradient mapping or the difference of consecutive iterates against the
+initial objective gap; they involve neither a comparison point nor a distance term, and
+they contain neither a variable-stepsize recursion of the form $(S,A)\mapsto(S+\alpha,A')$
+nor the sum rule.  A variable-stepsize rule of a different kind appears
+in~\cite[Corollary~2.8]{rotaru2026exact}, for gradient descent ($h=0$) with stepsizes in
+$(0,3/(2L)]$: it bounds $\norm{\nabla f(x_n)}^2/(2L)$ by
+$(f(x_0)-f_\st)/(1+2L\sum_i\alpha_i)$, with a different performance measure and initial
+condition from the sum rule.  Theorem~\ref{thm:stepwise}(a)--(c) and the examples marked in
+Table~\ref{tab:stepwise} are formalised in Lean for $L=1$ (Table~\ref{tab:lean});
+Remark~\ref{rem:stepwiseL}, Proposition~\ref{prop:nolong} (except the instance
+$(\sqrt2,2)$) and the comparisons above are not.
 
 % =====================================================================================
 \section{Formal verification and reproducibility}\label{sec:lean}
@@ -1242,11 +1606,18 @@ Appendix~\ref{app:proofs}, and the experiment code.  The Lean project is pinned 
 \texttt{31ce06eaadf4a200c0e1407c5f10953cf606b8f8}; the project has not been rebuilt on a stable
 release.  The file \texttt{CHECKSUMS.txt} lists SHA-256 checksums of the certificate
 data files and of the Lean source files.  One command,
-\texttt{python verify/run\_all.py}, runs $16$ steps: the exact verifiers, the regeneration of the two generated Lean files
-and of the generated tables with a comparison against the stored ones, and the check of
-the checksums (Appendix~\ref{app:exp-repro}).  The build procedure in
-the README was run from a fresh clone of the repository.  The Lean statements of the
-main theorems are reproduced verbatim in Appendix~\ref{app:leanstatements}.
+\texttt{python verify/run\_all.py}, runs $21$ steps: the exact verifiers (including
+\texttt{verify/silverE\_verify.py} for the chain certificates
+\texttt{certificates/silverE\_chain\_k4.json} and \texttt{silverE\_chain\_k5.json}, and
+\texttt{verify/thmD1\_verify.py} for the identities and the rational examples of
+Section~\ref{sec:stepwise}), the regeneration of the four generated Lean files
+(\texttt{CertSilver3.lean}, \texttt{CertSilver7.lean}, \texttt{CertSilver15.lean},
+\texttt{CertSilver31.lean}) and of the generated tables with a comparison against the
+stored ones, and the check of the checksums (Appendix~\ref{app:exp-repro}).  The build procedure in
+the README was run from a fresh clone of the repository.  Selected Lean statements of the
+main results, among them the upper bounds for $15$ and $31$ steps and parts~(a) and~(c)
+of Theorem~\ref{thm:stepwise}, are reproduced verbatim in
+Appendix~\ref{app:leanstatements}.
 
 \paragraph{Structure.}
 The development has three layers: a \emph{function layer}, which defines gradients,
@@ -1274,7 +1645,10 @@ with $\norm{x_0-x_\st}=R$ and $D=\E$.
 instances are scaled separately.
 Specific to single results: the exact-value statements of
 \PropDimOneName~\ref{prop:dimone} and of the silver results are formalised on $\E=\R$
-only; of part~(d) of \PropDimOneName~\ref{prop:dimone} only the inequality
+only (for the silver results: one-dimensional instances with $D=\R$ and
+$\norm{x_0-x_\st}=R$); Theorem~\ref{thm:stepwise} is formalised for $L=1$ only, with the
+subgradient $s_n$ generated by the last step, and Remark~\ref{rem:stepwiseL} and
+Proposition~\ref{prop:nolong} are not formalised; of part~(d) of \PropDimOneName~\ref{prop:dimone} only the inequality
 $\Wone(313/200)<\frac16$ is formalised; in Corollary~\ref{cor:beststep} the monotonicity
 on each side is not; and Proposition~\ref{prop:order}, the outer instances and
 part~(iii) of Corollary~\ref{cor:projected}, the envelope form of
@@ -1282,13 +1656,22 @@ Remark~\ref{rem:anypoint} and the other remarks are not formalised.
 
 \paragraph{Axioms and checks.}
 None of the files contains \texttt{sorry}, a user-declared \texttt{axiom} or
-\texttt{native\_decide}.  For the $18$ main theorems (listed in Section~4 of the
-repository README) and, in addition, for every other theorem named there and every
-definition printed in Appendix~\ref{app:leanstatements}, $50$ declarations in all,
-\texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and
-\texttt{Quot.sound}.  The generated file of the seven-step certificate switches off the
-default elaboration limit of Lean (\texttt{maxHeartbeats~0}) for two declarations; no
-other file changes it.  Independently of Lean, all identities were checked in exact
+\texttt{native\_decide}; a build of the whole project (\texttt{lake build}) completes
+($18329$ jobs).  For the $18$ main theorems of the one-step, three-step and seven-step
+results (listed in Section~4 of the repository README) and, in addition, for every other
+theorem named there and every definition printed in Appendix~\ref{app:leanstatements},
+$50$ declarations in all, for $19$ declarations of the $15$- and $31$-step results
+(\lean{rate\_prox}, \lean{upper\_bound}, \lean{rate\_prox\_general\_L},
+\lean{lower\_instance}, \lean{constant\_optimal}, \lean{exact}, \lean{exact\_general\_L},
+\lean{chain} and \lean{steps}, each with the prefixes \lean{silver15\_} and
+\lean{silver31\_}, and \lean{SilverE.v2\_spec}), and for $16$ declarations of
+\texttt{StepwiseD1.lean}, \texttt{\#print axioms} reports only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.  The generated certificate files switch
+off the default elaboration limit of Lean (\texttt{maxHeartbeats~0}): the seven-step file
+for two declarations, one of them together with a larger \texttt{maxRecDepth}, and the
+$15$- and $31$-step files for $10$ and $18$ declarations, each together with a larger
+\texttt{maxRecDepth}; no other file changes these
+limits.  Independently of Lean, all identities were checked in exact
 or symbolic arithmetic by separate programs.  As a check against vacuity, changing a single multiplier or square coefficient of
 the three-step certificate makes the Lean proof fail, and perturbing any one of the $43$
 multipliers of the seven-step certificate is detected by the exact-arithmetic check; the
@@ -1361,12 +1744,12 @@ a global certification.
 
 \paragraph{Silver schedules.}
 For $k=1,\dots,5$ the SDP values are numerically consistent with $1/(4\rho^k-4)$
-(Table~\ref{tab:silvernum} in Appendix~\ref{app:experiments}).  For $k=2,3$ this is a
-consistency check of \ThmSilverName~\ref{thm:silver} and
-\ThmSilverSevenName~\ref{thm:silver7}; for $k=4,5$ it reproduces the observation
-of~\cite{bok2025accelerating} and nothing more, on weaker evidence: the interior-point
-solver meets the conditions only after a diagonal rescaling built from the conjectured
-extremal instance, and for $k\ge3$ no exactly verified primal instance was recovered.
+(Table~\ref{tab:silvernum} in Appendix~\ref{app:experiments}).  For $k=2,\dots,5$ this is
+a consistency check of \ThmSilverName~\ref{thm:silver},
+\ThmSilverSevenName~\ref{thm:silver7} and \ThmSilverLongName~\ref{thm:silverlong}, which
+do not depend on it.  For $k=4,5$ the numerical evidence is weaker: the interior-point
+solver meets the conditions only after a diagonal rescaling built from the extremal
+instance, and for $k\ge3$ no exactly verified primal instance was recovered.
 
 
 \paragraph{The sum rule beyond admissibility.}
@@ -1397,11 +1780,30 @@ exploratory and supports no theorem.
 
 \paragraph{The silver schedule for general $k$.}
 Whether $LR^2/(4\rho^k-4)$ is the exact worst case for every $k$, as the numerical
-observation of~\cite{bok2025accelerating} suggests, remains open for $k\ge4$.  An
-induction over $k$ in the style of the composition calculus
-of~\cite{grimmer2024composing} is not available: in floating-point explorations,
-which exclude nothing rigorously, seven candidate invariants either failed already at
-$k\le2$ or held without being closed under composition.  For $h=0$, the bound
+observation of~\cite{bok2025accelerating} suggests, remains open for general $k$; it is
+proved here for $k\le5$.  The chain certificates of Section~\ref{sec:silver} are built for
+one $k$ at a time, and their intermediate potentials depend on $k$.  An induction over
+$k$ in the style of the composition calculus of~\cite{grimmer2024composing}, where for
+$h=0$ the silver blocks satisfy inequalities that do not depend on the total
+horizon~\cite[Lemma~6]{grimmer2024composing}, is not available.
+Appendix~\ref{app:structural} records what is known within restricted classes of
+quadratic potentials on the interface $(x-u,\nabla f(x),s,\nabla f(u))$.  A potential that
+lies on exact chains for two different total lengths is forced into a ``linear-tight''
+normal form (Lemmas~\ref{lem:D0} and~\ref{lem:chainpot}, hand proofs); some such
+restriction is needed, because a valid inequality that does not depend on the horizon,
+but is useless for an induction, exists for every block.  Floating-point explorations
+within restricted classes (linear-tight potentials for the blocks $\pi^{(2)}$,
+$\pi^{(3)}$ and one form of chain for $k=6$) found no certificate; these are solver
+outputs, not certified bounds, and they are reported with their numbers in
+Appendix~\ref{app:structural}.  The horizon-free inequalities
+of~\cite{grimmer2024composing} are stated relative to a minimiser and with different
+coefficients; a translation into inequalities of the form above for an arbitrary
+comparison point has not been established, so the two settings are contrasted here, not
+compared.  Related observations are the high rank of the sum-of-squares part of
+certificates for proximal gradient descent noted
+in~\cite[Section~1.2]{bok2025accelerating}, and the exclusion of long and silver
+schedules from the Lyapunov-function framework of~\cite[Section~6]{yoon2026lyapunov}.
+For $h=0$, the bound
 $f(x_n)-f(u)\le\norm{x_0-u}^2/(4S)$ for every $u$ and every $k$ can be derived
 from~\cite[Proposition~6 and Lemma~6 of arXiv version~2]{grimmer2024composing},
 provided the cited proposition applies to functions without a minimiser; this
@@ -1415,9 +1817,12 @@ steps~\cite{condat2026exact} and the condition
 of~\cite[Theorem~2.7]{drori2014contributions} for projected gradient descent; the dual
 point of the latter certifies the sum rule for proximal steps on a larger set of
 schedules, which does not contain all admissible ones (Remark~\ref{rem:drori}).  This paper adds
-the two silver schedules and $(\frac65,\frac95)$, which satisfy neither condition and at
-which that dual point is infeasible (exact computation, Remark~\ref{rem:drori}(d)), the
-failure of the sum rule whenever the first step is at least $2/L$, and the fact that
+the silver schedules with $3$, $7$, $15$ and $31$ steps and $(\frac65,\frac95)$, which
+satisfy neither condition (at $(\frac65,\frac95)$ and at these four silver schedules
+that dual point is infeasible, Remark~\ref{rem:drori}(d)); the stepwise
+condition of Theorem~\ref{thm:stepwise}, which is not comparable with admissibility and
+certifies, for instance, $(\frac85,1,\frac{31}{20})$; the
+failure of the sum rule whenever the first step is at least $2/L$; and the fact that
 it is not determined by the multiset of stepsizes.  For two and three steps the lower
 bounds behind the last two statements are those of Eloi~\cite{eloi2022worst}, and
 that the worst case of unconstrained gradient descent depends on the order of two
@@ -1436,9 +1841,15 @@ the final iterate only.
 
 \paragraph{Limitations.}
 \begin{itemize}
-\item \emph{Scope.}  The exact results concern one step, two specific schedules of three
-  and seven steps, and one two-step schedule; they give no general rate and no
-  composition theorem.  The silver contribution is two cases of a known observation.
+\item \emph{Scope.}  The exact results concern one step, the silver schedules with
+  $3$, $7$, $15$ and $31$ steps, one two-step schedule, and the schedules certified by
+  the stepwise condition of Theorem~\ref{thm:stepwise}; they give no general rate.  That
+  condition is sufficient, not necessary, and covers neither the silver schedules with
+  $k\ge2$ nor $(\frac65,\frac95)$.  The silver contribution is four cases of a known
+  observation.  The observations of Appendix~\ref{app:structural} on general $k$ are
+  numerical, restricted to explicitly defined classes of potentials and certificates and
+  to the blocks $\pi^{(2)}$, $\pi^{(3)}$ and one form of chain for $k=6$, and come
+  without rigorous infeasibility certificates.
 \item \emph{Novelty statements.}  The statements that a result is new are to the best
   of our knowledge.  Several of the closest
   works~\cite{condat2026exact,zhao2026twodimensional,beretta2026sharp} are recent
@@ -1448,7 +1859,11 @@ the final iterate only.
   AI system and not by a person; their remaining chapters were searched as text only.
   The statements that neither thesis treats proximal or projected steps or contains
   the $n$-step instance, and that Daccache gives no proof of the branches concerned,
-  rest on that search and on the summaries in the theses themselves.
+  rest on that search and on the summaries in the theses themselves.  No novelty is
+  claimed for the one-step inequality behind Theorem~\ref{thm:stepwise}
+  (Section~\ref{sec:stepwise}); among earlier work, only the three papers of Rotaru,
+  Patrinos and Glineur~\cite{rotaru2025tight,rotaru2026tight,rotaru2026exact} were
+  searched for it.
 \item \emph{Sources.}  The first piece of $W$ and the sum rule on the admissible class
   are quoted from the preprint~\cite{condat2026exact}.  That preprint has not been peer
   reviewed; of its proofs, only the identity behind its Lemma~3.2 was re-derived
@@ -1459,12 +1874,15 @@ the final iterate only.
   Remarks~\ref{rem:twostepany}, \ref{rem:ba} and~\ref{rem:drori}, the comparison-point
   statement at the end of Remark~\ref{rem:cr}, and the explanations of
   Section~\ref{sec:geometry} are not formalised in Lean and have not been checked
-  independently of this work.
+  independently of this work.  Remark~\ref{rem:stepwiseL},
+  Proposition~\ref{prop:nolong}, the comparisons of Section~\ref{sec:stepwise} and the
+  lemmas of Appendix~\ref{app:structural} have hand proofs or exact computations only.
 \item \emph{Formalisation and certificates.}  The exceptions are listed in
   Section~\ref{sec:lean}; the toolchain is a release candidate.  The certificates are not unique and not claimed to be minimal; the
   seven-step multipliers come from a rounding procedure and an exact linear solve, and
-  several of them carry no evident meaning.  The quadratic identities of the two silver certificates
-  have been verified by machine only.
+  several of them carry no evident meaning.  The quadratic identities of the silver
+  certificates have been verified by machine only; the potentials and multipliers of
+  the $15$- and $31$-step certificates have no known closed form.
 \item \emph{Numerical evidence.}  The floating-point labels of
   Section~\ref{sec:numerics} are heuristic.  The reported run is a rerun under rules
   that were revised after inspecting a first run; it shows that the revised procedure
@@ -1543,8 +1961,28 @@ Prop.~\ref{prop:silvercert} &
   upper bounds for any comparison point, any inner product space, general $L$;
   attainment and greatest-gap statements on $\E=\R$ only, with the instance $f=0$,
   $h=a|x|$; the envelope form is not formalised\\
-Prop.~\ref{prop:order}; Rem.~\ref{rem:cr}, \ref{rem:twostepany}, \ref{rem:ba}, \ref{rem:drori}; (P1)--(P5) &
-  --- & not formalised (scripts only)\\
+\ThmSilverLongName~\ref{thm:silverlong} &
+  \lean{silver15\_rate\_prox}, \lean{silver15\_exact},
+  \lean{silver15\_rate\_prox\_general\_L}, \lean{silver15\_exact\_general\_L}, and the
+  same with \lean{silver31\_}; links and chain: \lean{silver15\_link0}--\lean{3},
+  \lean{silver15\_psd1}--\lean{3}, \lean{silver15\_chain} (for $31$ steps
+  \lean{silver31\_link0}--\lean{4}, \lean{silver31\_psd1}--\lean{4},
+  \lean{silver31\_chain}) &
+  upper bounds for any comparison point $u\in D$, any real inner product space, general
+  $L$; attainment and greatest-gap statements over one-dimensional instances with
+  $D=\R$ and $\norm{x_0-x_\st}=R$, instance $f=0$, $h=b|x|$; the schedule is defined
+  through the $2$-adic valuation (\lean{SilverE.silverStep}) and listed by
+  \lean{silver15\_steps}, \lean{silver31\_steps}\\
+Thm.~\ref{thm:stepwise} &
+  \lean{stepD1}, \lean{chainD1}, \lean{chainD1\_rate}, \lean{chainD1\_rate\_prox};
+  Table~\ref{tab:stepwise}: \lean{chainV5a}, \lean{chainV5c}, \lean{rate\_V5c},
+  \lean{chainV5g}, \lean{rate\_V5g}, \lean{chainNov}, \lean{rate\_Nov},
+  \lean{chainV5e\_breaks} &
+  $L=1$ only; $D$ plays the role of $\operatorname{dom}h$, and the conclusions do not
+  depend on the values of $h$ outside $D$; part~(c) assumes $n\ge1$\\
+Prop.~\ref{prop:order}, \ref{prop:nolong}; Rem.~\ref{rem:cr}, \ref{rem:twostepany}, \ref{rem:ba}, \ref{rem:drori}, \ref{rem:stepwiseL}; (P1)--(P5); App.~\ref{app:structural} &
+  --- & not formalised (scripts or hand proofs only); of
+  Proposition~\ref{prop:nolong} only the instance \lean{chainV5e\_breaks}\\
 \bottomrule
 \end{tabular}
 \caption{Correspondence between the written results and the Lean development.  In Lean
@@ -1717,13 +2155,17 @@ $\alpha\le1$ (script \texttt{drori\_check.py}).
 
 \textup{(d)}~\emph{Exact: where the dual point is infeasible.}  $\hat S$ is not positive
 semidefinite at $(\frac65,\frac95)$, at the admissible schedule $(\frac85,\frac32)$, or
-at the two silver schedules.  For $(\sqrt2,2,\sqrt2)$ the vector $v$ with entries
-$+1,-1$ at the coordinates of $x_1,x_2$ and $+1,-1$ at those of $g_1,g_2$ (zero
-elsewhere) gives $v^\top\hat Sv=(9\sqrt2-13)/7<0$; for the seven-step schedule the
-analogous vector at $x_3,x_4,g_3,g_4$ gives $v^\top\hat Sv=(54-60\sqrt2)/119<0$
-(script \texttt{drori\_silver\_exact.py}).  Thus this particular dual point does not
-prove \ThmSilverName~\ref{thm:silver}, \ThmSilverSevenName~\ref{thm:silver7} or
-Proposition~\ref{prop:order}(c).  Other multipliers on the same support were not
+at the silver schedules with $3$, $7$, $15$ and $31$ steps.  At each of the four silver
+schedules the multipliers are nonnegative and satisfy the linear dual constraints, and
+the vector $v$ with entries $+1,-1$ at the coordinates of $x_m,x_{m+1}$ and $+1,-1$ at
+those of $g_m,g_{m+1}$ (zero elsewhere), where $\alpha_m$ is the middle (longest) step,
+gives $v^\top\hat Sv<0$: for $(\sqrt2,2,\sqrt2)$ ($m=1$),
+$v^\top\hat Sv=(9\sqrt2-13)/7$; for seven steps ($m=3$), $(54-60\sqrt2)/119$; for $15$
+steps ($m=7$), $-(9+8\sqrt2)/47\approx-0.4322$; for $31$ steps ($m=15$),
+$-(1760+8833\sqrt2)/26894\approx-0.5299$ (exact arithmetic over $\Q(\sqrt2)$,
+script \texttt{drori\_silver\_exact.py}).  Thus this particular dual point does not
+prove \ThmSilverName~\ref{thm:silver}, \ThmSilverSevenName~\ref{thm:silver7},
+\ThmSilverLongName~\ref{thm:silverlong} or Proposition~\ref{prop:order}(c).  Other multipliers on the same support were not
 tested.
 
 \textup{(e)}~\emph{Numerical only.}  Bisection in floating point between the two exact
@@ -1732,6 +2174,192 @@ $\alpha=\frac32$, in agreement with~\eqref{eq:sos1}; the identity of~(a) was als
 checked in floating point on random schedules with $n\le6$.  No closed-form
 description of the set of schedules with $\hat S\succeq0$ is known.
 \end{remark}
+
+\section{Observations on silver blocks for general $k$}\label{app:structural}
+
+This appendix supports the paragraph on general $k$ in Section~\ref{sec:discussion}.
+Lemmas~\ref{lem:D0} and~\ref{lem:chainpot} and the example below are proved; everything
+else is numerical.  A numerical statement about nonexistence means only that the reported
+floating-point solver outputs suggest infeasibility within the stated class; no rigorous
+infeasibility certificate and no certified bound has been established for any of them.
+Throughout, $L=1$, the assumptions of Section~\ref{sec:stepwise} hold, and $u\in\E$ with
+$h(u)<+\infty$.
+
+\paragraph{Blocks and block potentials.}
+A \emph{block} is a schedule $B=(\beta_0,\dots,\beta_{m-1})$, $m\ge1$, $\beta_i>0$, of
+length $S=\sum_i\beta_i$.  At the end of the block let $d=x_m-u$, $g=\nabla f(x_m)$,
+$s=s_m$, $q=g+s$, $b=g-g_u$ and $\Delta=F(x_m)-F(u)$.  A \emph{Gram form}
+$\Psi(d,g,s,g_u)=\sum_{k,l}N_{kl}\ip{v_k}{v_l}$, $v=(d,g,s,g_u)$, has a fixed real
+symmetric $4\times4$ matrix $N$, independent of $\E$; such a form is determined by its
+values on $\E=\R$.  The \emph{block potential inequality} $(\mathrm{BP}_{\theta,\Psi})$
+is
+\[
+  \norm{x_0-u}^2-\theta\Delta-\Psi(d,g,s,g_u)\ \ge\ 0
+  \qquad\text{for every instance and every $u$ with $h(u)<+\infty$.}
+\]
+$\Psi$ is \emph{linear-tight} (for $\theta$) if
+$\Psi(d,a,c,a)=\norm{d}^2+S^2\norm{a+c}^2+(2S-\theta)\ip{a+c}{d}$ for all $d,a,c$.  For
+$\theta=2S$ this means that $\Psi$ agrees on $g=g_u$ with the quadratic part of the
+potentials of Theorem~\ref{thm:stepwise}.  Equivalently, with $w=g_u-g$,
+$\Psi=\norm{d}^2+S^2\norm{q}^2+(2S-\theta)\ip{q}{d}+A\norm{w}^2
++2\ip{w}{c_1d+c_2g+c_3s}$ for some $A,c_1,c_2,c_3\in\R$.
+
+\paragraph{Why a restriction is needed.}
+For every block, $\Psi_0:=-2S\ip{q}{d}+S\norm{b}^2$ with $\theta=2S$ satisfies
+$(\mathrm{BP}_{2S,\Psi_0})$: the inequality $\Qf{u}{x_m}+\Qh{u}{x_m}\ge0$ reads
+$\Delta\le\ip{q}{d}-\frac12\norm{b}^2$, so
+$2S\Delta+\Psi_0=2S(\Delta-\ip{q}{d}+\frac12\norm{b}^2)\le0\le\norm{x_0-u}^2$.  This
+inequality does not depend on any horizon and uses only the interface at $x_m$, but it
+carries no information about the distance $\norm{x_m-u}$ and is useless for an induction;
+it is not linear-tight.  So a statement that no horizon-free potential exists is false
+without a restriction on the class of potentials; the observations below are restricted
+to linear-tight forms, and the following two lemmas show where that restriction is
+forced.
+
+\begin{lemma}[potentials used for two horizons are linear-tight]\label{lem:D0}
+Let $B$ be a block of length $S>0$, $\theta\in\R$, and $\Psi$ a Gram form such that
+\textup{(i)} $(\mathrm{BP}_{\theta,\Psi})$ holds, i.e.\
+$\mathcal E(x_0,u):=\norm{x_0-u}^2-\theta\Delta-\Psi(d,g,s,g_u)\ge0$ on every instance; and
+\textup{(ii)} there are two schedules beginning with $B$, with total lengths
+$T_1\ne T_2$, $T_1,T_2>0$, final iterates $x_{N_1}$, $x_{N_2}$, and numbers $w_1,w_2>0$
+such that on every instance and for every $u$ with $h(u)<+\infty$
+\[
+  \norm{x_0-u}^2-4T_j\bigl(F(x_{N_j})-F(u)\bigr)=w_j\,\mathcal E(x_0,u)+\mathcal R_j,
+  \qquad \mathcal R_j\ge0,\quad j=1,2,
+\]
+with $\mathcal E$ evaluated at the same $(x_0,u)$ and at the iterate $x_m$ of the common
+prefix $B$.  Then $\Psi$ is linear-tight.
+\end{lemma}
+
+\begin{proof}
+Take $\E=\R$, $f(x)=ax$, $h(x)=cx$ with $a,c\in\R$, any $x_0$ and $u$, and put
+$D=x_0-u$, $\sigma=a+c$.  Every step moves the iterate by $-\beta\sigma$ and gives the
+subgradient $c$, whatever the schedule.  Hence at the end of $B$: $d=D-S\sigma$,
+$g=g_u=a$, $s=c$, $\Delta=\sigma(D-S\sigma)$; and at the end of the $j$-th schedule,
+$F(x_{N_j})-F(u)=\sigma(D-T_j\sigma)$.  If $\sigma=D/(2T_j)$, then
+$\norm{x_0-u}^2-4T_j\sigma(D-T_j\sigma)=0$, so $w_j\mathcal E+\mathcal R_j=0$ and, by
+$\mathcal E\ge0$, $\mathcal R_j\ge0$, $w_j>0$, $\mathcal E=0$.  On these instances
+$\mathcal E=p(D,a,c)$ for a quadratic form $p$ on $\R^3$, which is nonnegative by~(i);
+so its matrix $P$ is positive semidefinite and $p(v)=0$ implies $Pv=0$.  Thus $\ker P$
+contains the two planes $\{a+c=D/(2T_j)\}$, $j=1,2$, which are distinct because
+$T_1\ne T_2$; two distinct planes through $0$ span $\R^3$, so $p\equiv0$.  This says
+$\Psi(D-S\sigma,a,c,a)=D^2-\theta\sigma(D-S\sigma)$ for all real $D,a,c$; substituting
+$D=d+S\sigma$ gives $\Psi(d,a,c,a)=d^2+S^2\sigma^2+(2S-\theta)\sigma d$ on $\R$, and both
+sides are Gram forms, so they agree on every $\E$.
+\end{proof}
+
+With one horizon only, the argument gives $p=\omega\,(a+c-D/(2T_1))^2$ for some $\omega\ge0$, so a
+potential designed for one horizon need not be linear-tight.  The potentials of the chain
+certificates of Section~\ref{sec:silver} are written in the coordinates $(d,q,b)$, which
+are unchanged when a linear function is moved from $h$ to $f$; for them the constraint can
+be made explicit.
+
+\begin{lemma}[intermediate potentials of exact chains]\label{lem:chainpot}
+Let $B$ be a block of length $S>0$, $\theta\in\R$, $M$ a real symmetric $3\times3$ matrix,
+and $\Phi=\theta\Delta+M[d,q,b]$ at the end of $B$.  Suppose that for a schedule of total
+length $T$ that begins with $B$ and continues with positive steps (so $T\ge S$), both
+$\norm{x_0-u}^2\ge\Phi(x_m)$ and $\Phi(x_m)\ge4T(F(x_N)-F(u))$ hold on every instance and
+for every $u$ with $h(u)<+\infty$, $x_N$ being the final iterate.  Let $\Lambda=2T-S>0$.
+Then there is $\eta\in\R$ with
+\[
+  M_{dd}=1-\frac{\eta}{\Lambda^2},\qquad M_{qq}=S^2-\eta,\qquad
+  \theta+2M_{dq}=2S+\frac{2\eta}{\Lambda} .
+\]
+If $\Phi$ has this property for two lengths $T\ne T'$, then $\eta=0$: $M_{dd}=1$,
+$M_{qq}=S^2$ and $\theta+2M_{dq}=2S$, so that $\Phi-\theta\Delta$ is linear-tight.
+\end{lemma}
+
+\begin{proof}
+On $\E=\R$ take $h=0$, $f(z)=\sigma'z$ and $x_0-u=D$.  Then $q=\sigma'$, $b=0$,
+$d=D-S\sigma'$, $\Delta=\sigma'(D-S\sigma')$ and $F(x_N)-F(u)=\sigma'(D-T\sigma')$; write
+$p(D,\sigma')=\Phi(x_m)$, a quadratic form in $(D,\sigma')$.  The first inequality says
+that $D^2-p$ is a nonnegative, hence positive semidefinite, quadratic form.  Let
+$\sigma=1/(2T)$ and $r=1-\sigma S=\Lambda\sigma>0$.  At $(D,\sigma')=(1,\sigma)$ the
+right-hand side of the second inequality equals $4T\sigma(1-T\sigma)=1$, so $p(1,\sigma)=1$
+and $D^2-p$ vanishes at $(1,\sigma)$; a positive semidefinite form vanishes only on its
+kernel, so its gradient vanishes there.  The $D$-derivative gives
+$2-2M_{dd}r-(\theta+2M_{dq})\sigma=0$, and then $p(1,\sigma)=1$ gives
+$M_{dd}r^2-M_{qq}\sigma^2=1-2\sigma S$.  Put $\eta=\Lambda^2(1-M_{dd})$.  Dividing the
+second equation by $\sigma^2$ and using $r/\sigma=\Lambda$ and
+$(1-2\sigma S)/\sigma^2=4T^2-4TS=\Lambda^2-S^2$ gives
+$M_{qq}=M_{dd}\Lambda^2-\Lambda^2+S^2=S^2-\eta$; dividing the first equation by $\sigma$
+gives $\theta+2M_{dq}=2/\sigma-2M_{dd}\Lambda=2\Lambda+2S-2\Lambda+2\eta/\Lambda
+=2S+2\eta/\Lambda$.  For two lengths, $M_{qq}=S^2-\eta=S^2-\eta'$ gives $\eta=\eta'$, and
+$M_{dd}=1-\eta/\Lambda^2=1-\eta/\Lambda'^2$ with $\Lambda\ne\Lambda'$, both positive, gives
+$\eta=0$.  Finally, on $g=g_u$ one has $b=0$, and
+$M[d,q,0]=\norm{d}^2+S^2\norm{q}^2+(2S-\theta)\ip{d}{q}$.
+\end{proof}
+
+The lemma does not constrain $M_{db}$, $M_{qb}$, $M_{bb}$.  It applies to the intermediate
+potentials $\Phi_j$ of an exact chain for $\pi^{(k)}$ with $B=\pi^{(j)}$ and $T=S_k$;
+the first potential $\Phi_1=2\sqrt2\,\Delta+\norm{d}^2+2\norm{q}^2-\norm{b}^2$ has
+$\eta=0$, and the potentials $\Phi_2$, $\Phi_3$ listed in Appendix~\ref{app:silverchain}
+have $\eta\ne0$.
+
+\paragraph{Numerical observation 1: no linear-tight block potential for $\pi^{(2)}$,
+$\pi^{(3)}$ in a fixed certificate class.}
+The \emph{certificate class} consists of the nonnegative combinations of the inequalities
+$\Qf{i}{j}\ge0$ for all ordered pairs of points of $\{x_0,\dots,x_m,u\}$ and
+$\Qh{i}{j}\ge0$ for $x_i\in\{x_1,\dots,x_m,u\}$, $x_j\in\{x_1,\dots,x_m\}$, plus a positive
+semidefinite quadratic form in the $2m+3$ vectors $x_0-u,g_0,\dots,g_m,g_u,s_1,\dots,s_m$,
+with exact balance of the function values.  For $\theta=2S$ we computed the smallest
+$t\ge0$ such that $(1+t)\norm{x_0-u}^2-\theta\Delta-\Psi$ lies in this class for some
+linear-tight $\Psi$ (free $A,c_1,c_2,c_3$); $t=0$ would mean a linear-tight block
+potential with a certificate in the class.  The solvers CLARABEL and SCS returned:
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Block ($\theta=2S$) & CLARABEL (status) & SCS (status)\\
+\midrule
+$\pi^{(1)}=(\sqrt2)$ & $0.000000$ (optimal) & $0.000003$ (optimal)\\
+$\pi^{(2)}=(\sqrt2,2,\sqrt2)$ & $0.261694$ (optimal, inaccurate) & $0.260907$ (optimal)\\
+$\pi^{(3)}$ ($7$ steps) & $0.544076$ (optimal, inaccurate) & $0.543818$ (optimal)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $\pi^{(1)}$ the existence of a linear-tight potential is a theorem
+(Theorem~\ref{thm:stepwise}: $V_{\sqrt2,-1}$).  For $\pi^{(2)}$ and $\pi^{(3)}$ the outputs
+suggest that no linear-tight block potential with $\theta=2S$ has a certificate in the
+class; the values returned for the minimisation are not certified lower bounds.  Within
+the class, the identity
+$\norm{x_0-u}^2-\theta\Delta-\Psi_\theta(A)=\bigl[\norm{x_0-u}^2-2S\Delta
+-\Psi_{2S}\bigl(A-\tfrac{\theta-2S}{2}\bigr)\bigr]+(\theta-2S)\bigl(\Qf{u}{x_m}
++\Qh{u}{x_m}\bigr)$, where $\Psi_\theta(A)$ denotes the linear-tight form with parameter
+$A$ (and the same $c_1,c_2,c_3$), shows that a certificate for some $\theta\le2S$ yields
+one for $\theta=2S$; so the observation extends to all $\theta\le2S$.  Of the values
+$\theta>2S$, only $\theta\in\{2.4S,3S,4S\}$ were tested (CLARABEL only), with values
+$0.2617$ for $\pi^{(2)}$ and between $0.5441$ and $0.5442$ for $\pi^{(3)}$.  By
+Lemma~\ref{lem:chainpot}, a potential shared by exact chains of two different total
+lengths has a linear-tight quadratic part; the observation therefore suggests, for these
+two blocks, this class and the tested values of $\theta$, that the intermediate potentials
+of exact chains must depend on the total horizon.  Nothing is claimed for non-quadratic potentials, for richer
+interfaces (for instance, interfaces that remember interior iterates) or for certificates
+of other forms.
+
+\paragraph{Numerical observation 2: the chain with $\Phi_1$ fixed at $k=6$.}
+For the left-end chain~\eqref{eq:chain} with $\Phi_1=2\sqrt2\,\Delta+\norm{d}^2+2\norm{q}^2
+-\norm{b}^2$ fixed and with the link supports of Section~\ref{sec:silver}, we maximised
+$\gamma$ such that the chain ends with $\gamma\cdot4S_k(F(x_n)-F(u))$; every valid chain
+has $\gamma\le1$, because the instance $f=0$, $h=|x|/(2S_k)$, $x_0=1$, $u=0$ attains the
+value $1/(4S_k)$.  For $k=5$ the solvers returned values close to $1$ (SCS $1.00045$, above
+$1$ by solver inaccuracy; CLARABEL $0.999990$, inaccurate status), in agreement with
+\ThmSilverLongName~\ref{thm:silverlong}.  For $k=6$ ($63$ steps) three runs returned
+$\gamma$ between $0.9307$ and $0.9326$ (SCS at two tolerances, one of them with an
+inaccurate status, and CLARABEL with an inaccurate status).  These outputs suggest that no
+such chain with this $\Phi_1$ reaches $\gamma=1$ at $k=6$; since a returned value of a
+maximisation is not a certified upper bound, this is not established.  With $\Phi_1$ left
+free, SCS returned $0.9999956$ at the tighter tolerance and the impossible value $1.0148$
+at the looser one, and CLARABEL failed; whether a chain with a different first potential
+reaches $\gamma=1$ at $k=6$ is undecided.  A rule that fixes, for each $j$, the three
+quantities $\eta$, $M_{qb}$ and $M_{bb}+2M_{db}-\theta/2$ of $\Phi_j$ across horizons was
+consistent with joint chains for $k=3,4,5$ (SCS only, inaccurate status for the joint
+problem with all three horizons).  With these quantities fixed, before
+any computation at $k=6$, to values rounded from the joint solution, SCS reported the
+$k=6$ chain infeasible.  This suggests infeasibility for the selected values only; it
+says nothing about the existence of other shared values.  Nothing here concerns the silver bound at $k=6$ itself, which is neither
+proved nor refuted.
 
 
 \section{Experimental details}\label{app:experiments}
@@ -1775,9 +2403,10 @@ primal--dual interval and the residuals.  The unconstrained-GD columns concern a
 different function class ($h=0$) and are a structural comparison; the closed form
 $1/(4\rho^k-2)$ is the upper bound of~\cite[Theorem~5.2 of the arXiv
 version]{wang2024relaxed}, whose tightness is stated there with the details omitted,
-and it is quoted as the exact rate in~\cite[Appendix~A.2]{bok2025accelerating}.  For
-$k\ge4$ the value $1/(4\rho^k-4)$ is supported by numerical evidence only, and that
-observation is due to~\cite{bok2025accelerating}.}
+and it is quoted as the exact rate in~\cite[Appendix~A.2]{bok2025accelerating}.  The
+value $1/(4\rho^k-4)$ is proved for $k=2,\dots,5$ by certificates that do not depend on
+these computations; the observation that it is tight for every $k$ is due
+to~\cite{bok2025accelerating}.}
 \label{tab:silvernum}
 \end{table}
 

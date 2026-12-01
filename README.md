@@ -1,11 +1,12 @@
 # Exact worst-case rates of proximal gradient descent: certificates, verification scripts and Lean 4 proofs
 
 This repository accompanies the paper *Exact Worst-Case Rates of Proximal Gradient Descent with Long
-Stepsizes: A Dimension-Dependent One-Step Rate and Two Silver Schedules* by Junqian Li (University of
-Michigan, Ann Arbor; sources and PDF in `paper/`). It contains everything the proofs in
+Stepsizes: A Dimension-Dependent One-Step Rate and Silver Schedules up to 31 Steps* by Junqian Li
+(University of Michigan, Ann Arbor; sources and PDF in `paper/`). It contains everything the proofs in
 the paper depend on that is not printed in full there:
 
-- `certificates/` - the dual certificates (multipliers and sums of squares) as JSON data files;
+- `certificates/` - the dual certificates (multipliers and sums of squares; for the 15- and
+  31-step silver schedules, chain certificates: potentials and multipliers) as JSON data files;
 - `verify/` - Python scripts that check every certificate and every explicit worst-case
   instance in exact arithmetic (rational numbers, `Q(sqrt 2)`, or symbolic in the stepsize),
   and the generators that produce the Lean certificate files and the LaTeX tables of the paper
@@ -35,6 +36,9 @@ All Lean names are in the namespace `ProxExactRates`.
 | **Projected gradient descent** attains the same values, also with a feasible start | Corollary "projected gradient descent"; appendix "Projected gradient descent: complements" | - | `proj_verify.py` | `ProjInstance`, `ProjInstance.gap_le`, `lower_mid_projected`, `W_attained_projected_mid` |
 | **Three-step silver schedule** `(sqrt2, 2, sqrt2)/L`: exact constant `1/(4 rho^2 - 4)`, `rho = 1 + sqrt2` | Three-step silver result; appendix on the three-step certificate | `thmB_certificate.json` | `thmB_verify.py`, `thmB_rank2_check.py`; `thmB_to_lean.py` (JSON -> `CertSilver3.lean`) | `silver3_identity`, `cert_silver3`, `silver3_rate_prox`, `silver3_upper_bound`, `silver3_lower_instance`, `silver3_exact`, `silver3_exact_general_L` |
 | **Seven-step silver schedule**: exact constant `1/(4 rho^3 - 4)` | Seven-step silver result; appendix "The seven-step silver schedule: certificate and proof" | `silver7_certificate.json` (43 multipliers, 15 squares; the one printed in the paper); `silver7_certificate_s37.json` (a second, different certificate with 37 multipliers) | `silver7_verify.py` (both files); `silver7_to_lean.py` (JSON -> `CertSilver7.lean`) | `silver7_identity`, `cert_silver7`, `silver7_rate_prox`, `silver7_lower_instance`, `silver7_lower_explicit`, `silver7_exact`, `silver7_exact_general_L` |
+| **Silver schedules with 15 and 31 steps** `pi^(4)`, `pi^(5)`: exact constant `1/(4 rho^k - 4)`, `k = 4, 5` | Proposition "silver schedules with 15 and 31 steps"; appendix "The silver schedules with 15 and 31 steps: chain certificates" | `silverE_chain_k4.json`, `silverE_chain_k5.json` (chain certificates: the potentials and, for every link of the chain, the multipliers with the pairs of points they belong to; the residual form of each link is recomputed by the verifier) | `silverE_verify.py`; `silverE_to_lean.py` (JSON -> `CertSilver15.lean`, `CertSilver31.lean`) | `silver15_chain`, `silver15_rate_prox`, `silver15_upper_bound`, `silver15_rate_prox_general_L`, `silver15_lower_instance`, `silver15_constant_optimal`, `silver15_exact`, `silver15_exact_general_L`, `silver15_steps`, the same nine with prefix `silver31_`, and `SilverE.v2_spec` |
+| Chain certificates for `k = 2, 3` (3 and 7 steps) from the same construction; they differ from the certificates of the three- and seven-step results and are not used in any proof | paragraph after the proof of the 15/31-step result; same appendix | `silverE_chain_k2.json`, `silverE_chain_k3.json` | `silverE_verify.py` (run without arguments it checks `k = 2, 3, 4, 5`; `run_all.py` checks `k = 4, 5` only) | not formalised |
+| **Stepwise composition rule**: if the chain `(S_i, A_i)` of a schedule is defined and `A_n >= -S_n`, then `F(x_n) - F(u) <= ||x_0 - u||^2 / (4 sum_i alpha_i)`; exact examples | Theorem "stepwise composition rule" (Section "A stepwise sufficient condition for the sum rule"); appendix "The stepwise composition rule: complete proof" | - (the certificate is given by formulas) | `thmD1_verify.py` (identities of the lemmas, rational entries of the table of examples) | `quadD1_nonneg`, `stepD1_alg`, `stepD1`, `convD1_alg`, `chainD1`, `chainD1_rate`, `chainD1_rate_prox`; examples `chainV5a`, `chainV5b`, `chainV5c`, `chainV5g`, `chainNov`, `chainV5e_breaks`, `rate_V5c`, `rate_V5g`, `rate_Nov` (all for `L = 1`) |
 | **Order sensitivity of the sum rule**: lower bound `(alpha_0 - 1)^2 R^2/(4T + 2)`; `(2, sqrt2, sqrt2)` and `(9/5, 6/5)` violate the sum rule | Proposition "order sensitivity", parts (a), (b) and the second half of (c); appendix "Order sensitivity of the sum rule: exact computations" | - (explicit one-dimensional instances) | `order_counterexample.py`, parts A, B, C1-C2 | not formalised |
 | **Two-step schedule `(6/5, 9/5)`** satisfies the sum rule (rational certificate) | Proposition "order sensitivity", part (c); appendix "The certificate for the schedule (6/5, 9/5)" | `twostep_certificate.json` | `order_counterexample.py`, part C (C3-C13); `gen_cert_tables.py` (independent rebuild of the matrix) | not formalised |
 | Remark on the dual point of Drori's thesis: it is **not** feasible at the two silver schedules (explicit vectors `v` with `v^T S v < 0`, exact in `Q(sqrt 2)`) | Remark "the dual point of Drori's thesis" | - | `drori_silver_exact.py` (exact); `drori_check.py` (the other statements of that remark; partly floating point, needs `cvxpy`; not run by `run_all.py`) | not formalised |
@@ -50,7 +54,8 @@ Provenance scripts (not run by `run_all.py`): `verify/thmB_make_certificate.py`,
 silver certificate files - multipliers hard-coded in the script, squares by an exact
 `LDL^T` factorisation - and **overwrite** the JSON files in `certificates/`; they were not
 re-run for this release, so it has not been checked here that they reproduce the stored files
-byte for byte. The numerical search that found the multipliers is not part of this repository.
+byte for byte. The numerical search that found the multipliers is not part of this repository,
+and neither is the program that constructed the chain certificates `silverE_chain_k*.json`.
 `verify/thmA_numeric_check.py` and `verify/pep_prox_silver.py` are an optional floating-point
 cross-check (they need `cvxpy`).
 
@@ -68,7 +73,10 @@ in `paper/`; the descriptive names are the stable reference):
 | `proj` (`proj_verify.py`, Lean file `Projected.lean`) | Corollary 4, "projected gradient descent" |
 | `thmB` (`thmB_certificate.json`, `thmB_verify.py`, `thmB_rank2_check.py`, `thmB_to_lean.py`, `thmB_make_certificate.py`), `silver3` (Lean names, `silver3_M.tex`) | Proposition 5, "three-step silver schedule" |
 | `silver7` (`silver7_certificate*.json`, `silver7_*.py`, Lean names, `silver7_*.tex`) | Proposition 6, "seven-step silver schedule" |
-| `order_counterexample.py`, `twostep` (`twostep_certificate.json`, `twostep_*.tex`) | Proposition 7, "order sensitivity" (the two-step certificate is its part (c)) |
+| `silverE` (`silverE_chain_k*.json`, `silverE_verify.py`, `silverE_to_lean.py`, Lean namespace `SilverE`), `silver15`, `silver31` (Lean names, `CertSilver15.lean`, `CertSilver31.lean`) | Proposition 7, "silver schedules with 15 and 31 steps" (chain certificates) |
+| `order_counterexample.py`, `twostep` (`twostep_certificate.json`, `twostep_*.tex`) | Proposition 8, "order sensitivity" (the two-step certificate is its part (c)) |
+| `thmD1`, `D1` (`thmD1_verify.py`, `StepwiseD1.lean`, Lean names `quadD1_nonneg`, `stepD1_alg`, `stepD1`, `convD1_alg`, `chainD1*`) | Theorem 9, "stepwise composition rule" |
+| `V5a`, `V5b`, `V5c`, `V5e`, `V5g`, `Nov` (Lean names `chainV5*`, `schedV5*`, `rate_V5*`, `schedNov`, `chainNov`, `rate_Nov`) | examples of the stepwise composition rule: `V5a` = `(sqrt 2)`, `V5b` = `(1, 1)`, `V5c` = `(1, 8/5)`, `V5e` = the silver prefix `(sqrt 2, 2)` (where the chain breaks), `V5g` = `(3/2, 3/2)`, `Nov` = `(8/5, 1, 31/20)` |
 | `CertPilot.lean` | the first piece (`alpha <= 3/2`) of the one-step upper bound; the file was the first one written, hence the name |
 
 The JSON field `"theorem"` of `thmA_certificate.json` and `thmB_certificate.json` holds the
@@ -107,7 +115,7 @@ produced (`experiments/requirements.txt`):
 | package | version | needed by |
 |---|---|---|
 | sympy | 1.14.0 | `verify/` |
-| numpy | 2.5.4 | `verify/` (`thmA_dim1.py`, `thmB_verify.py`, `silver7_verify.py`: floating-point sanity checks next to the exact ones), `experiments/` |
+| numpy | 2.5.4 | `verify/` (`thmA_dim1.py`, `thmB_verify.py`, `silver7_verify.py`: floating-point sanity checks next to the exact ones; `silverE_to_lean.py`: rounded `LDL^T`, re-checked exactly), `experiments/` |
 | scipy | 1.18.1 | `verify/thmA_dim1.py`, `experiments/` |
 | cvxpy | 1.9.3 | `experiments/` only |
 | clarabel | 0.11.1 | `experiments/` only |
@@ -119,7 +127,7 @@ three scripts named above, `numpy` / `scipy`.
 
 ## 3. Reproduction
 
-### 3.1 Exact verification (about 1.5 minutes)
+### 3.1 Exact verification (about 2.5 minutes)
 
 ```
 pip install sympy==1.14.0 numpy==2.5.4 scipy==1.18.1
@@ -129,37 +137,46 @@ python verify/run_all.py            # add --verbose to see the output of every s
 Expected output (timings will differ):
 
 ```
-[PASS]  1/16  one step: three certificates, instances, breakpoints (alpha symbolic)  (43 checks reported PASS; 1.4s)
-[PASS]  2/16  one step on the real line (identities of the proof; numerical search)  (16 checks reported PASS; 31.6s)
-[PASS]  3/16  one step, all alpha > 0  (13 checks reported PASS; 1.0s)
-[PASS]  4/16  projected-gradient instances  (23 checks reported PASS; 0.9s)
-[PASS]  5/16  three-step silver certificate, exact in Q(sqrt 2)  (8 checks reported PASS; 2.1s)
-[PASS]  6/16  three-step silver: rank / kernel of the residual  (6 checks reported PASS; 0.7s)
-[PASS]  7/16  seven-step silver certificate (43 multipliers), exact in Q(sqrt 2)  (10 checks reported PASS; 4.2s)
-[PASS]  8/16  seven-step silver, second certificate (37 multipliers)  (10 checks reported PASS; 4.3s)
-[PASS]  9/16  order sensitivity: exact counterexamples; two-step rational certificate  (25 checks reported PASS; 0.8s)
-[PASS] 10/16  thmB_certificate.json -> CertSilver3.lean  (regenerated file is byte-identical to lean/ProxExactRates/CertSilver3.lean; 1.1s)
-[PASS] 11/16  silver7_certificate.json -> CertSilver7.lean  (regenerated file is byte-identical to lean/ProxExactRates/CertSilver7.lean; 40.8s)
-[PASS] 12/16  certificate tables of the appendix (gen_cert_tables.py)  (42 checks reported PASS; paper/generated/ unchanged; 1.2s)
-[PASS] 13/16  verbatim Lean statements of the appendix (gen_lean_statements.py)  (0 checks reported PASS; paper/generated/ unchanged; 0.1s)
-[PASS] 14/16  SHA-256 of certificates and Lean sources (CHECKSUMS.txt)  (21 files match CHECKSUMS.txt; 0.0s)
-[PASS] 15/16  Drori's dual point is infeasible at the silver schedules (exact, Q(sqrt 2))  (11 checks reported PASS; 0.2s)
-[PASS] 16/16  optimality of the comparison point: which certificates use it  (24 checks reported PASS; 1.4s)
-ALL: PASS  (16/16 steps)
+[PASS]  1/21  one step: three certificates, instances, breakpoints (alpha symbolic)  (43 checks reported PASS; 1.2s)
+[PASS]  2/21  one step on the real line (identities of the proof; numerical search)  (16 checks reported PASS; 31.9s)
+[PASS]  3/21  one step, all alpha > 0  (13 checks reported PASS; 0.8s)
+[PASS]  4/21  projected-gradient instances  (23 checks reported PASS; 0.7s)
+[PASS]  5/21  three-step silver certificate, exact in Q(sqrt 2)  (8 checks reported PASS; 1.8s)
+[PASS]  6/21  three-step silver: rank / kernel of the residual  (6 checks reported PASS; 0.5s)
+[PASS]  7/21  seven-step silver certificate (43 multipliers), exact in Q(sqrt 2)  (10 checks reported PASS; 4.0s)
+[PASS]  8/21  seven-step silver, second certificate (37 multipliers)  (10 checks reported PASS; 4.2s)
+[PASS]  9/21  order sensitivity: exact counterexamples; two-step rational certificate  (25 checks reported PASS; 0.5s)
+[PASS] 10/21  thmB_certificate.json -> CertSilver3.lean  (regenerated file is byte-identical to lean/ProxExactRates/CertSilver3.lean; 0.9s)
+[PASS] 11/21  silver7_certificate.json -> CertSilver7.lean  (regenerated file is byte-identical to lean/ProxExactRates/CertSilver7.lean; 53.6s)
+[PASS] 12/21  certificate tables of the appendix (gen_cert_tables.py)  (42 checks reported PASS; paper/generated/ unchanged; 1.0s)
+[PASS] 13/21  verbatim Lean statements of the appendix (gen_lean_statements.py)  (0 checks reported PASS; paper/generated/ unchanged; 0.1s)
+[PASS] 14/21  SHA-256 of certificates and Lean sources (CHECKSUMS.txt)  (28 files match CHECKSUMS.txt; 0.0s)
+[PASS] 15/21  Drori's dual point is infeasible at the silver schedules (exact, Q(sqrt 2))  (16 checks reported PASS; 0.2s)
+[PASS] 16/21  optimality of the comparison point: which certificates use it  (24 checks reported PASS; 1.2s)
+[PASS] 17/21  15-step silver chain certificate, exact in Q(sqrt 2)  (16 checks reported PASS; 0.6s)
+[PASS] 18/21  31-step silver chain certificate, exact in Q(sqrt 2)  (20 checks reported PASS; 16.0s)
+[PASS] 19/21  stepwise composition rule: identities and exact examples  (0 checks reported PASS; 0.6s)
+[PASS] 20/21  silverE_chain_k4.json -> CertSilver15.lean  (regenerated file is byte-identical to lean/ProxExactRates/CertSilver15.lean; 0.3s)
+[PASS] 21/21  silverE_chain_k5.json -> CertSilver31.lean  (regenerated file is byte-identical to lean/ProxExactRates/CertSilver31.lean; 0.7s)
+ALL: PASS  (21/21 steps)
 ```
 
-(This is the output of the run made in this directory on 2026-11-29, Python 3.14.10, after the
-last change to the files; the first line printed, which names the Python version and the
-directory, is omitted. The
-"checks reported" counts are counts of output lines and are informative only; step 13 prints a
-single self-check line.) Each script can also be run on its own, e.g.
+(This is the output of the run made in this directory on 2026-12-01, Python 3.14.10, after the
+last change to the files outside `paper/`; the first line printed, which names the Python
+version and the directory, is omitted. The
+"checks reported" counts are counts of output lines and are informative only; steps 13 and 19
+print a single summary line.) Each script can also be run on its own, e.g.
 `python verify/silver7_verify.py`; it prints every check it performs.
 
 What "exact" means here: steps 1, 3, 4 are symbolic in the stepsize (sympy); steps 5-8 use
 numbers `p + q sqrt 2` stored as pairs of rationals, with signs decided by comparing squares;
 step 9 uses `Q(sqrt 2)` and rational arithmetic; step 15 uses `Q(sqrt 2)` (its cross-check
 against `drori_check.py` needs `numpy` and is skipped, not failed, without it); step 16 is
-symbolic in the stepsize for one step and uses exact rationals for the two-step certificate. Step 2 verifies the algebraic identities of
+symbolic in the stepsize for one step and uses exact rationals for the two-step certificate;
+steps 17-18 use `Q(sqrt 2)` as in steps 5-8 (the residual form of every link of the chain is
+recomputed from the multipliers and shown positive semidefinite by an exact `LDL^T`
+factorisation with positive pivots); step 19 is symbolic (sympy) for the identities and uses
+exact rationals for the examples. Step 2 verifies the algebraic identities of
 the one-dimensional proof symbolically and, in addition, contains a *numerical* search for
 counterexamples, which is supporting evidence only. Steps 5, 7, 8 also print a floating-point
 sanity test on random instances; it is not part of the proof.
@@ -188,8 +205,15 @@ open ProxExactRates
 in a file and run `lake env lean <file>`.
 
 `CertSilver3.lean` and `CertSilver7.lean` are generated from the JSON certificates by
-`verify/thmB_to_lean.py` and `verify/silver7_to_lean.py`; `run_all.py` (steps 10-11) checks that
-regenerating them reproduces the stored files exactly. All other Lean files are hand-written.
+`verify/thmB_to_lean.py` and `verify/silver7_to_lean.py`; `CertSilver15.lean` and
+`CertSilver31.lean` by `verify/silverE_to_lean.py` (`python verify/silverE_to_lean.py 4`, resp. `5`,
+reads `certificates/silverE_chain_k4.json`, resp. `_k5.json`, and writes the Lean file). `run_all.py`
+(steps 10-11 and 20-21) checks that regenerating them reproduces the stored files exactly. The
+generator for the 15- and 31-step files uses `numpy` only to find a rounded floating-point `LDL^T`
+factorisation, which it then re-checks in exact arithmetic; with a different `numpy` build the
+rounded numbers, and hence the generated file, may differ while remaining valid (steps 20-21
+would then report a difference although the stored files are still proved by Lean). All other
+Lean files are hand-written.
 
 ### 3.3 Experiments (about 7 minutes on the machine described in the paper)
 
@@ -287,33 +311,37 @@ Names that occur in the result files and scripts:
 
 ## 4. Build log
 
-Commands run on 2026-11-29 in a Lean project whose source files are byte-identical to
-`lean/` (comparison of all 16 `.lean` files, of `lakefile.toml`, `lean-toolchain` and
+Commands run on 2026-12-01 in a Lean project whose source files are byte-identical to
+`lean/` (comparison of all 19 `.lean` files, of `lakefile.toml`, `lean-toolchain` and
 `lake-manifest.json`; the SHA-256 of the `.lean` files are in `CHECKSUMS.txt` and are rechecked
 by `run_all.py`, step 14). Windows 11, toolchain as pinned above.
 
-`lake build` (whole project), after the build directory of the project itself had been deleted,
-so that all 15 modules and the root module were compiled from source (Mathlib was taken from
-the compiled cache). The lines of the output that report a compiled module, and the last line:
+`lake build` (whole project), after the build directory of the project itself had been removed,
+so that all 18 modules and the root module were compiled from source (Mathlib was taken from
+the compiled cache; wall time 208 s). The lines of the output that report a compiled module,
+and the last line:
 
 ```
-⚠ [18291/18323] Built ProxExactRates.Defs (3.7s)
-⚠ [18293/18323] Built ProxExactRates.SmoothConvex (4.6s)
-⚠ [18295/18323] Built ProxExactRates.Prox (3.8s)
-⚠ [18297/18323] Built ProxExactRates.CertPilot (4.6s)
-⚠ [18299/18323] Built ProxExactRates.CertOneStep (5.0s)
-⚠ [18301/18323] Built ProxExactRates.OneStepLower (5.1s)
-⚠ [18303/18323] Built ProxExactRates.CertSilver3 (6.3s)
-⚠ [18305/18323] Built ProxExactRates.OneStepExact (4.3s)
-⚠ [18307/18323] Built ProxExactRates.Silver3Lower (4.4s)
-⚠ [18309/18323] Built ProxExactRates.Projected (4.9s)
-⚠ [18311/18323] Built ProxExactRates.OneDim (5.5s)
-⚠ [18313/18323] Built ProxExactRates.GeneralL (4.2s)
-⚠ [18315/18323] Built ProxExactRates.OrthoPair (3.8s)
-⚠ [18317/18323] Built ProxExactRates.CertSilver7 (48s)
-⚠ [18319/18323] Built ProxExactRates.Silver7Lower (4.6s)
-⚠ [18321/18323] Built ProxExactRates (3.5s)
-Build completed successfully (18323 jobs).
+⚠ [18291/18329] Built ProxExactRates.Defs (3.5s)
+⚠ [18293/18329] Built ProxExactRates.SmoothConvex (4.7s)
+⚠ [18295/18329] Built ProxExactRates.Prox (3.7s)
+⚠ [18297/18329] Built ProxExactRates.CertPilot (4.3s)
+⚠ [18299/18329] Built ProxExactRates.CertOneStep (5.4s)
+⚠ [18301/18329] Built ProxExactRates.StepwiseD1 (5.5s)
+⚠ [18303/18329] Built ProxExactRates.OneStepLower (4.7s)
+⚠ [18305/18329] Built ProxExactRates.CertSilver3 (5.8s)
+⚠ [18307/18329] Built ProxExactRates.OneStepExact (3.9s)
+⚠ [18309/18329] Built ProxExactRates.Silver3Lower (4.2s)
+⚠ [18311/18329] Built ProxExactRates.Projected (4.7s)
+⚠ [18313/18329] Built ProxExactRates.OneDim (5.3s)
+⚠ [18315/18329] Built ProxExactRates.GeneralL (3.7s)
+⚠ [18317/18329] Built ProxExactRates.OrthoPair (3.3s)
+⚠ [18319/18329] Built ProxExactRates.CertSilver7 (54s)
+⚠ [18321/18329] Built ProxExactRates.Silver7Lower (4.8s)
+⚠ [18323/18329] Built ProxExactRates.CertSilver15 (24s)
+⚠ [18325/18329] Built ProxExactRates.CertSilver31 (93s)
+⚠ [18327/18329] Built ProxExactRates (3.2s)
+Build completed successfully (18329 jobs).
 EXIT=0
 ```
 
@@ -321,11 +349,13 @@ The sign `⚠` means that the module was compiled with warnings; there were no e
 of warning in the build output are: the note that the files
 import `Mathlib` without using the module system; style linters (`show` used where `change`
 is meant, missing copyright header, numeric projections on `Subtype`, unused section variables,
-unused tactics); and the `maxHeartbeats` linter, see "Known limitations".
+unused tactics, lines longer than 100 characters); deprecation of `if_pos` / `if_neg` in this
+Mathlib version; and the `maxHeartbeats` linter, see "Known limitations".
 
 `#print axioms` (file with `import ProxExactRates`, `open ProxExactRates`, run with
 `lake env lean` after the build above; exit code 0). Every one of
-the 50 declarations queried reports exactly `[propext, Classical.choice, Quot.sound]`.
+the 85 declarations queried (the 50 of (a)-(c) and the 35 of (d)) reports exactly
+`[propext, Classical.choice, Quot.sound]`.
 
 (a) The 18 main theorems ("the 18 theorems that were queried" in the paper), actual output:
 
@@ -394,6 +424,49 @@ auxiliary statements) and, in addition, `one_step_le_W₁_general_L` (21 in tota
 'ProxExactRates.ProjInstance' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
+(d) The 15- and 31-step silver schedules (19 declarations: `chain`, `rate_prox`, `upper_bound`,
+`rate_prox_general_L`, `lower_instance`, `constant_optimal`, `exact`, `exact_general_L`, `steps`,
+each with the prefixes `silver15_` and `silver31_`, and `SilverE.v2_spec`) and the stepwise
+composition rule (16 declarations of `StepwiseD1.lean`), actual output:
+
+```
+'ProxExactRates.silver15_rate_prox' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.silver15_upper_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.silver15_rate_prox_general_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.silver15_lower_instance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.silver15_constant_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.silver15_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.silver15_exact_general_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.silver15_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.silver15_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.silver31_rate_prox' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.silver31_upper_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.silver31_rate_prox_general_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.silver31_lower_instance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.silver31_constant_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.silver31_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.silver31_exact_general_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.silver31_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.silver31_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.SilverE.v2_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.quadD1_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.stepD1_alg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.stepD1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.convD1_alg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.chainD1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.chainD1_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.chainD1_rate_prox' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.chainV5c' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.chainV5g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.chainV5b' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.chainV5a' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.chainV5e_breaks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.rate_V5c' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.rate_V5g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.chainNov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProxExactRates.rate_Nov' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
 Correspondence with the paper's appendix "Lean statements". That appendix prints 25
 declarations: 14 theorems and the 11 definitions / structures of (c). The 14 printed
 theorems are all among the 18 of (a):
@@ -417,8 +490,13 @@ source in the clone, while the Mathlib cache files were already present in the m
 user-level cache, so the download of the Mathlib cache itself was not exercised from scratch.
 Since that commit, comments and docstrings of the Lean files and of the scripts have been
 reworded (no declaration, statement or proof was changed: with comments removed, each `.lean`
-file is identical to its version in that commit). The build and the outputs printed in this
-README are those of the current files; the fresh-clone check has not been repeated for them.
+file is identical to its version in that commit). After that, the 15- and 31-step silver
+results and the stepwise composition rule were added: three Lean files (`StepwiseD1.lean`,
+`CertSilver15.lean`, `CertSilver31.lean`) and their imports in `ProxExactRates.lean`, four
+certificate files (`silverE_chain_k2.json` to `silverE_chain_k5.json`), three scripts
+(`silverE_verify.py`, `silverE_to_lean.py`, `thmD1_verify.py`), and steps 17-21 of `run_all.py`.
+The build and the outputs printed in this README are those of the current files; the
+fresh-clone check has not been repeated for them.
 
 ## 5. Known limitations: how the Lean statements differ from the statements in the paper
 
@@ -451,9 +529,18 @@ Where Lean proves less than the paper states
   (existence and uniqueness of the minimiser `alpha_1` and monotonicity of `W₁` are not
   formalised).
 - **Silver schedules.** The upper bounds hold in every real inner product space, but the
-  lower-bound instances, and hence `silver3_exact`, `silver7_exact` and their general-`L`
-  versions, are for `E = ℝ` only (embedding the line into a general space is not formalised).
-  Of the two extremal instances given in the paper only `f = 0`, `h = a|x|` is formalised.
+  lower-bound instances, and hence `silver3_exact`, `silver7_exact`, `silver15_exact`,
+  `silver31_exact` and their general-`L` versions, are for `E = ℝ` only (embedding the line into
+  a general space is not formalised). Of the two extremal instances given in the paper for three
+  and seven steps only `f = 0`, `h = a|x|` is formalised.
+- **Stepwise composition rule.** Formalised for `L = 1` only, with the subgradient `s_n` generated
+  by the last step; the remark on general `L` and on steps at most `1/L`, the proposition "no step
+  of length 2 from the zero state" and the optimality of the update for the displayed multipliers
+  are not formalised. Of the table of examples, the rows `(sqrt 2)`, `(3/2, 3/2)`, `(1, 8/5)`,
+  `(8/5, 1, 31/20)` and the break of `(sqrt 2, 2)` are formalised (`chainV5a`, `chainV5g`,
+  `chainV5c`, `chainNov`, `chainV5e_breaks`); the breaks of `(8/5, 3/2)` and `(6/5, 9/5)` are
+  checked only by `verify/thmD1_verify.py`. `chainV5b` (the schedule `(1, 1)`) is an additional
+  example that is not in the table.
 - **Best stepsize.** Lean proves that `3/2` is the unique minimiser of `W` over `alpha > 0`
   and that `W` is continuous on `(0,2)`; strict monotonicity statements are not formalised.
 - **Dimension hypothesis.** `2 <= finrank` excludes infinite-dimensional spaces (Mathlib's
@@ -464,17 +551,22 @@ Where Lean proves less than the paper states
   component of `lower_mid_projected`.
 - **Not formalised at all:** the order-sensitivity proposition (one-sided Huber instances),
   the two-step rational certificate for `(6/5, 9/5)`, the second seven-step certificate
-  (`silver7_certificate_s37.json`), and everything numerical.
+  (`silver7_certificate_s37.json`), the chain certificates for `k = 2, 3`
+  (`silverE_chain_k2.json`, `silverE_chain_k3.json`; not used in any proof), and everything
+  numerical.
 
 Where Lean proves more
 - The silver upper bounds hold for an arbitrary comparison point of `D`, not only a minimiser.
 
 Other points
-- **Heartbeat limit.** `CertSilver7.lean` (generated) uses `set_option maxHeartbeats 0 in` for
-  two declarations (`silver7_identity`, which also raises `maxRecDepth`, and `cert_silver7`),
-  i.e. the default elaboration time limit is switched off there. No other file changes it.
+- **Heartbeat limit.** The generated files switch off the default elaboration time limit
+  (`set_option maxHeartbeats 0 in`): `CertSilver7.lean` for two declarations
+  (`silver7_identity`, which also raises `maxRecDepth`, and `cert_silver7`), `CertSilver15.lean`
+  for 10 and `CertSilver31.lean` for 18 declarations, each of these together with
+  `set_option maxRecDepth 100000 in`. No other file changes these limits.
 - **`sqrt 2` in the generated files.** The certificate identities are proved with a free
-  symbol `r` and the hypothesis `r^2 = 2` (the generators reduce modulo `r^2 - 2` exactly);
+  symbol `r` and the hypothesis `r^2 = 2` (the generators reduce modulo `r^2 - 2` exactly;
+  in the 15- and 31-step files each link identity carries an explicit multiple of `r^2 - 2`);
   the theorems with `Real.sqrt 2` are obtained by specialisation.
 - **What the verification does not cover.** Lean and the scripts verify the formal statements
   and the algebraic identities. They do not verify the comparison with earlier bounds in the
@@ -482,6 +574,10 @@ Other points
 - The certificates for the silver schedules and for the two-step schedule were found by
   numerical search followed by rounding and an exact solve; they are not unique and no
   structure is claimed for them. The search code is not part of this repository.
+- **Names.** File and declaration names carry historical working labels (see "Naming" in
+  Section 1): `D1` stands for the stepwise composition rule, `SilverE` / `silverE` for the chain
+  certificates of the 15- and 31-step schedules, `V5*` and `Nov` for examples of the stepwise
+  rule.
 
 ## 6. AI use
 
